@@ -203,6 +203,36 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 </section>
 
 <style>
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.code{position:relative;height:clamp(240px,31vh,272px);border-radius:calc(var(--radius) * .6);background:rgba(0,0,0,.35);border:1px solid var(--line);overflow:hidden}
+.code pre,.code textarea{position:absolute;inset:0;margin:0;padding:14px 16px;font:400 14.5px/1.65 var(--mono);white-space:pre;overflow:auto;tab-size:2;letter-spacing:0}
+.code pre{color:var(--mute);pointer-events:none;scrollbar-width:none}
+.code pre::-webkit-scrollbar{display:none}
+.code textarea{resize:none;border:0;outline:0;background:transparent;color:transparent;-webkit-text-fill-color:transparent;caret-color:var(--c1)}
+.code textarea:focus-visible{box-shadow:inset 0 0 0 1px var(--c1)}
+.code textarea::selection{background:color-mix(in srgb,var(--c1) 30%,transparent)}
+@media (pointer:coarse){.code pre,.code textarea{font-size:16px}}
+.t-p{color:var(--c1)}.t-c{color:var(--dim)}.t-s{color:var(--c2)}.t-x{color:var(--c3);text-decoration:underline wavy}
+.sw{border-bottom:2px solid}
+.diff{margin:0;padding:12px 16px;min-height:70px;max-height:128px;overflow:auto;font:400 13.5px/1.6 var(--mono);border-radius:calc(var(--radius) * .6);background:rgba(0,0,0,.28);border:1px solid var(--line);color:var(--dim);white-space:pre}
+.diff .del{color:color-mix(in srgb,var(--c2) 70%,#fff)}.diff .add{color:var(--c1)}
+.ed .ph{margin-top:14px}.ed .ph:first-child{margin-top:0}
+</style>
+<section class="slide" id="source" aria-roledescription="slide" aria-label="5 of 10: Change one line, every slide follows">
+  <div class="copy">
+    <h2 class="rise">Change one line. Every slide follows.</h2>
+    <p class="lede rise" style="--d:1">A deck made of text can be diffed, reviewed, versioned and generated like code. The colours, corners and tempo of this whole presentation live in seven variables. Edit them, or pick a preset, and everything re-themes, sculpture included.</p>
+    <div class="chips rise" style="--d:2" role="group" aria-label="Theme presets"><button data-th="plasma" aria-pressed="true" style="--d:#04060b"><i class="sw3" style="--a:#3ef0ff;--b:#8c6bff;--c:#c6ff3e;--e:#ffffff" aria-hidden="true"></i>Plasma</button><button data-th="ember" aria-pressed="false" style="--d:#0b0604"><i class="sw3" style="--a:#ff8a3d;--b:#ff3d6e;--c:#ffd23d;--e:#fff5e6" aria-hidden="true"></i>Ember</button><button data-th="acid" aria-pressed="false" style="--d:#030a09"><i class="sw3" style="--a:#b6ff2e;--b:#22e6a8;--c:#ff4fd8;--e:#ffffff" aria-hidden="true"></i>Acid</button><button data-th="sakura" aria-pressed="false" style="--d:#0b0710"><i class="sw3" style="--a:#ffa8d2;--b:#8fd8ff;--c:#fff0f7;--e:#c9b6ff" aria-hidden="true"></i>Sakura</button><button data-th="nebula" aria-pressed="false" style="--d:#08040f"><i class="sw3" style="--a:#ff5ce1;--b:#7b4dff;--c:#ffb347;--e:#7ff0ff" aria-hidden="true"></i>Nebula</button><button data-th="royal" aria-pressed="false" style="--d:#07050f"><i class="sw3" style="--a:#ffcf5c;--b:#9a5cff;--c:#fff4d6;--e:#46e6a6" aria-hidden="true"></i>Royal</button><button data-th="crimson" aria-pressed="false" style="--d:#0c0407"><i class="sw3" style="--a:#ff3b4e;--b:#2de2e6;--c:#ffe3e8;--e:#ffd166" aria-hidden="true"></i>Crimson</button><button data-th="christmas" aria-pressed="false" style="--d:#050f0a"><i class="sw3" style="--a:#ff3b47;--b:#3fd17a;--c:#ffcf5a;--e:#ffffff" aria-hidden="true"></i>Christmas</button></div>
+  </div>
+  <div class="panel ed rise" style="--d:2">
+    <p class="ph"><b>theme.css</b><span id="edst">5 variables applied</span></p>
+    <div class="code"><pre id="edhl" aria-hidden="true"></pre><textarea id="edta" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Theme variables, editable CSS"></textarea><span class="esc" aria-hidden="true">Esc to leave the editor</span></div>
+    <p class="ph"><b>Diff against the original</b><span id="edn">no changes</span></p>
+    <pre class="diff" id="eddiff" aria-live="polite"></pre>
+  </div>
+</section>
+
+<style>
 .rf-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg button,.chips button{min-height:36px;padding:0 13px;border-radius:calc(var(--radius) * .55);border:1px solid var(--line);background:color-mix(in srgb,var(--pnl) 60%,transparent);font:500 13px/1 var(--mono);color:var(--mute);cursor:pointer;transition:border-color .2s,color .2s,background .2s}
@@ -229,7 +259,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 @container (max-width:600px){.ms{gap:22px}.ms h3{font-size:34px}.ms-kpis{grid-template-columns:minmax(0,1fr)}.kpi{padding:16px}.kpi b{font-size:40px}.ms-chart{height:190px}.ms-note{font-size:19px}}
 @container (min-width:1900px){.ms{gap:48px}.ms h3{font-size:76px}.kpi{padding:32px}.kpi b{font-size:86px}.kpi span,.kpi em{font-size:24px}.ms-chart{height:520px}.ms-note{font-size:30px}}
 </style>
-<section class="slide" id="reflow" aria-roledescription="slide" aria-label="5 of 10: One file, every screen">
+<section class="slide" id="reflow" aria-roledescription="slide" aria-label="6 of 10: One file, every screen">
   <div class="copy">
     <h2 class="rise">One file, every screen.</h2>
     <p class="lede rise" style="--d:1">Slide files are fixed rectangles: a phone gets a postage stamp, an ultra-wide gets black bars. HTML reflows to whatever it lands on. Change the screen width and watch one layout rearrange itself.</p>
@@ -258,36 +288,6 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
       </div>
     </div>
     <p class="fine">Sample figures. The rearranging is done by four CSS container queries, no script.</p>
-  </div>
-</section>
-
-<style>
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
-.code{position:relative;height:clamp(240px,31vh,272px);border-radius:calc(var(--radius) * .6);background:rgba(0,0,0,.35);border:1px solid var(--line);overflow:hidden}
-.code pre,.code textarea{position:absolute;inset:0;margin:0;padding:14px 16px;font:400 14.5px/1.65 var(--mono);white-space:pre;overflow:auto;tab-size:2;letter-spacing:0}
-.code pre{color:var(--mute);pointer-events:none;scrollbar-width:none}
-.code pre::-webkit-scrollbar{display:none}
-.code textarea{resize:none;border:0;outline:0;background:transparent;color:transparent;-webkit-text-fill-color:transparent;caret-color:var(--c1)}
-.code textarea:focus-visible{box-shadow:inset 0 0 0 1px var(--c1)}
-.code textarea::selection{background:color-mix(in srgb,var(--c1) 30%,transparent)}
-@media (pointer:coarse){.code pre,.code textarea{font-size:16px}}
-.t-p{color:var(--c1)}.t-c{color:var(--dim)}.t-s{color:var(--c2)}.t-x{color:var(--c3);text-decoration:underline wavy}
-.sw{border-bottom:2px solid}
-.diff{margin:0;padding:12px 16px;min-height:70px;max-height:128px;overflow:auto;font:400 13.5px/1.6 var(--mono);border-radius:calc(var(--radius) * .6);background:rgba(0,0,0,.28);border:1px solid var(--line);color:var(--dim);white-space:pre}
-.diff .del{color:color-mix(in srgb,var(--c2) 70%,#fff)}.diff .add{color:var(--c1)}
-.ed .ph{margin-top:14px}.ed .ph:first-child{margin-top:0}
-</style>
-<section class="slide" id="source" aria-roledescription="slide" aria-label="6 of 10: Change one line, every slide follows">
-  <div class="copy">
-    <h2 class="rise">Change one line. Every slide follows.</h2>
-    <p class="lede rise" style="--d:1">A deck made of text can be diffed, reviewed, versioned and generated like code. The colours, corners and tempo of this whole presentation live in seven variables. Edit them, or pick a preset, and everything re-themes, sculpture included.</p>
-    <div class="chips rise" style="--d:2" role="group" aria-label="Theme presets"><button data-th="plasma" aria-pressed="true" style="--d:#04060b"><i class="sw3" style="--a:#3ef0ff;--b:#8c6bff;--c:#c6ff3e;--e:#ffffff" aria-hidden="true"></i>Plasma</button><button data-th="ember" aria-pressed="false" style="--d:#0b0604"><i class="sw3" style="--a:#ff8a3d;--b:#ff3d6e;--c:#ffd23d;--e:#fff5e6" aria-hidden="true"></i>Ember</button><button data-th="acid" aria-pressed="false" style="--d:#030a09"><i class="sw3" style="--a:#b6ff2e;--b:#22e6a8;--c:#ff4fd8;--e:#ffffff" aria-hidden="true"></i>Acid</button><button data-th="sakura" aria-pressed="false" style="--d:#0b0710"><i class="sw3" style="--a:#ffa8d2;--b:#8fd8ff;--c:#fff0f7;--e:#c9b6ff" aria-hidden="true"></i>Sakura</button><button data-th="nebula" aria-pressed="false" style="--d:#08040f"><i class="sw3" style="--a:#ff5ce1;--b:#7b4dff;--c:#ffb347;--e:#7ff0ff" aria-hidden="true"></i>Nebula</button><button data-th="royal" aria-pressed="false" style="--d:#07050f"><i class="sw3" style="--a:#ffcf5c;--b:#9a5cff;--c:#fff4d6;--e:#46e6a6" aria-hidden="true"></i>Royal</button><button data-th="crimson" aria-pressed="false" style="--d:#0c0407"><i class="sw3" style="--a:#ff3b4e;--b:#2de2e6;--c:#ffe3e8;--e:#ffd166" aria-hidden="true"></i>Crimson</button><button data-th="christmas" aria-pressed="false" style="--d:#050f0a"><i class="sw3" style="--a:#ff3b47;--b:#3fd17a;--c:#ffcf5a;--e:#ffffff" aria-hidden="true"></i>Christmas</button></div>
-  </div>
-  <div class="panel ed rise" style="--d:2">
-    <p class="ph"><b>theme.css</b><span id="edst">5 variables applied</span></p>
-    <div class="code"><pre id="edhl" aria-hidden="true"></pre><textarea id="edta" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Theme variables, editable CSS"></textarea><span class="esc" aria-hidden="true">Esc to leave the editor</span></div>
-    <p class="ph"><b>Diff against the original</b><span id="edn">no changes</span></p>
-    <pre class="diff" id="eddiff" aria-live="polite"></pre>
   </div>
 </section>
 
@@ -505,6 +505,8 @@ html{-webkit-tap-highlight-color:transparent}
 @media (max-width:420px){#source .chips button{font-size:11.5px;padding-inline:2px}}
 @media (max-width:340px){#source .chips{gap:6px}#source .chips button{font-size:10.5px}}
 .sw3{width:26px;height:8px;flex:none;background:radial-gradient(circle at 4px 50%,var(--a) 3.4px,transparent 4.1px),radial-gradient(circle at 10px 50%,var(--b) 3.4px,transparent 4.1px),radial-gradient(circle at 16px 50%,var(--c) 3.4px,transparent 4.1px),radial-gradient(circle at 22px 50%,var(--e,var(--c)) 3.4px,transparent 4.1px)}
+/* the colour slide opens with an explosion in the open: its editor waits until the fireball has thinned */
+.js .slide.nova .panel.rise{opacity:0;transform:translate3d(0,22px,0)}
 </style>
 <nav class="dock" aria-label="Slide controls">
   <button class="nb" id="prev" aria-label="Previous slide"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -549,10 +551,10 @@ uniform vec4 uTrail[8],uLv[2],uFT[12],uPS[12],uRf[20],uRfC[5],uRfT[5],uZw[2],uSr
 uniform float uScore[5],uBX[5];
 uniform vec3 uBar;
 uniform sampler2D uTxt,uHd;
-uniform float uMagic,uWarp,uPour,uGrow,uSnow,uCapN,uCapT,uPan,uPanV,uSnap;
+uniform float uMagic,uWarp,uPour,uGrow,uSnow,uCapN,uCapT,uPan,uPanV,uSnap,uNova,uBlast;
 uniform vec4 uCap[4],uStg[2],uPL;
 uniform vec2 uTilt;
-const float DIM[10]=float[10](.62,.85,1.,1.,1.,.9,.85,1.,.5,1.);
+const float DIM[10]=float[10](.62,.85,1.,1.,.9,1.,.85,1.,.5,1.);
 const vec2 PL[9]=vec2[9](vec2(14.,118.),vec2(36.,114.),vec2(58.,120.),vec2(80.,104.),vec2(102.,108.),vec2(124.,94.),vec2(146.,98.),vec2(168.,84.),vec2(186.,80.));
 float gCP,gSZ,gScr,gPin,gSpd,gKin;
 vec3 gAtt;
@@ -687,9 +689,13 @@ vec4 form(int k,float i,float u,vec4 r,float t){
       float b=hf(ui*211u);gCP=3.;gSZ=b>.93?1.2:.55;al=(b>.93?.75:.22)*(.6+.4*sin(t*1.7+hf(ui*223u)*TAU));
     }
     al*=clamp(pow(.42/max(plum(gCP),.03),.7),.55,1.7);
-    return vec4(rX(.5+.04*sin(t*.13))*rZ(.3)*p*1.38*bg,al);
+    /* the galaxy's last act: on the way to the colour slide it winds itself up into its own core,
+       the inner stars fastest, and the next slide blows it apart */
+    float nv=smoothstep(.03,.32,uNova);
+    if(nv>0.)p=rY(-nv*nv*(1.5+5.*exp(-length(p.xz)*1.6)))*p;
+    return vec4(rX(.5+.04*sin(t*.13))*rZ(.3)*p*1.38*bg*(1.-.955*nv),al);
   }
-  if(k==4){
+  if(k==5){
     int j=0;
     for(int q=0;q<19;q++){if(r.x>uRfC[q/4][q%4])j=q+1;}
     vec4 R=uRf[j];float ty=uRfT[j/4][j%4];
@@ -717,7 +723,7 @@ vec4 form(int k,float i,float u,vec4 r,float t){
     gScr=1.;gSZ=.95;gKin=1.;
     return vec4(Fw*d/3.7+l*(9./1.7),3.7-d,smoothstep(0.,.08,ph)*smoothstep(1.,.86,ph)*step(.001,WL.z-WL.x));
   }
-  if(k==5){
+  if(k==4){
     if(r.w>=.32){
       vec3 f=(vec3(hf(uint(i)*31u+5u),hf(uint(i)*47u+9u),hf(uint(i)*59u+3u))-.5)*vec3(7.,4.3,3.);
       f.xy+=.15*vec2(sin(t*.55+r.x*TAU),cos(t*.47+r.y*TAU));
@@ -746,7 +752,13 @@ vec4 form(int k,float i,float u,vec4 r,float t){
     else{float tt=t*2.6-r.y*1.3;q=vec2(136.+56.*sin(tt),(r.z-.5)*6.*(1.-r.y))*sc;al*=1.-r.y*.85;gCP=2.;}
     q.y+=.0015*sin(t*3.+r.x*40.);
     gScr=1.;gSZ=.8;
-    return vec4(an+q,0.,al);
+    /* the swatches wait in the core with everything else, are thrown out by the blast, and then rain
+       back in from all sides onto their lines */
+    vec3 c0=vec3(uSrcC,0.),f0=(vec3(hf(uint(i)*31u+5u),hf(uint(i)*47u+9u),hf(uint(i)*59u+3u))-.5)*vec3(7.,4.3,3.);
+    float tq=uBoom*(.6+.8*hf(uint(i)*97u+11u)),g=uBoom>0.?1.-exp(-tq*6.5)*cos(tq*7.):0.;
+    float home=smoothstep(.22,1.,uBoom*(.7+.9*hf(uint(i)*101u+3u)));
+    gScr=home;gSZ=mix(.95,.8,home);
+    return vec4(mix(c0+(f0-c0)*(.035+.6*g),vec3(an+q,0.),home),al);
   }
   if(k==7){
     bool dk=i<uKB,ph=!dk&&i<uKB+3000.;
@@ -794,6 +806,8 @@ void main(){
   float t=uT;
   float sa=clamp(uSa,0.,9.),sb=clamp(uSb,0.,9.),f=clamp(uSf,0.,1.);
   float st=clamp(f*1.7-r.w*.7,0.,1.);st=st*st*(3.-2.*st);
+  /* the blast takes every orb at once */
+  st=max(st,uBlast);
   int ka=int(sa),kb=int(sb);
   vec3 att0=aA.xyz;
   if(uInit>.5||uReseed>.5||!(abs(att0.x)<400.&&abs(att0.y)<400.&&abs(att0.z)<400.))att0=uSC+(vec3(hf(id*17u+1u),hf(id*23u+2u),hf(id*29u+3u))-.5)*uAR;
@@ -808,7 +822,7 @@ void main(){
   vec4 PA=place(ka),PB=place(kb);
   vec3 p=mix(A.xyz*PA.w,B.xyz*PB.w,st);
   float al=mix(A.w*DIM[ka],B.w*DIM[kb],st)*mix(.45,1.,uWide);
-  float fl=sin(3.14159265*st);
+  float fl=sin(3.14159265*st)*(1.-smoothstep(0.,.03,uNova));
   {vec3 fp=p*1.3;vec3 fw=vec3(sin(fp.y*1.7+t*.9)+sin(fp.z*2.3-t*.6),sin(fp.z*1.9-t*.8)+sin(fp.x*2.1+t*.5),sin(fp.x*1.6+t*.7)+sin(fp.y*2.4-t*.9));
    p+=fl*(.32*fw+.12*vec3(sin(r.x*TAU+t*.7),cos(r.y*TAU+t*.6),sin(r.z*TAU-t*.5))+vec3(0.,0.,.9));}
   float scr=mix(sA,sB,st);
@@ -997,6 +1011,7 @@ void main(){
     pos=uEmit.xy+(r.xy-.5)*.012;vec2 dr=normalize(tgt-pos+1e-4);
     vel=dr*(1.6+2.4*r.z)+vec2(-dr.y,dr.x)*(r.w-.5)*1.6;heat=.95;
   }
+  k=mix(k,190.,smoothstep(.03,.3,uNova)*(1.-uBlast)*(1.-snw));
   k*=mix(.04,1.,smoothstep(r.w*1.2,r.w*1.2+.8,uAge));
   float c=2.*ze*sqrt(k);
   vel+=(k*(tgt-pos)-c*(vel-tv)+Fo)*uDt;
@@ -1261,7 +1276,7 @@ const EM={x:0,y:0,until:0},EMRATE=26,TRL=new Float32Array(32),T4=new Float32Arra
 const NOPRESS='button,input,textarea,select,a,label,dialog,summary,.mk,.dock,p,h2,h3,li,dt,dd,th,td,figcaption,output,code,pre,.kpi,.ms-note,.ms-k';
 const ndc=(x,y)=>[x/innerWidth*2-1,1-y/innerHeight*2];
 const onPlay=()=>ids[cur]==='play',moveMode=()=>onPlay()?PM.move:0,pressMode=()=>onPlay()?PM.press:0;
-function waveVec(asp){const a=(performance.now()-WAVE.t0)/1000;return new Float32Array([WAVE.x*asp,WAVE.y,a,a<2.4?WAVE.s:0]);}
+function waveVec(asp){const a=(performance.now()-WAVE.t0)/1000;return new Float32Array([WAVE.x*asp,WAVE.y,a,a>=0&&a<2.4?WAVE.s:0]);}
 addEventListener('pointerdown',e=>{
   ret.classList.add('down');
   if(e.button!==0||e.target.closest(NOPRESS))return;
@@ -1283,8 +1298,7 @@ function kickOnArrive(i,was){
   {const at=$('.atmo');if(at)at.classList.toggle('hot',ids[i]==='source');}
   if(ids[i]==='reflow'&&!rm.matches&&i!==was)setTimeout(()=>{if(ids[cur]==='reflow')rfStart();},1400);
   if(i===was||!fieldOK)return;
-  if(ids[i]==='play')setTimeout(()=>{if(onPlay()){const a=innerWidth/innerHeight,w=clamp((a-.9)/.5,0,1);GEO.stg[6]>0?kickWorld(GEO.stg[4],GEO.stg[5],1.1):kickWorld(.98*w,-.62*(1-w),1.1);}},250);
-  if(ids[i]==='source')setTimeout(()=>{if(ids[cur]==='source')kickWorld(GEO.sc[0],GEO.sc[1],2.2);},420);
+  if(ids[i]==='play')setTimeout(()=>{if(onPlay()){const c=galC();kickWorld(c[0],c[1],1.1);}},250);
 }
 
 /* ---------- the playground slide: pick how the orbs answer ---------- */
@@ -1316,7 +1330,7 @@ const cx2=Object.assign(document.createElement('canvas'),{width:1,height:1}).get
 function rgb(v){cx2.clearRect(0,0,1,1);cx2.fillStyle='#000';cx2.fillStyle=v;cx2.fillRect(0,0,1,1);const d=cx2.getImageData(0,0,1,1).data;return[d[0]/255,d[1]/255,d[2]/255];}
 const OLDC=COLS.map(c=>c.slice()),CW={x:0,y:0,t0:-1e9,pend:false};
 const PL=new Float32Array([.5,.5,.5,1]);
-let SNAPT=0,geoNow=0,geoWH='';
+let SNAPT=0,geoNow=0,geoWH='';const SRCI=ids.indexOf('source');
 let SNOW=0,SNOWT=0,DISC=0,DISCT=0,CAPT=0,capSlide=-1,capF=0,CAPN=0,PANS=0,PANV=0;const CAPS=new Float32Array(16);
 /* the top edges of this slide's boxes in screen units: where settling snow comes to rest */
 function snowCaps(){const a=innerWidth/innerHeight,els=[...$$('.panel',slides[cur])].slice(0,4);let n=0;CAPS.fill(0);for(const el of els){const q=el.getBoundingClientRect();if(q.width<40||q.bottom<0||q.top>innerHeight||q.right<0||q.left>innerWidth)continue;CAPS.set([(q.left/innerWidth*2-1)*a,(q.right/innerWidth*2-1)*a,1-q.top/innerHeight*2,0],n*4);if(++n>=4)break;}CAPN=n;}
@@ -1335,6 +1349,31 @@ function readTheme(){
 const LT={};
 function latch(id,d){const k=ids.indexOf(id),now=performance.now();if(vis(k)<.001){LT[id]=0;return 0;}if(ids[cur]===id&&!LT[id])LT[id]=now;return LT[id]?Math.max(0,(now-LT[id]-d)/1000):0;}
 const sinceIn=(id,d)=>ids[cur]===id?Math.max(0,(performance.now()-entered[cur]-d)/1000):0;
+/* the colour slide always opens with a bang. Coming from the galaxy, the galaxy itself is the charge: as the
+   slide scrolls in it winds up into its own core (NOVA.v), and at 42% it explodes from where it stood.
+   From anywhere else the orbs gather where the editor will be and go off a moment after arriving.
+   Either way the editor panel stays out of the way until the fireball has thinned */
+const NOVA={t0:0,v:0,c:[0,0],bl:false,g:false,vm:0,arm:0};
+function galC(){const a=innerWidth/innerHeight,w=clamp((a-.9)/.5,0,1);return GEO.stg[6]>0?[GEO.stg[4],GEO.stg[5]]:[.98*w,-1.3*(1-w)];}
+function novaStep(){
+  const now=performance.now(),vs=vis(SRCI),pi=ids.indexOf('play'),sl=slides[SRCI];
+  const pair=!rm.matches&&((VA===pi&&VB===SRCI)||(VA===SRCI&&VB===pi));
+  if(vs<.001){NOVA.t0=0;NOVA.arm=0;NOVA.bl=false;}
+  NOVA.v=pair?vs:0;
+  if(!NOVA.t0){
+    NOVA.c=pair?galC():[GEO.sc[0],GEO.sc[1]];
+    if(ids[cur]===ids[SRCI]&&!NOVA.arm)NOVA.arm=now;
+    if(pair?vs>.5:NOVA.arm&&now-NOVA.arm>=420){
+      NOVA.t0=now;NOVA.bl=NOVA.g=pair;NOVA.vm=vs;
+      kickWorld(NOVA.c[0],NOVA.c[1],2.2);
+      /* the shock front leaves a moment after the blast, once the stars are clear of the core */
+      if(pair){const a=innerWidth/innerHeight;WAVE.x=NOVA.c[0]*1.7/3.7/a;WAVE.y=NOVA.c[1]*1.7/3.7;WAVE.t0=now+150;WAVE.s=1;}
+    }
+  }else if(NOVA.bl){NOVA.vm=Math.max(NOVA.vm,vs);if(vs<NOVA.vm-.06||vs>.995)NOVA.bl=false;}
+  const hide=!rm.matches&&(NOVA.t0?now-NOVA.t0<330:vs>.01);
+  if(hide!==sl.classList.contains('nova'))sl.classList.toggle('nova',hide);
+  return NOVA.t0?Math.max(1e-4,(now-NOVA.t0)/1000):0;
+}
 const HEAD='#version 300 es\nprecision highp float;\nprecision highp int;\nprecision highp sampler2D;\n';
 function mkProg(vs,fs,vary){
   const lib=$('#glib').textContent,sh=(type,id)=>{const s=gl.createShader(type);gl.shaderSource(s,HEAD+lib+$(id).textContent);gl.compileShader(s);return s;};
@@ -1412,7 +1451,7 @@ function formUniforms(S,dt){
   u1(S,'uEnergy',energy);u1(S,'uFocus',focusCol);u1v(S,'uScore',scores);u1v(S,'uBX',BX);u3v(S,'uBar',BAR);
   u4v(S,'uLv',GEO.lv);u4v(S,'uFT',GEO.ft);u4v(S,'uPS',GEO.ps);u4v(S,'uRf',GEO.rf);u4v(S,'uRfC',GEO.rfc);u4v(S,'uRfT',GEO.rft);u1(S,'uRfN',GEO.rfn);
   u4v(S,'uZw',GEO.zw);u2(S,'uZo',GEO.zo[0],GEO.zo[1]);u1(S,'uZoom',GEO.zz);u1(S,'uZpx',GEO.zpx);u4v(S,'uSrc',GEO.src);u4v(S,'uSrcL',GEO.srcl);u1(S,'uRad',GEO.rad);
-  {const tb=latch('source',420);FLASH=tb>0&&!rm.matches?Math.exp(-tb*6):0;u1(S,'uBoom',tb);}u1(S,'uRfPh',clamp((900-(+rfr.value))/400,0,1));u1(S,'uBang',sinceIn('play',250));u2(S,'uSrcC',GEO.sc[0],GEO.sc[1]);u4v(S,'uAvoid',GEO.av);u1(S,'uWarp',ids[cur]==='text'&&!rm.matches?zoomWarp(dt):0);u1(S,'uPour',rm.matches?99:latch('weight',150));u1(S,'uGrow',rm.matches?99:latch('compare',200));u4v(S,'uWt',GEO.wt);u1(S,'uKB',GEO.kb);u1(S,'uSweep',sweepX());
+  {const tb=novaStep();FLASH=tb>0&&!rm.matches?Math.exp(-tb*6):0;u1(S,'uBoom',tb);u1(S,'uNova',NOVA.v);u1(S,'uBlast',NOVA.bl?sm(0,.2,tb):0);}u1(S,'uRfPh',clamp((900-(+rfr.value))/400,0,1));u1(S,'uBang',ids[cur]==='play'?sinceIn('play',250):NOVA.v>0&&!NOVA.t0?9:0);u2(S,'uSrcC',NOVA.c[0],NOVA.c[1]);u4v(S,'uAvoid',GEO.av);u1(S,'uWarp',ids[cur]==='text'&&!rm.matches?zoomWarp(dt):0);u1(S,'uPour',rm.matches?99:latch('weight',150));u1(S,'uGrow',rm.matches?99:latch('compare',200));u4v(S,'uWt',GEO.wt);u1(S,'uKB',GEO.kb);u1(S,'uSweep',sweepX());
 }
 function drawArcs(asp,on,h,dpr){
   const A=G.arc;gl.useProgram(A.p);
@@ -1465,7 +1504,7 @@ function drawField(dt){
       pass(B,G.bf[2],G.bt[3],4,()=>{u2(B,'uDir',0,2.2/eh);});
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);gl.useProgram(G.blit.p);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,FBT);ui(G.blit,'uTex',1);
-    gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,G.bt[0]);ui(G.blit,'uBloom',4);gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,G.bt[2]);ui(G.blit,'uHalo',5);u1(G.blit,'uHk',bloomOn?.62+.15*vis(5):0);u2(G.blit,'uInvF',1/w,1/h);u1(G.blit,'uBk',bloomOn?.68+.1*vis(5)+1.4*FLASH:0);gl.drawArrays(gl.TRIANGLES,0,3);gl.activeTexture(gl.TEXTURE0);
+    gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,G.bt[0]);ui(G.blit,'uBloom',4);gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,G.bt[2]);ui(G.blit,'uHalo',5);u1(G.blit,'uHk',bloomOn?.62+.15*vis(SRCI):0);u2(G.blit,'uInvF',1/w,1/h);u1(G.blit,'uBk',bloomOn?.68+.1*vis(SRCI)+1.4*FLASH:0);gl.drawArrays(gl.TRIANGLES,0,3);gl.activeTexture(gl.TEXTURE0);
   }
   gl.bindVertexArray(null);
 }
