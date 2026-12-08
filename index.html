@@ -240,6 +240,9 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 .zm-pair figcaption b{color:var(--ink);font-weight:600}
 .z-k{font:500 11px var(--text);fill:var(--mute)}
 .z-v{font:700 24px var(--disp);fill:var(--ink)}
+.z-sec{font:600 .024px var(--text);fill:#04060b}
+.zm-win{cursor:zoom-in;touch-action:manipulation}
+.z-v,.z-k{text-rendering:geometricPrecision}
 .z-g line{stroke:rgba(130,170,255,.16);stroke-width:.6}
 .z-l{fill:none;stroke:var(--c1);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 </style>
@@ -249,13 +252,13 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
     <p class="lede rise" style="--d:1" id="textlede">Every word here is real text. Select it, search it with Ctrl F, translate it, enlarge it, or have it read aloud. A pasted screenshot of a chart can do none of that, and it turns to mush the moment anyone zooms.</p>
   </div>
   <div class="panel rise" style="--d:2">
-    <p class="ph"><b>Zoom in</b><span>point to aim · <output id="zmo">1×</output></span></p>
-    <input type="range" id="zmr" min="1" max="10" step="0.1" value="1" aria-label="Zoom level">
+    <p class="ph"><b>Zoom in</b><span>click or scroll to zoom · <output id="zmo">1×</output></span></p>
+    <input type="range" id="zmr" min="0" max="1" step="0.001" value="0" aria-label="Zoom level">
     <div class="zm-pair">
       <figure>
         <div class="zm-win"><svg class="zm-in" id="zv" viewBox="0 0 200 150" role="img" aria-label="Line chart of requests per second, rising to 1.24 thousand">
           <defs><linearGradient id="za" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:var(--c1);stop-opacity:.35"/><stop offset="1" style="stop-color:var(--c1);stop-opacity:0"/></linearGradient></defs>
-          <text x="14" y="27" class="z-k">Requests</text><text x="14" y="56" class="z-v">1.24k/s</text>
+          <text x="14" y="27" class="z-k">Requests</text><text x="14" y="56" class="z-v">1.24k/s</text><text class="z-sec" id="zsec"><tspan>You found it.</tspan><tspan>Still real text at 400×.</tspan><tspan>A screenshot can’t do this.</tspan></text>
           <g class="z-g"><line x1="14" x2="186" y1="78" y2="78"/><line x1="14" x2="186" y1="104" y2="104"/><line x1="14" x2="186" y1="130" y2="130"/></g>
           <path d="M14 130 L14 118 L36 114 L58 120 L80 104 L102 108 L124 94 L146 98 L168 84 L186 80 L186 130Z" fill="url(#za)"/>
           <polyline class="z-l" points="14,118 36,114 58,120 80,104 102,108 124,94 146,98 168,84 186,80"/>
@@ -267,7 +270,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
         <figcaption><b>Pasted screenshot:</b> frozen at export</figcaption>
       </figure>
     </div>
-    <p class="fine">Sample chart. Re-theme the deck on the next slide and only one of these keeps up.</p>
+    <p class="fine">Sample chart. Drag the zoom all the way: something is hidden inside the 2.</p>
   </div>
 </section>
 
@@ -493,12 +496,13 @@ uniform vec4 uBurst,uWave,uEmit,uSrc,uAvoid;
 uniform vec4 uTrail[8],uLv[2],uFT[12],uPS[12],uRf[20],uRfC[5],uRfT[5],uZw[2],uSrcL[2],uWt[2];
 uniform float uScore[5],uBX[5];
 uniform vec3 uBar;
-uniform sampler2D uTxt,uHd;
-uniform float uMagic;
+uniform sampler2D uTxt,uHd,uZs;
+uniform float uMagic,uWarp,uPour,uGrow;
+uniform vec2 uZc;
 uniform vec2 uTilt;
 const float DIM[10]=float[10](.62,1.,.85,1.,.9,.85,.9,1.,.5,1.);
 const vec2 PL[9]=vec2[9](vec2(14.,118.),vec2(36.,114.),vec2(58.,120.),vec2(80.,104.),vec2(102.,108.),vec2(124.,94.),vec2(146.,98.),vec2(168.,84.),vec2(186.,80.));
-float gCP,gSZ,gScr,gPin,gSpd;
+float gCP,gSZ,gScr,gPin,gSpd,gKin;
 vec3 gAtt;
 vec3 attF(vec3 s){
   if(uSys==0)return vec3(10.*(s.y-s.x),s.x*(uAP-s.z)-s.y,s.x*s.y-2.6666667*s.z);
@@ -521,7 +525,7 @@ vec2 rrect(float u,vec2 h,float rad){
   float a=d*ir;return vec2(-s.x,s.y)+rad*vec2(-cos(a),sin(a));
 }
 vec4 form(int k,float i,float u,vec4 r,float t){
-  gCP=r.x>.975?2.:smoothstep(.25,.85,r.y);gSZ=1.;gScr=0.;gPin=0.;
+  gCP=r.x>.975?2.:smoothstep(.25,.85,r.y);gSZ=1.;gScr=0.;gPin=0.;gKin=0.;
   if(k==0){
     int j=int(i)%32768;
     vec4 tx=texelFetch(uTxt,ivec2(j%256,j/256),0);
@@ -555,6 +559,8 @@ vec4 form(int k,float i,float u,vec4 r,float t){
     else{y=mix(yl,bx.w,r.w*r.w);al=.3*(1.-r.w);}
     gScr=1.;gSZ=.85;gCP=b?1.:0.;gPin=1.;
     if(v>.8&&r.z<.5)gCP=2.;
+    if(r.z<.5&&hf(uint(i)*37u+9u)>.92){float ve=clamp(b?psv(47):ftv(47),0.,1.),a=hf(uint(i)*29u)*TAU,rr=sqrt(hf(uint(i)*31u))*(.016+.004*sin(t*5.));x=bx.z+cos(a)*rr;y=mix(bx.w,bx.y,ve)+sin(a)*rr;gCP=2.;gSZ=2.1;al=1.;}
+    else if(r.z<.5)al=.45+.55*cx/47.;
     return vec4(x,y,0.,al*step(.001,bx.z-bx.x));
   }
   if(k==3){
@@ -595,20 +601,36 @@ vec4 form(int k,float i,float u,vec4 r,float t){
     return vec4(c+q,0.,(ty>.5?.7:1.)*step(.5,uRfN));
   }
   if(k==5){
-    bool rs=r.x>.5;
-    vec4 W=rs?uZw[1]:uZw[0];
-    float a=r.y*7.999;int s0=int(a);
-    vec2 v=mix(PL[s0],PL[min(s0+1,8)],fract(a));
-    float al=1.;
-    if(r.z<.55)v.y+=(r.w-.5)*1.6;
-    else{v.y=mix(v.y,130.,r.w*r.w);al=.28*(1.-r.w);}
-    vec2 l=v/vec2(200.,150.);
-    if(rs){vec2 px=1./vec2(max(uZpx,1.),max(uZpx*.75,1.));l=(floor(l/px)+.5+(vec2(hf(uint(i)*5u+1u),hf(uint(i)*11u+3u))-.5)*.9)*px;}
-    l=uZo+(l-uZo)*uZoom;
-    float ins=step(0.,l.x)*step(l.x,1.)*step(0.,l.y)*step(l.y,1.);
-    l=clamp(l,0.,1.);
-    gScr=1.;gSZ=rs?.95:.72;gCP=rs?.7:0.;
-    return vec4(mix(W.x,W.z,l.x),mix(W.y,W.w,l.y),0.,al*ins*step(.001,W.z-W.x));
+    vec4 WL=uZw[0],WR=uZw[1];
+    vec2 hv=vec2(.5/max(uZoom,1.)),zo=uZc-hv;
+    gScr=1.;
+    if(r.x<.34){
+      float a=r.y*7.999;int s0=int(a);
+      vec2 v=mix(PL[s0],PL[min(s0+1,8)],fract(a));
+      float al=1.;
+      if(r.z<.55)v.y+=(r.w-.5)*1.6;
+      else{v.y=mix(v.y,130.,r.w*r.w);al=.28*(1.-r.w);}
+      vec2 l=(v/vec2(200.,150.)-zo)/(2.*hv);
+      float ins=step(0.,l.x)*step(l.x,1.)*step(0.,l.y)*step(l.y,1.);
+      l=clamp(l,0.,1.);gSZ=.72;gCP=0.;
+      return vec4(mix(WL.x,WL.z,l.x),mix(WL.y,WL.w,l.y),0.,al*ins*step(.001,WL.z-WL.x));
+    }
+    if(r.x<.86){
+      vec2 l=vec2(r.y,r.z),ts=vec2(textureSize(uZs,0));
+      ivec2 px=clamp(ivec2((zo+l*2.*hv)*ts),ivec2(0),ivec2(ts)-1);
+      vec4 c=texelFetch(uZs,px,0);
+      float lu=dot(c.rgb,vec3(.3,.59,.11))*c.a;
+      vec2 bc=((vec2(px)+.5)/ts-zo)/(2.*hv);
+      l=clamp(mix(l,bc,.2*smoothstep(2.,14.,uZoom)),.006,.994);
+      gSZ=.95+.55*smoothstep(20.,200.,uZoom);gCP=clamp(1.-lu,0.,1.)*.8;
+      return vec4(mix(WR.x,WR.z,l.x),mix(WR.y,WR.w,l.y),0.,smoothstep(.16,.32,lu)*step(.001,WR.z-WR.x)*step(2.,ts.x));
+    }
+    float sg=uWarp<0.?-1.:1.,sid=floor(hf(uint(i)*11u+1u)*560.),o=r.y*.11;
+    float an=hf(uint(sid)*13u+2u)*TAU,ph=fract(hf(uint(sid)*17u+5u)+sg*t*.8),pp=ph-sg*o;
+    vec4 W=mod(sid,2.)<.5?WL:WR;
+    vec2 c=vec2(mix(W.x,W.z,uZo.x),mix(W.y,W.w,uZo.y));
+    gSZ=1.15;gCP=1.2+.8*(1.-o/.11);gPin=1.;gKin=1.;
+    return vec4(c+vec2(cos(an),sin(an))*(.05+pp*pp*3.4),0.,min(1.,abs(uWarp)*1.6)*smoothstep(0.,.15,pp)*smoothstep(1.,.72,pp)*(1.-o*5.));
   }
   if(k==6){
     if(r.w>=.32){
@@ -639,22 +661,26 @@ vec4 form(int k,float i,float u,vec4 r,float t){
     float j=dk?i:(ph?i-uKB:mod(i,3000.)),cols=max(W.w,1.),row=floor(j/cols),col=j-row*cols;
     vec2 q=vec2(W.x+(col+.5+.5*mod(row,2.))*W.z,W.y+(row+.5)*W.z*.88)+(r.xy-.5)*W.z*.25;
     q.y+=.0015*sin(t*2.+j*.7);
+    float sh=step(dk?j/max(uKB,1.)*.45:j/3000.*1.9,uPour),nT=dk?uKB:3000.;
+    vec2 sp=vec2(W.x+cols*W.z*.5+(r.z-.5)*W.z*1.5,W.y+(ceil(nT/cols)+1.)*W.z*.88+.3+r.w*.08);
+    q=mix(sp,q,sh);
     gScr=1.;gSZ=dk?1.6:.8;gCP=dk?0.:1.;
-    return vec4(q,0.,dk?1.:(ph?.8:0.));
+    return vec4(q,0.,(dk?1.:(ph?.8:0.))*sh);
   }
   if(k==8){
     float c=floor(r.x*5.);
     int ci=int(min(c,4.));
-    float h=max(uScore[ci],.02)*uBar.y,w=uBar.z;
+    float g=smoothstep(c*.12,c*.12+.9,uGrow),h=max(uScore[ci],.02)*uBar.y*max(g,.002),w=uBar.z,sa=1.;
     vec3 p;
-    if(r.y<.74){
+    if(r.y>.955){p=vec3((r.z*2.-1.)*w*1.2,h+.02+r.w*.35*(1.-g),(fract(r.z*13.7)*2.-1.)*w*1.2);sa=(1.-g)*1.6;gCP=2.;}
+    else if(r.y<.74){
       float e=floor(r.z*8.),s=r.w;
       if(e<4.)p=vec3((e<.5||e>2.5)?-w:w,s*h,e<1.5?-w:w);
       else{float a=(s*2.-1.)*w;p=e<4.5?vec3(a,h,-w):e<5.5?vec3(w,h,a):e<6.5?vec3(-a,h,w):vec3(-w,h,-a);}
     }else p=vec3((r.z*2.-1.)*w,r.w*h,(fract(r.z*7.31)*2.-1.)*w);
     p=rY(.55+.12*sin(t*.3+c))*p+vec3(uBX[ci],uBar.x,0.);
     float foc=uFocus<-.5?1.:(abs(c-uFocus)<.5?1.4:.4);
-    return vec4(p,foc*(r.y<.74?1.:.3));
+    return vec4(p,foc*(r.y>.955?sa:(r.y<.74?1.:.3)));
   }
   float sI=floor(r.x*5.);
   vec2 a,b;
@@ -689,15 +715,16 @@ void main(){
   for(int s=0;s<64;s++){if(s>=uASteps)break;att+=attF(att)*uAH;}
   if(!(abs(att.x)<400.&&abs(att.y)<400.&&abs(att.z)<400.))att=att0;
   gAtt=att;gSpd=length(attF(att));
-  vec4 A=form(ka,i,u,r,t);float cA=gCP,zA=gSZ,sA=gScr,nA=gPin;
-  vec4 B=A;float cB=cA,zB=zA,sB=sA,nB=nA;
-  if(f>0.){B=form(kb,i,u,r,t);cB=gCP;zB=gSZ;sB=gScr;nB=gPin;}
+  vec4 A=form(ka,i,u,r,t);float cA=gCP,zA=gSZ,sA=gScr,nA=gPin,kA=gKin;
+  vec4 B=A;float cB=cA,zB=zA,sB=sA,nB=nA,kB=kA;
+  if(f>0.){B=form(kb,i,u,r,t);cB=gCP;zB=gSZ;sB=gScr;nB=gPin;kB=gKin;}
   float pin=mix(nA,nB,st),fr=1.-pin;
   vec4 PA=place(ka),PB=place(kb);
   vec3 p=mix(A.xyz*PA.w,B.xyz*PB.w,st);
   float al=mix(A.w*DIM[ka],B.w*DIM[kb],st)*mix(.45,1.,uWide);
   float fl=sin(3.14159265*st);
-  p+=fl*.4*vec3(sin(r.x*TAU+t*.7),cos(r.y*TAU+t*.6),sin(r.z*TAU-t*.5));
+  {vec3 fp=p*1.3;vec3 fw=vec3(sin(fp.y*1.7+t*.9)+sin(fp.z*2.3-t*.6),sin(fp.z*1.9-t*.8)+sin(fp.x*2.1+t*.5),sin(fp.x*1.6+t*.7)+sin(fp.y*2.4-t*.9));
+   p+=fl*(.32*fw+.12*vec3(sin(r.x*TAU+t*.7),cos(r.y*TAU+t*.6),sin(r.z*TAU-t*.5))+vec3(0.,0.,.9));}
   float scr=mix(sA,sB,st);
   p=mix(rY(uPar.x*.24*uPtrOn)*rX(-uPar.y*.15*uPtrOn)*p,p,scr)+mix(PA.xyz,PB.xyz,st);
   vec3 v=p-vec3(0.,0.,3.7);
@@ -774,6 +801,7 @@ void main(){
   float c=2.*ze*sqrt(k);
   vel+=(k*(tgt-pos)-c*(vel-tv)+Fo)*uDt;
   pos+=vel*uDt;
+  if(abs(uWarp)>.01&&mix(kA,kB,st)>.5){vel=clamp((tgt-aS.xy)/max(uDt,.004),vec2(-8.),vec2(8.));pos=tgt;}
   float sp=length(vel);
   heat=max(heat*exp(-uDt*2.2),dis*smoothstep(.8,3.5,sp)*.9);
   if(!(abs(pos.x)<60.&&abs(pos.y)<60.&&sp<400.)){pos=tg;vel=vec2(0.);}
@@ -874,9 +902,21 @@ out vec4 o;
 void main(){o=vec4(0.,0.,0.,uKeep);}
 </script>
 <script type="x-shader/x-fragment" id="fblit">
-uniform sampler2D uTex;
+uniform sampler2D uTex,uBloom;
+uniform vec2 uInvF;
+uniform float uBk;
 out vec4 o;
-void main(){vec3 c=min(texelFetch(uTex,ivec2(gl_FragCoord.xy),0).rgb,vec3(1.));o=vec4(c,max(c.r,max(c.g,c.b)));}
+void main(){vec3 c=min(texelFetch(uTex,ivec2(gl_FragCoord.xy),0).rgb+texture(uBloom,gl_FragCoord.xy*uInvF).rgb*uBk,vec3(1.));o=vec4(c,max(c.r,max(c.g,c.b)));}
+</script>
+<script type="x-shader/x-fragment" id="fblur">
+uniform sampler2D uSrc;
+uniform vec2 uInv,uDir;
+out vec4 o;
+void main(){
+  vec2 uv=gl_FragCoord.xy*uInv;
+  vec3 c=texture(uSrc,uv).rgb*.28+(texture(uSrc,uv+uDir).rgb+texture(uSrc,uv-uDir).rgb)*.18+(texture(uSrc,uv+2.*uDir).rgb+texture(uSrc,uv-2.*uDir).rgb)*.12+(texture(uSrc,uv+3.*uDir).rgb+texture(uSrc,uv-3.*uDir).rgb)*.06;
+  o=vec4(c,1.);
+}
 </script>
 
 <script>
@@ -1038,6 +1078,8 @@ function readTheme(){
   speed=clamp(parseFloat(cs.getPropertyValue('--speed'))||1,0,4);
   if(fieldOK&&frames>10&&!rm.matches&&COLT.some((c,i)=>c.some((v,j)=>Math.abs(v-prev[i][j])>.004))){for(let i=0;i<3;i++){OLDC[i]=COLS[i].slice();COLS[i]=COLT[i].slice();}CW.pend=true;}
 }
+const LT={};
+function latch(id,d){const k=ids.indexOf(id),now=performance.now();if(Math.abs(sS-k)>=.999){LT[id]=0;return 0;}if(ids[cur]===id&&!LT[id])LT[id]=now;return LT[id]?Math.max(0,(now-LT[id]-d)/1000):0;}
 const sinceIn=(id,d)=>ids[cur]===id?Math.max(0,(performance.now()-entered[cur]-d)/1000):0;
 const HEAD='#version 300 es\nprecision highp float;\nprecision highp int;\nprecision highp sampler2D;\n';
 function mkProg(vs,fs,vary){
@@ -1058,7 +1100,7 @@ function initField(){
   if(!gl)return false;
   try{
     G.sim=mkProg('#vsim','#fnop',['oS','oH','oL','oA']);G.draw=mkProg('#vdraw','#fsh');
-    G.arc=mkProg('#varc','#farc');G.fade=mkProg('#vfs','#ffade');G.blit=mkProg('#vfs','#fblit');
+    G.arc=mkProg('#varc','#farc');G.fade=mkProg('#vfs','#ffade');G.blit=mkProg('#vfs','#fblit');G.blur=mkProg('#vfs','#fblur');
   }catch(e){return false;}
   G.S=[mkBuf(),mkBuf()];G.H=[mkBuf(),mkBuf()];G.A=[mkBuf(),mkBuf()];G.L=mkBuf();
   G.vSim=[0,1].map(k=>mkVao([[0,G.S[k]],[1,G.H[k]],[3,G.A[k]]]));
@@ -1070,7 +1112,10 @@ function initField(){
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,256,128,0,gl.RGBA,gl.FLOAT,TXT);
   G.hd=gl.createTexture();gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,G.hd);
   for(const[p,v]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,p,v);
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,256,160,0,gl.RGBA,gl.FLOAT,HD);gl.activeTexture(gl.TEXTURE0);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,256,160,0,gl.RGBA,gl.FLOAT,HD);
+  G.zs=gl.createTexture();gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,G.zs);
+  for(const[p,v]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,p,v);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));zsDirty=rasterDone;gl.activeTexture(gl.TEXTURE0);
   trailOK=true;
   FB=null;fbW=fbH=0;ping=0;needInit=true;
   return true;
@@ -1081,8 +1126,12 @@ function sizeFB(w,h){
   if(FB&&fbW===w&&fbH===h)return true;
   if(!FB){FB=gl.createFramebuffer();FBT=gl.createTexture();}
   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,FBT);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+  if(!G.bf){G.bf=[gl.createFramebuffer(),gl.createFramebuffer()];G.bt=[gl.createTexture(),gl.createTexture()];}
+  for(let k=0;k<2;k++){gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,G.bt[k]);for(const p of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.LINEAR);for(const p of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,Math.max(1,w>>2),Math.max(1,h>>2),0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.bindFramebuffer(gl.FRAMEBUFFER,G.bf[k]);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,G.bt[k],0);}
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,FBT);
   gl.bindFramebuffer(gl.FRAMEBUFFER,FB);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,FBT,0);
   const ok=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;
   if(ok){gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);}
@@ -1108,8 +1157,8 @@ function formUniforms(S,dt){
   const SY=SYS[AT.sys];ui(S,'uSys',AT.sys);u1(S,'uAP',AT.ps);u1(S,'uAH',SY.h*AT.spd*clamp(dt*60,.25,2));u1(S,'uAS',AT.ss);u1(S,'uAV',SY.v);u3v(S,'uAC',AT.cs);const lz=AT.sys===0;u3v(S,'uSC',lz?[0,0,.8*AT.ps]:AT.cs);u3v(S,'uAR',lz?[3,3,1.4*AT.ps]:AT.cs.map(()=>.8/AT.ss));ui(S,'uASteps',AT.warm>0?60:3);if(AT.warm>0)AT.warm--;u1(S,'uReseed',AT.reseed?1:0);AT.reseed=false;
   u1(S,'uEnergy',energy);u1(S,'uFocus',focusCol);u1v(S,'uScore',scores);u1v(S,'uBX',BX);u3v(S,'uBar',BAR);
   u4v(S,'uLv',GEO.lv);u4v(S,'uFT',GEO.ft);u4v(S,'uPS',GEO.ps);u4v(S,'uRf',GEO.rf);u4v(S,'uRfC',GEO.rfc);u4v(S,'uRfT',GEO.rft);u1(S,'uRfN',GEO.rfn);
-  u4v(S,'uZw',GEO.zw);u2(S,'uZo',GEO.zo[0],GEO.zo[1]);u1(S,'uZoom',+zmr.value);u1(S,'uZpx',GEO.zpx);u4v(S,'uSrc',GEO.src);u4v(S,'uSrcL',GEO.srcl);u1(S,'uRad',GEO.rad);
-  u1(S,'uBoom',sinceIn('source',300));u1(S,'uBang',sinceIn('play',250));u2(S,'uSrcC',GEO.sc[0],GEO.sc[1]);u4v(S,'uAvoid',GEO.av);u4v(S,'uWt',GEO.wt);u1(S,'uKB',GEO.kb);u1(S,'uSweep',sweepX());
+  u4v(S,'uZw',GEO.zw);u2(S,'uZo',GEO.zo[0],GEO.zo[1]);u1(S,'uZoom',GEO.zz);u1(S,'uZpx',GEO.zpx);u4v(S,'uSrc',GEO.src);u4v(S,'uSrcL',GEO.srcl);u1(S,'uRad',GEO.rad);
+  u1(S,'uBoom',sinceIn('source',300));u1(S,'uBang',sinceIn('play',250));u2(S,'uSrcC',GEO.sc[0],GEO.sc[1]);u4v(S,'uAvoid',GEO.av);u1(S,'uWarp',ids[cur]==='text'&&!rm.matches?zoomWarp(dt):0);u1(S,'uPour',rm.matches?99:latch('weight',150));u1(S,'uGrow',rm.matches?99:latch('compare',200));u2(S,'uZc',GEO.zc[0],GEO.zc[1]);u4v(S,'uWt',GEO.wt);u1(S,'uKB',GEO.kb);u1(S,'uSweep',sweepX());
 }
 function drawArcs(asp,on,h,dpr){
   const A=G.arc;gl.useProgram(A.p);
@@ -1127,7 +1176,7 @@ function drawField(dt){
   u1(S,'uN',NP);u1(S,'uT',T);u1(S,'uS',clamp(sS,0,N-1));u1(S,'uAsp',asp);u1(S,'uWide',clamp((asp-.9)/.5,0,1));
   u1(S,'uDt',st);u1(S,'uInit',needInit?1:0);u1(S,'uAge',(now-initAt)/1000);u1(S,'uFrame',frames%65536);
   modeUniforms(S,asp,on,now);formUniforms(S,st);
-  gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,G.hd);ui(S,'uHd',2);u1(S,'uMagic',rm.matches||!HDOK?0:1);
+  gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,G.zs);if(zsDirty&&rasterDone){gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,ZSRC);zsDirty=false;}ui(S,'uZs',3);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,G.hd);ui(S,'uHd',2);u1(S,'uMagic',rm.matches||!HDOK?0:1);
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,G.tx);ui(S,'uTxt',0);
   gl.bindBuffer(gl.ARRAY_BUFFER,null);gl.bindVertexArray(G.vSim[ping]);
   gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK,G.tf);
@@ -1148,7 +1197,13 @@ function drawField(dt){
   {const cr=(now-CW.t0)/1000*3.2;u4(D,'uCW',CW.x*asp,CW.y,cr,cr<6?1:0);}
   gl.bindVertexArray(G.vDraw[ping]);gl.drawArrays(gl.POINTS,0,NP);
   if(moveMode()===1&&on>.05)drawArcs(asp,on,h,dpr);
-  if(tr){gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.disable(gl.BLEND);gl.useProgram(G.blit.p);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,FBT);ui(G.blit,'uTex',1);gl.bindVertexArray(G.vNone);gl.drawArrays(gl.TRIANGLES,0,3);gl.activeTexture(gl.TEXTURE0);}
+  if(tr){
+    const qw=Math.max(1,w>>2),qh=Math.max(1,h>>2),B=G.blur;gl.disable(gl.BLEND);gl.bindVertexArray(G.vNone);gl.useProgram(B.p);u2(B,'uInv',1/qw,1/qh);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,G.bf[0]);gl.viewport(0,0,qw,qh);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,FBT);ui(B,'uSrc',1);u2(B,'uDir',1.5/qw,0);gl.drawArrays(gl.TRIANGLES,0,3);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,G.bf[1]);gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,G.bt[0]);ui(B,'uSrc',4);u2(B,'uDir',0,1.5/qh);gl.drawArrays(gl.TRIANGLES,0,3);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);gl.useProgram(G.blit.p);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,FBT);ui(G.blit,'uTex',1);
+    gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,G.bt[1]);ui(G.blit,'uBloom',4);u2(G.blit,'uInvF',1/w,1/h);u1(G.blit,'uBk',.85);gl.drawArrays(gl.TRIANGLES,0,3);gl.activeTexture(gl.TEXTURE0);
+  }
   gl.bindVertexArray(null);
 }
 
@@ -1191,7 +1246,7 @@ function rfGeom(){
   let acc=0;for(let j=0;j<20;j++){if(j<ws.length)acc+=ws[j]/tot;GEO.rfc[j]=j>=ws.length-1?1:acc;}
   GEO.rfn=ws.length;
 }
-function zmGeom(){const C=conv($('#text')),w=$$('.zm-win');GEO.zw.set(C.rect(w[0]),0);GEO.zw.set(C.rect(w[1]),4);GEO.zpx=w[1].clientWidth||300;}
+function zmGeom(){const C=conv($('#text')),w=$$('.zm-win');GEO.zw.set(C.rect(w[0]),0);GEO.zw.set(C.rect(w[1]),4);GEO.zpx=w[1].clientWidth||300;placeSecret();zoom();}
 const cx3=document.createElement('canvas').getContext('2d');
 function srcGeom(){
   const C=conv($('#source')),r=ta.getBoundingClientRect(),dy=riseDY(ta),cs=getComputedStyle(ta),lh=parseFloat(cs.lineHeight)||parseFloat(cs.fontSize)*1.65;
@@ -1324,14 +1379,16 @@ rfr.addEventListener('input',()=>reflow(+rfr.value));
 presets.forEach(b=>b.addEventListener('click',()=>{rfr.value=b.dataset.w;reflow(+b.dataset.w);}));
 
 /* ---------- 5 · zoom ---------- */
-const zmr=$('#zmr'),zv=$('#zv'),zc=$('#zc');
-let rasterDone=false;
+/* zoom: the vector side stays sharp at any depth, the screenshot side turns to pixels */
+const zmr=$('#zmr'),zv=$('#zv'),zc=$('#zc'),ZMAX=400,ZSRC=document.createElement('canvas');
+let rasterDone=false,zsDirty=false,ZZ=1,ZCX=.5,ZCY=.5,ZA=null,zSecret=[.195,.363],zLast=1,zWarp=0,zAnimId=0,zWheelT=0;
+GEO.zc=[.5,.5];GEO.zz=1;
 function drawRaster(){
   if(rasterDone||!zc.clientWidth)return;
   rasterDone=true;
-  const w=Math.round(zc.clientWidth),h=Math.round(zc.clientHeight);zc.width=w;zc.height=h;
-  const x=zc.getContext('2d'),cs=getComputedStyle(root),c1=cs.getPropertyValue('--c1').trim();
-  x.scale(w/200,h/150);x.fillStyle='#060a15';x.fillRect(0,0,200,150);
+  const w=Math.round(zc.clientWidth),h=Math.round(zc.clientHeight);ZSRC.width=w;ZSRC.height=h;
+  const x=ZSRC.getContext('2d'),cs=getComputedStyle(root),c1=cs.getPropertyValue('--c1').trim();
+  x.scale(w/200,h/150);x.fillStyle='rgba(6,10,21,.45)';x.fillRect(0,0,200,150);
   x.fillStyle='#a3b4cf';x.font='500 11px "IBM Plex Sans",sans-serif';x.fillText('Requests',14,27);
   x.fillStyle='#eef4ff';x.font='700 24px Oxanium,sans-serif';x.fillText('1.24k/s',14,56);
   x.strokeStyle='rgba(130,170,255,.16)';x.lineWidth=.6;for(const y of[78,104,130]){x.beginPath();x.moveTo(14,y);x.lineTo(186,y);x.stroke();}
@@ -1339,12 +1396,80 @@ function drawRaster(){
   const g=x.createLinearGradient(0,80,0,130);g.addColorStop(0,c1);g.addColorStop(1,'rgba(0,0,0,0)');
   x.globalAlpha=.35;x.fillStyle=g;x.beginPath();x.moveTo(14,130);pts.forEach(p=>x.lineTo(p[0],p[1]));x.lineTo(186,130);x.fill();x.globalAlpha=1;
   x.strokeStyle=c1;x.lineWidth=2;x.lineJoin='round';x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();
+  zsDirty=true;zRender();
 }
-function zoom(){const z=+zmr.value;zv.style.transform=zc.style.transform=`scale(${z})`;$('#zmo').value=(Math.round(z*10)/10)+'×';fill(zmr);}
-zmr.addEventListener('input',zoom);
-function setZo(x,y){x=clamp(x,0,1);y=clamp(y,0,1);GEO.zo=[x,y];zv.style.transformOrigin=zc.style.transformOrigin=`${(x*100).toFixed(1)}% ${(y*100).toFixed(1)}%`;}
-$$('.zm-win').forEach(w=>w.addEventListener('pointermove',e=>{const r=w.getBoundingClientRect();setZo((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height);}));
-
+/* tuck three lines of tiny text into the solid bottom bar of the "2" */
+function placeSecret(){
+  const v=$('.z-v',zv),s=$('#zsec');if(!v||!s)return;
+  let cx,cy;
+  try{
+    const e=v.getExtentOfChar(2),base=+v.getAttribute('y'),cs=getComputedStyle(v),S=10,W=Math.ceil(e.width*S)+16,H=40*S,c=document.createElement('canvas');
+    c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});
+    x.font=`${cs.fontWeight} ${parseFloat(cs.fontSize)*S}px ${cs.fontFamily}`;x.fillStyle='#fff';x.fillText('2',8,H-8*S);
+    const d=x.getImageData(0,0,W,H).data,on=(px,py)=>d[(py*W+px)*4+3]>230,mx=Math.round(8+e.width*S/2);
+    let yb=-1,yt=-1;for(let py=H-1;py>=0;py--){if(on(mx,py)){if(yb<0)yb=py;yt=py;}else if(yb>=0)break;}
+    if(yb>0&&yb-yt>=S){
+      const ym=Math.round((yb+yt)/2);let xl=mx,xr=mx;while(xl>0&&on(xl-1,ym))xl--;while(xr<W-1&&on(xr+1,ym))xr++;
+      cx=e.x+((xl+xr)/2-8)/S;cy=base-(H-8*S-ym)/S;
+    }
+  }catch(err){}
+  if(cx===undefined){try{const e=v.getExtentOfChar(2);cx=e.x+e.width/2;}catch(err){cx=39;}cy=+v.getAttribute('y')-1.5;}
+  s.setAttribute('text-anchor','middle');
+  $$('tspan',s).forEach((t,i)=>{t.setAttribute('x',cx.toFixed(3));t.setAttribute('y',(cy-.024+i*.03).toFixed(4));});
+  zSecret=[cx/200,cy/150];
+  zRender();
+}
+function zRender(){
+  const h=.5/ZZ,x0=ZCX-h,y0=ZCY-h;
+  zv.setAttribute('viewBox',`${(x0*200).toFixed(5)} ${(y0*150).toFixed(5)} ${(200/ZZ).toFixed(6)} ${(150/ZZ).toFixed(6)}`);
+  if(rasterDone){
+    const w=zc.clientWidth|0,hh=zc.clientHeight|0;
+    if(w&&hh){
+      if(zc.width!==w)zc.width=w;if(zc.height!==hh)zc.height=hh;
+      const c=zc.getContext('2d'),a=clamp((ZZ-1)/5,0,1);c.clearRect(0,0,w,hh);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+      c.globalAlpha=fieldOK?1-.62*a*a*(3-2*a):1;c.drawImage(ZSRC,x0*ZSRC.width,y0*ZSRC.height,ZSRC.width/ZZ,ZSRC.height/ZZ,0,0,w,hh);c.globalAlpha=1;
+    }
+  }
+  const a=ZA||zSecret;GEO.zc=[ZCX,ZCY];GEO.zz=ZZ;GEO.zo=[clamp((a[0]-x0)*ZZ,0,1),clamp((a[1]-y0)*ZZ,0,1)];
+  $('#zmo').value=(ZZ<9.95?ZZ.toFixed(1):Math.round(ZZ))+'×';
+}
+/* zoom about (ax,ay): k=1 keeps that point still, k>1 also glides it to the middle */
+function zoomTo(z,ax,ay,k){
+  z=clamp(z,1,ZMAX);const q=Math.pow(ZZ/z,k),h=.5/z;
+  ZCX=clamp(ax+(ZCX-ax)*q,h,1-h);ZCY=clamp(ay+(ZCY-ay)*q,h,1-h);ZZ=z;
+  if(ZZ<1.0005)ZA=null;
+  zmr.value=String(Math.log(ZZ)/Math.log(ZMAX));fill(zmr);zRender();
+}
+function zoomAnim(z1,ax,ay){
+  const id=++zAnimId,z0=ZZ,t0=performance.now(),D=460;z1=clamp(z1,1,ZMAX);
+  if(rm.matches){zoomTo(z1,ax,ay,1);return;}
+  const f=now=>{if(id!==zAnimId)return;const p=Math.min(1,(now-t0)/D),e=1-Math.pow(1-p,3);zoomTo(z0*Math.pow(z1/z0,e),ax,ay,1);if(p<1)requestAnimationFrame(f);};
+  requestAnimationFrame(f);
+}
+function zoom(){zRender();}
+zmr.addEventListener('input',()=>{zAnimId++;const a=ZA||zSecret,z=Math.pow(ZMAX,+zmr.value);zoomTo(z,a[0],a[1],z>ZZ?1.35:1);});
+function zPt(w,e){const r=w.getBoundingClientRect(),h=.5/ZZ;return[ZCX-h+clamp((e.clientX-r.left)/r.width,0,1)/ZZ,ZCY-h+clamp((e.clientY-r.top)/r.height,0,1)/ZZ];}
+$$('.zm-win').forEach(w=>{
+  w.addEventListener('wheel',e=>{
+    if(Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
+    const dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?400:1),now=performance.now();
+    if(((dy>0&&ZZ<1.0005)||(dy<0&&ZZ>ZMAX-.01))&&now-zWheelT>350)return;
+    e.preventDefault();e.stopPropagation();zWheelT=now;zAnimId++;
+    const q=zPt(w,e);ZA=q;zoomTo(ZZ*Math.exp(-dy*(e.ctrlKey?.015:.004)),q[0],q[1],1);
+  },{passive:false});
+  let dn=null;
+  w.addEventListener('pointerdown',e=>{dn=e.isPrimary?{x:e.clientX,y:e.clientY,t:performance.now()}:null;});
+  w.addEventListener('pointerup',e=>{
+    if(!dn||Math.hypot(e.clientX-dn.x,e.clientY-dn.y)>8||performance.now()-dn.t>450){dn=null;return;}
+    dn=null;const q=zPt(w,e),out=e.altKey||e.shiftKey;ZA=q;zoomAnim(out?ZZ/2.5:ZZ*2.5,q[0],q[1]);
+  });
+});
+function zoomWarp(dt){
+  const v=Math.log(ZZ/zLast)/Math.max(dt,.004);zLast=ZZ;
+  const g=clamp(v*.6,-1,1);zWarp+=(g-zWarp)*(1-Math.exp(-dt*(Math.abs(g)>Math.abs(zWarp)?12:2.5)));
+  return Math.abs(zWarp)<.004?0:zWarp;
+}
+fill(zmr);
 
 
 /* ---------- 6 · theme as code ---------- */
