@@ -545,7 +545,8 @@ uniform vec4 uTrail[8],uLv[2],uFT[12],uPS[12],uRf[20],uRfC[5],uRfT[5],uZw[2],uSr
 uniform float uScore[5],uBX[5];
 uniform vec3 uBar;
 uniform sampler2D uTxt,uHd;
-uniform float uMagic,uWarp,uPour,uGrow,uSnow;
+uniform float uMagic,uWarp,uPour,uGrow,uSnow,uCapN,uCapT;
+uniform vec4 uCap[4];
 uniform vec2 uTilt;
 const float DIM[10]=float[10](.62,.85,1.,1.,1.,.9,.85,1.,.5,1.);
 const vec2 PL[9]=vec2[9](vec2(14.,118.),vec2(36.,114.),vec2(58.,120.),vec2(80.,104.),vec2(102.,108.),vec2(124.,94.),vec2(146.,98.),vec2(168.,84.),vec2(186.,80.));
@@ -885,16 +886,55 @@ void main(){
     pos=uEmit.xy+(r.xy-.5)*.012;vec2 dr=normalize(tgt-pos+1e-4);
     vel=dr*(1.6+2.4*r.z)+vec2(-dr.y,dr.x)*(r.w-.5)*1.6;heat=.95;
   }
-  /* Christmas: the white glints leave their shapes and fall as snow on every slide. Nearer flakes are
-     bigger and fall faster; the pointer can still swirl them. The kilobyte orbs stay where they are */
+  /* Christmas: the white glints leave their shapes and fall as snow on every slide, drifting and
+     fluttering as they go; nearer flakes are bigger and faster, and the pointer can still swirl them.
+     A second set settles one by one on the top edges of the boxes. Each orb fades out of its shape,
+     changes place unseen and fades in as snow, so nothing streaks across the screen. The kilobyte
+     orbs on the weight slide stay where they are */
   float snw=0.,zsn=z;
-  if(uSnow>0.&&r.x>.985&&!((ka==7||kb==7)&&i<uKB+3000.)){
-    snw=smoothstep(r.w*.6,r.w*.6+.4,uSnow);
-    zsn=mix(2.4,6.,hf(id*331u+7u));
-    float fs=.14*3.7/zsn,y=1.15-fract(hf(id*337u+1u)-t*fs/2.3)*2.3;
-    vec2 sp=vec2((hf(id*347u+5u)*2.-1.)*uAsp*1.05+.045*(3.7/zsn)*sin(t*(.5+.5*hf(id*349u))+hf(id*353u)*TAU),y);
-    tgt=mix(tgt,sp,snw);tv=mix(tv,vec2(0.,-fs),snw);
-    al=mix(al,.9*smoothstep(1.14,1.,y)*smoothstep(-1.14,-1.,y),snw);
+  float szs=1.;
+  if(uSnow>0.&&r.x>.96&&!((ka==7||kb==7)&&i<uKB+3000.)){
+    /* fade out of the shape, swap places once invisible, wait for the trip, then fade in as snow (and the same backwards) */
+    float sa0=r.w*.35,fo=smoothstep(sa0,sa0+.15,uSnow),fi=smoothstep(sa0+.45,sa0+.6,uSnow);
+    bool fall=r.x>.985;
+    zsn=fall?mix(2.4,6.,hf(id*331u+7u)):3.7;
+    float fs=(.11+.06*hf(id*359u+3u))*3.7/zsn,dp=3.7/zsn;
+    float sway=dp*(.035*sin(t*(.5+.4*hf(id*349u))+hf(id*353u)*TAU)+.012*sin(t*(1.6+.8*hf(id*367u))+hf(id*373u)*TAU))+.06*sin(t*.07+1.3);
+    vec2 sp;float sa;
+    if(fall){
+      float y=1.15-fract(hf(id*337u+1u)+t*fs/2.3)*2.3;
+      sp=vec2((hf(id*347u+5u)*2.-1.)*uAsp*1.05+sway,y);
+      sa=.9*smoothstep(1.14,.95,y)*smoothstep(-1.14,-1.,y);
+      /* slide 7: zooming flies the camera into the snowfall too. Flakes stream out of the zoom point
+         and grow as they come closer, then start again far away */
+      float w6=(ka==6?1.-st:0.)+(kb==6?st:0.),dl=log(max(uZoom,1.))*.39*w6;
+      if(dl>.001){
+        vec4 WL=uZw[0];vec2 F=vec2(mix(WL.x,WL.z,uZo.x),mix(WL.y,WL.w,uZo.y))*(1.7/3.7);
+        float ph=fract(1.-hf(id*331u+7u)+dl),zq=mix(6.,2.4,ph);
+        sp=F+(sp-F)*(zsn/zq);zsn=zq;
+        sa*=mix(1.,smoothstep(0.,.1,ph)*smoothstep(1.,.86,ph),smoothstep(0.,.05,dl));
+      }
+      /* slide changes sweep the snow along with everything else: the same swirling current, and a drift
+         the way the slides are moving, nearer flakes further */
+      float flS=sin(3.14159265*st);
+      if(flS>.001){
+        vec2 q=sp*1.3;
+        sp+=flS*dp*(.12*vec2(sin(q.y*1.7+t*.9)+sin(q.x*2.3-t*.6),sin(q.x*1.9-t*.8)+sin(q.y*2.1+t*.5))-vec2(sign(float(kb-ka))*.45,0.));
+      }
+    }else{
+      int nc=int(uCapN+.5);
+      vec4 C=uCap[min(int(hf(id*379u+1u)*float(max(nc,1))),3)];
+      float u=hf(id*383u+3u),xn=u*2.-1.,a=uCapT-hf(id*397u+7u)*14.;
+      float cy=C.z+.005+.02*(1.-pow(abs(xn),8.))*pow(hf(id*389u+5u),1.4);
+      float y=a<0.?1.25:1.15-a*fs;
+      if(nc>0)y=max(y,cy);
+      float land=nc>0?smoothstep(cy+.16,cy+.02,y):0.;
+      sp=vec2((nc>0?mix(C.x+.03,C.y-.03,u):(hf(id*347u+5u)*2.-1.)*uAsp*1.05)+sway*(1.-land),y);
+      sa=a<0.?0.:.9*smoothstep(1.14,.95,y)*smoothstep(-1.14,-1.,y);szs=mix(1.,1.45,land);
+    }
+    snw=step(sa0+.25,uSnow);
+    tgt=mix(tgt,sp,snw);tv=mix(tv,fall?vec2(0.,-fs):vec2(0.),snw);
+    al=snw<.5?al*(1.-fo):sa*fi;
   }
   k*=mix(.04,1.,smoothstep(r.w*1.2,r.w*1.2+.8,uAge));
   float c=2.*ze*sqrt(k);
@@ -913,7 +953,7 @@ void main(){
   oH=vec4(heat,gw,dis,pin);
   float cpOut=mix(cA,cB,st);if(cpo>=0.)cpOut=mix(cpOut,cpo,on);if(cpc>=0.)cpOut=cpc;
   cpOut=mix(cpOut,3.,snw);
-  oL=vec4(mix(z,zsn,snw),al,cpOut,mix(cpc>=0.?fsz:max(mix(zA,zB,st),fsz),1.,snw));
+  oL=vec4(mix(z,zsn,snw),al,cpOut,mix(cpc>=0.?fsz:max(mix(zA,zB,st),fsz),szs,snw));
   gl_Position=vec4(0.);gl_PointSize=1.;
 }
 </script>
@@ -1212,7 +1252,9 @@ const TXT=new Float32Array(256*128*4);
 const cx2=Object.assign(document.createElement('canvas'),{width:1,height:1}).getContext('2d',{willReadFrequently:true});
 function rgb(v){cx2.clearRect(0,0,1,1);cx2.fillStyle='#000';cx2.fillStyle=v;cx2.fillRect(0,0,1,1);const d=cx2.getImageData(0,0,1,1).data;return[d[0]/255,d[1]/255,d[2]/255];}
 const OLDC=COLS.map(c=>c.slice()),CW={x:0,y:0,t0:-1e9,pend:false};
-let SNOW=0,SNOWT=0,DISC=0,DISCT=0;
+let SNOW=0,SNOWT=0,DISC=0,DISCT=0,CAPT=0,capSlide=-1,capF=0,CAPN=0;const CAPS=new Float32Array(16);
+/* the top edges of this slide's boxes, and the dock, in screen units: where settling snow comes to rest */
+function snowCaps(){const a=innerWidth/innerHeight,els=[...$$('.panel',slides[cur])].slice(0,3).concat($$('.dock').slice(0,1));let n=0;CAPS.fill(0);for(const el of els){const q=el.getBoundingClientRect();if(q.width<40||q.bottom<0||q.top>innerHeight||q.right<0||q.left>innerWidth)continue;CAPS.set([(q.left/innerWidth*2-1)*a,(q.right/innerWidth*2-1)*a,1-q.top/innerHeight*2,0],n*4);if(++n>=4)break;}CAPN=n;}
 /* opposite, saturated main colours are kept apart instead of blended */
 function clash(a,b){const hs=c=>{const M=Math.max(...c),m=Math.min(...c),d=M-m;if(d<1e-3)return[0,0];let h=M===c[0]?((c[1]-c[2])/d+6)%6:M===c[1]?(c[2]-c[0])/d+2:(c[0]-c[1])/d+4;return[h*60,d/M];};const[h1,s1]=hs(a),[h2,s2]=hs(b);let dh=Math.abs(h1-h2);dh=Math.min(dh,360-dh);const sm=(e0,e1,x)=>{const t=clamp((x-e0)/(e1-e0),0,1);return t*t*(3-2*t);};return sm(70,115,dh)*sm(.45,.6,Math.min(s1,s2));}
 function readTheme(){
@@ -1298,7 +1340,8 @@ function modeUniforms(S,asp,on,now){
   u1(S,'uTrailF',Math.min(.999,(now-trlT)/40));u4v(S,'uTrail',T4);u1(S,'uArcP',arcP());u1(S,'uArcS',ARCS);
 }
 function formUniforms(S,dt){
-  const SY=SYS[AT.sys];ui(S,'uSys',AT.sys);u1(S,'uAP',AT.ps);SNOW+=(SNOWT-SNOW)*(1-Math.exp(-(dt||.016)*1.2));u1(S,'uSnow',SNOW<.002?0:SNOW);u1(S,'uAS',AT.ss);u1(S,'uAV',SY.v);u3v(S,'uAC',AT.cs);const lz=AT.sys===0;u3v(S,'uSC',lz?[0,0,.8*AT.ps]:AT.cs);u3v(S,'uAR',lz?[3,3,1.4*AT.ps]:AT.cs.map(()=>.8/AT.ss));{/* the step size stays put and faster speeds take more steps, so no system is pushed off its attractor */const adv=3*AT.spd*clamp(dt*60,.25,2),ns=AT.warm>0?60:Math.min(24,Math.max(1,Math.round(adv)));u1(S,'uAH',SY.h*(AT.warm>0?1:adv/Math.max(ns,1)));ui(S,'uASteps',ns);}if(AT.warm>0)AT.warm--;u1(S,'uReseed',AT.reseed?1:0);AT.reseed=false;
+  const SY=SYS[AT.sys];ui(S,'uSys',AT.sys);u1(S,'uAP',AT.ps);SNOW+=(SNOWT-SNOW)*(1-Math.exp(-(dt||.016)*.8));u1(S,'uSnow',SNOW<.002?0:SNOW);
+  if(SNOWT>0||SNOW>.002){if(capSlide!==cur){capSlide=cur;CAPT=0;}CAPT+=dt||.016;snowCaps();}else{CAPT=0;capSlide=-1;}u4v(S,'uCap',CAPS);u1(S,'uCapN',CAPN);u1(S,'uCapT',CAPT);u1(S,'uAS',AT.ss);u1(S,'uAV',SY.v);u3v(S,'uAC',AT.cs);const lz=AT.sys===0;u3v(S,'uSC',lz?[0,0,.8*AT.ps]:AT.cs);u3v(S,'uAR',lz?[3,3,1.4*AT.ps]:AT.cs.map(()=>.8/AT.ss));{/* the step size stays put and faster speeds take more steps, so no system is pushed off its attractor */const adv=3*AT.spd*clamp(dt*60,.25,2),ns=AT.warm>0?60:Math.min(24,Math.max(1,Math.round(adv)));u1(S,'uAH',SY.h*(AT.warm>0?1:adv/Math.max(ns,1)));ui(S,'uASteps',ns);}if(AT.warm>0)AT.warm--;u1(S,'uReseed',AT.reseed?1:0);AT.reseed=false;
   u1(S,'uEnergy',energy);u1(S,'uFocus',focusCol);u1v(S,'uScore',scores);u1v(S,'uBX',BX);u3v(S,'uBar',BAR);
   u4v(S,'uLv',GEO.lv);u4v(S,'uFT',GEO.ft);u4v(S,'uPS',GEO.ps);u4v(S,'uRf',GEO.rf);u4v(S,'uRfC',GEO.rfc);u4v(S,'uRfT',GEO.rft);u1(S,'uRfN',GEO.rfn);
   u4v(S,'uZw',GEO.zw);u2(S,'uZo',GEO.zo[0],GEO.zo[1]);u1(S,'uZoom',GEO.zz);u1(S,'uZpx',GEO.zpx);u4v(S,'uSrc',GEO.src);u4v(S,'uSrcL',GEO.srcl);u1(S,'uRad',GEO.rad);
