@@ -279,7 +279,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
   <div class="copy">
     <h2 class="rise">Change one line. Every slide follows.</h2>
     <p class="lede rise" style="--d:1">A deck made of text can be diffed, reviewed, versioned and generated like code. The colours, corners and tempo of this whole presentation live in seven variables. Edit them, or pick a preset, and everything re-themes, sculpture included.</p>
-    <div class="chips rise" style="--d:2" role="group" aria-label="Theme presets"><button data-th="plasma" aria-pressed="true" style="--d:#04060b"><i class="sw3" style="--a:#3ef0ff;--b:#8c6bff;--c:#c6ff3e;--e:#ffffff" aria-hidden="true"></i>Plasma</button><button data-th="ember" aria-pressed="false" style="--d:#0b0604"><i class="sw3" style="--a:#ff8a3d;--b:#ff3d6e;--c:#ffd23d;--e:#fff5e6" aria-hidden="true"></i>Ember</button><button data-th="acid" aria-pressed="false" style="--d:#030a09"><i class="sw3" style="--a:#b6ff2e;--b:#22e6a8;--c:#ff4fd8;--e:#ffffff" aria-hidden="true"></i>Acid</button><button data-th="sakura" aria-pressed="false" style="--d:#0b0710"><i class="sw3" style="--a:#ffa8d2;--b:#8fd8ff;--c:#fff0f7;--e:#c9b6ff" aria-hidden="true"></i>Sakura</button><button data-th="nebula" aria-pressed="false" style="--d:#08040f"><i class="sw3" style="--a:#ff5ce1;--b:#7b4dff;--c:#ffb347;--e:#7ff0ff" aria-hidden="true"></i>Nebula</button><button data-th="royal" aria-pressed="false" style="--d:#07050f"><i class="sw3" style="--a:#ffcf5c;--b:#9a5cff;--c:#fff4d6;--e:#46e6a6" aria-hidden="true"></i>Royal</button><button data-th="crimson" aria-pressed="false" style="--d:#0c0407"><i class="sw3" style="--a:#ff3b4e;--b:#2de2e6;--c:#ffe3e8;--e:#ffd166" aria-hidden="true"></i>Crimson</button><button data-th="christmas" aria-pressed="false" style="--d:#03150c"><i class="sw3" style="--a:#ff3d4d;--b:#7fb2ff;--c:#ffd36b;--e:#ffffff" aria-hidden="true"></i>Christmas</button></div>
+    <div class="chips rise" style="--d:2" role="group" aria-label="Theme presets"><button data-th="plasma" aria-pressed="true" style="--d:#04060b"><i class="sw3" style="--a:#3ef0ff;--b:#8c6bff;--c:#c6ff3e;--e:#ffffff" aria-hidden="true"></i>Plasma</button><button data-th="ember" aria-pressed="false" style="--d:#0b0604"><i class="sw3" style="--a:#ff8a3d;--b:#ff3d6e;--c:#ffd23d;--e:#fff5e6" aria-hidden="true"></i>Ember</button><button data-th="acid" aria-pressed="false" style="--d:#030a09"><i class="sw3" style="--a:#b6ff2e;--b:#22e6a8;--c:#ff4fd8;--e:#ffffff" aria-hidden="true"></i>Acid</button><button data-th="sakura" aria-pressed="false" style="--d:#0b0710"><i class="sw3" style="--a:#ffa8d2;--b:#8fd8ff;--c:#fff0f7;--e:#c9b6ff" aria-hidden="true"></i>Sakura</button><button data-th="nebula" aria-pressed="false" style="--d:#08040f"><i class="sw3" style="--a:#ff5ce1;--b:#7b4dff;--c:#ffb347;--e:#7ff0ff" aria-hidden="true"></i>Nebula</button><button data-th="royal" aria-pressed="false" style="--d:#07050f"><i class="sw3" style="--a:#ffcf5c;--b:#9a5cff;--c:#fff4d6;--e:#46e6a6" aria-hidden="true"></i>Royal</button><button data-th="crimson" aria-pressed="false" style="--d:#0c0407"><i class="sw3" style="--a:#ff3b4e;--b:#2de2e6;--c:#ffe3e8;--e:#ffd166" aria-hidden="true"></i>Crimson</button><button data-th="christmas" aria-pressed="false" style="--d:#050f0a"><i class="sw3" style="--a:#ff3b47;--b:#3fd17a;--c:#ffcf5a;--e:#ffffff" aria-hidden="true"></i>Christmas</button></div>
   </div>
   <div class="panel ed rise" style="--d:2">
     <p class="ph"><b>theme.css</b><span id="edst">5 variables applied</span></p>
@@ -545,7 +545,7 @@ uniform vec4 uTrail[8],uLv[2],uFT[12],uPS[12],uRf[20],uRfC[5],uRfT[5],uZw[2],uSr
 uniform float uScore[5],uBX[5];
 uniform vec3 uBar;
 uniform sampler2D uTxt,uHd;
-uniform float uMagic,uWarp,uPour,uGrow;
+uniform float uMagic,uWarp,uPour,uGrow,uSnow;
 uniform vec2 uTilt;
 const float DIM[10]=float[10](.62,.85,1.,1.,1.,.9,.85,1.,.5,1.);
 const vec2 PL[9]=vec2[9](vec2(14.,118.),vec2(36.,114.),vec2(58.,120.),vec2(80.,104.),vec2(102.,108.),vec2(124.,94.),vec2(146.,98.),vec2(168.,84.),vec2(186.,80.));
@@ -885,6 +885,17 @@ void main(){
     pos=uEmit.xy+(r.xy-.5)*.012;vec2 dr=normalize(tgt-pos+1e-4);
     vel=dr*(1.6+2.4*r.z)+vec2(-dr.y,dr.x)*(r.w-.5)*1.6;heat=.95;
   }
+  /* Christmas: the white glints leave their shapes and fall as snow on every slide. Nearer flakes are
+     bigger and fall faster; the pointer can still swirl them. The kilobyte orbs stay where they are */
+  float snw=0.,zsn=z;
+  if(uSnow>0.&&r.x>.985&&!((ka==7||kb==7)&&i<uKB+3000.)){
+    snw=smoothstep(r.w*.6,r.w*.6+.4,uSnow);
+    zsn=mix(2.4,6.,hf(id*331u+7u));
+    float fs=.14*3.7/zsn,y=1.15-fract(hf(id*337u+1u)-t*fs/2.3)*2.3;
+    vec2 sp=vec2((hf(id*347u+5u)*2.-1.)*uAsp*1.05+.045*(3.7/zsn)*sin(t*(.5+.5*hf(id*349u))+hf(id*353u)*TAU),y);
+    tgt=mix(tgt,sp,snw);tv=mix(tv,vec2(0.,-fs),snw);
+    al=mix(al,.9*smoothstep(1.14,1.,y)*smoothstep(-1.14,-1.,y),snw);
+  }
   k*=mix(.04,1.,smoothstep(r.w*1.2,r.w*1.2+.8,uAge));
   float c=2.*ze*sqrt(k);
   vel+=(k*(tgt-pos)-c*(vel-tv)+Fo)*uDt;
@@ -901,7 +912,8 @@ void main(){
   oA=vec4(att,dz);
   oH=vec4(heat,gw,dis,pin);
   float cpOut=mix(cA,cB,st);if(cpo>=0.)cpOut=mix(cpOut,cpo,on);if(cpc>=0.)cpOut=cpc;
-  oL=vec4(z,al,cpOut,cpc>=0.?fsz:max(mix(zA,zB,st),fsz));
+  cpOut=mix(cpOut,3.,snw);
+  oL=vec4(mix(z,zsn,snw),al,cpOut,mix(cpc>=0.?fsz:max(mix(zA,zB,st),fsz),1.,snw));
   gl_Position=vec4(0.);gl_PointSize=1.;
 }
 </script>
@@ -918,6 +930,7 @@ uniform int uMode;
 uniform vec2 uPtr;
 uniform vec4 uWave,uCW;
 uniform vec3 uC1,uC2,uC3,uC4,uO1,uO2,uO3,uO4;
+uniform float uDisc;
 out vec3 vCol;
 vec3 pal(vec3 a,vec3 b,vec3 c,vec3 d,float p){return p<1.?mix(a,b,p):(p<2.?mix(b,c,p-1.):mix(c,d,min(p-2.,1.)));}
 void main(){
@@ -925,6 +938,8 @@ void main(){
   float rx=hf(id),rz=hf(id*3u+104729u);
   vec2 pos=aS.xy,ps=vec2(uPtr.x*uAsp,uPtr.y);
   float z=aL.x,al=aL.y,cp=aL.z,heat=aH.x,lit=0.;
+  /* when the two main colours clash, each orb takes one colour, like a string of lights, instead of a muddy blend */
+  cp=mix(cp,floor(cp)+step(hf(id*929u+17u),fract(cp)),uDisc);
   if(uWave.w>0.){float rw=length(pos-uWave.xy)-uWave.z*1.35;lit+=exp(-rw*rw*70.)*exp(-uWave.z*1.3)*uWave.w*2.;}
   if(aH.w>.5)lit=0.;
   if(al<.004){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;vCol=vec3(0.);return;}
@@ -1197,12 +1212,15 @@ const TXT=new Float32Array(256*128*4);
 const cx2=Object.assign(document.createElement('canvas'),{width:1,height:1}).getContext('2d',{willReadFrequently:true});
 function rgb(v){cx2.clearRect(0,0,1,1);cx2.fillStyle='#000';cx2.fillStyle=v;cx2.fillRect(0,0,1,1);const d=cx2.getImageData(0,0,1,1).data;return[d[0]/255,d[1]/255,d[2]/255];}
 const OLDC=COLS.map(c=>c.slice()),CW={x:0,y:0,t0:-1e9,pend:false};
+let SNOW=0,SNOWT=0,DISC=0,DISCT=0;
+/* opposite, saturated main colours are kept apart instead of blended */
+function clash(a,b){const hs=c=>{const M=Math.max(...c),m=Math.min(...c),d=M-m;if(d<1e-3)return[0,0];let h=M===c[0]?((c[1]-c[2])/d+6)%6:M===c[1]?(c[2]-c[0])/d+2:(c[0]-c[1])/d+4;return[h*60,d/M];};const[h1,s1]=hs(a),[h2,s2]=hs(b);let dh=Math.abs(h1-h2);dh=Math.min(dh,360-dh);const sm=(e0,e1,x)=>{const t=clamp((x-e0)/(e1-e0),0,1);return t*t*(3-2*t);};return sm(70,115,dh)*sm(.45,.6,Math.min(s1,s2));}
 function readTheme(){
   const cs=getComputedStyle(root),prev=COLT.map(c=>c.slice());
   ['--c1','--c2','--c3','--c4'].forEach((n,i)=>{const v=cs.getPropertyValue(n).trim()||'#fff';COLT[i]=rgb(v);if(i<2)cStr[i]=v;});
-  speed=clamp(parseFloat(cs.getPropertyValue('--speed'))||1,0,4);
+  speed=clamp(parseFloat(cs.getPropertyValue('--speed'))||1,0,4);DISCT=clash(COLT[0],COLT[1]);
   /* the base colour lifts into the panels and the glow behind the centre, so every theme has its own depth */
-  {const bv=cs.getPropertyValue('--bg').trim()||'#04060b',b=rgb(bv),L=k=>`rgb(${b.map(v=>Math.min(255,Math.round(v*255*k))).join(',')})`;root.style.setProperty('--pnl',L(2.4));root.style.setProperty('--pnd',L(1.55));root.style.setProperty('--bgl',L(1.75));const mt=$('meta[name="theme-color"]');if(mt)mt.content=bv;}
+  {const bv=cs.getPropertyValue('--bg').trim()||'#04060b',b=rgb(bv),L=k=>`rgb(${b.map(v=>Math.min(255,Math.round(v*255*k))).join(',')})`;const N=(k,n)=>`rgb(${b.map((v,j)=>Math.min(255,Math.round(.55*v*255*k+.45*n[j]))).join(',')})`;root.style.setProperty('--pnl',N(2.4,[10,14,26]));root.style.setProperty('--pnd',N(1.55,[6,9,17]));root.style.setProperty('--bgl',L(1.75));const mt=$('meta[name="theme-color"]');if(mt)mt.content=bv;}
   {const at=$('.atmo');if(at)['--c1','--c2','--c3'].forEach((n,i)=>at.style.setProperty('--g'+(i+1),cs.getPropertyValue(n).trim()));}
   if(fieldOK&&frames>10&&!rm.matches&&COLT.some((c,i)=>c.some((v,j)=>Math.abs(v-prev[i][j])>.004))){for(let i=0;i<4;i++){OLDC[i]=COLS[i].slice();COLS[i]=COLT[i].slice();}CW.pend=true;}
 }
@@ -1280,7 +1298,7 @@ function modeUniforms(S,asp,on,now){
   u1(S,'uTrailF',Math.min(.999,(now-trlT)/40));u4v(S,'uTrail',T4);u1(S,'uArcP',arcP());u1(S,'uArcS',ARCS);
 }
 function formUniforms(S,dt){
-  const SY=SYS[AT.sys];ui(S,'uSys',AT.sys);u1(S,'uAP',AT.ps);u1(S,'uAS',AT.ss);u1(S,'uAV',SY.v);u3v(S,'uAC',AT.cs);const lz=AT.sys===0;u3v(S,'uSC',lz?[0,0,.8*AT.ps]:AT.cs);u3v(S,'uAR',lz?[3,3,1.4*AT.ps]:AT.cs.map(()=>.8/AT.ss));{/* the step size stays put and faster speeds take more steps, so no system is pushed off its attractor */const adv=3*AT.spd*clamp(dt*60,.25,2),ns=AT.warm>0?60:Math.min(24,Math.max(1,Math.round(adv)));u1(S,'uAH',SY.h*(AT.warm>0?1:adv/Math.max(ns,1)));ui(S,'uASteps',ns);}if(AT.warm>0)AT.warm--;u1(S,'uReseed',AT.reseed?1:0);AT.reseed=false;
+  const SY=SYS[AT.sys];ui(S,'uSys',AT.sys);u1(S,'uAP',AT.ps);SNOW+=(SNOWT-SNOW)*(1-Math.exp(-(dt||.016)*1.2));u1(S,'uSnow',SNOW<.002?0:SNOW);u1(S,'uAS',AT.ss);u1(S,'uAV',SY.v);u3v(S,'uAC',AT.cs);const lz=AT.sys===0;u3v(S,'uSC',lz?[0,0,.8*AT.ps]:AT.cs);u3v(S,'uAR',lz?[3,3,1.4*AT.ps]:AT.cs.map(()=>.8/AT.ss));{/* the step size stays put and faster speeds take more steps, so no system is pushed off its attractor */const adv=3*AT.spd*clamp(dt*60,.25,2),ns=AT.warm>0?60:Math.min(24,Math.max(1,Math.round(adv)));u1(S,'uAH',SY.h*(AT.warm>0?1:adv/Math.max(ns,1)));ui(S,'uASteps',ns);}if(AT.warm>0)AT.warm--;u1(S,'uReseed',AT.reseed?1:0);AT.reseed=false;
   u1(S,'uEnergy',energy);u1(S,'uFocus',focusCol);u1v(S,'uScore',scores);u1v(S,'uBX',BX);u3v(S,'uBar',BAR);
   u4v(S,'uLv',GEO.lv);u4v(S,'uFT',GEO.ft);u4v(S,'uPS',GEO.ps);u4v(S,'uRf',GEO.rf);u4v(S,'uRfC',GEO.rfc);u4v(S,'uRfT',GEO.rft);u1(S,'uRfN',GEO.rfn);
   u4v(S,'uZw',GEO.zw);u2(S,'uZo',GEO.zo[0],GEO.zo[1]);u1(S,'uZoom',GEO.zz);u1(S,'uZpx',GEO.zpx);u4v(S,'uSrc',GEO.src);u4v(S,'uSrcL',GEO.srcl);u1(S,'uRad',GEO.rad);
@@ -1318,7 +1336,7 @@ function drawField(dt){
   gl.blendFunc(gl.ONE,gl.ONE);
   const D=G.draw;gl.useProgram(D.p);DTA+=(st-DTA)*(1-Math.exp(-st*.8));u1(D,'uDep',tr?(1-Math.exp(-st/TRAIL))/(1-Math.exp(-DTA/TRAIL)):1);
   u1(D,'uAsp',asp);u1(D,'uPx',h);u1(D,'uDpr',dpr);u1(D,'uPtrOn',on);ui(D,'uMode',PM.move);u2(D,'uPtr',P.sx,P.sy);u4v(D,'uWave',waveVec(asp));
-  u3v(D,'uC1',COLS[0]);u3v(D,'uC2',COLS[1]);u3v(D,'uC3',COLS[2]);u3v(D,'uC4',COLS[3]);u3v(D,'uO1',OLDC[0]);u3v(D,'uO2',OLDC[1]);u3v(D,'uO3',OLDC[2]);u3v(D,'uO4',OLDC[3]);
+  u3v(D,'uC1',COLS[0]);u3v(D,'uC2',COLS[1]);u3v(D,'uC3',COLS[2]);u3v(D,'uC4',COLS[3]);DISC+=(DISCT-DISC)*(1-Math.exp(-(dt||.016)*3));u1(D,'uDisc',DISC);u3v(D,'uO1',OLDC[0]);u3v(D,'uO2',OLDC[1]);u3v(D,'uO3',OLDC[2]);u3v(D,'uO4',OLDC[3]);
   if(CW.pend){CW.pend=false;CW.t0=now;const em=now<EM.until+400;CW.x=em?EM.x:GEO.sc[0]*1.7/3.7/asp;CW.y=em?EM.y:GEO.sc[1]*1.7/3.7;}
   {const cr=(now-CW.t0)/1000*3.2;u4(D,'uCW',CW.x*asp,CW.y,cr,cr<6?1:0);}
   gl.bindVertexArray(G.vDraw[ping]);gl.drawArrays(gl.POINTS,0,NP);
@@ -1652,7 +1670,7 @@ $$('.zm-win').forEach(w=>{w.addEventListener('wheel',()=>{if(zpRun)zpStop();},{p
 
 
 /* ---------- 6 · theme as code ---------- */
-const THEMES={plasma:['#3ef0ff','#8c6bff','#c6ff3e','14px','1','#04060b','#ffffff'],ember:['#ff8a3d','#ff3d6e','#ffd23d','4px','1.4','#0b0604','#fff5e6'],acid:['#b6ff2e','#22e6a8','#ff4fd8','22px','1.8','#030a09','#ffffff'],sakura:['#ffa8d2','#8fd8ff','#fff0f7','20px','0.8','#0b0710','#c9b6ff'],nebula:['#ff5ce1','#7b4dff','#ffb347','10px','1.2','#08040f','#7ff0ff'],royal:['#ffcf5c','#9a5cff','#fff4d6','6px','1','#07050f','#46e6a6'],crimson:['#ff3b4e','#2de2e6','#ffe3e8','2px','1.3','#0c0407','#ffd166'],christmas:['#ff3d4d','#7fb2ff','#ffd36b','12px','0.9','#03150c','#ffffff']};
+const THEMES={plasma:['#3ef0ff','#8c6bff','#c6ff3e','14px','1','#04060b','#ffffff'],ember:['#ff8a3d','#ff3d6e','#ffd23d','4px','1.4','#0b0604','#fff5e6'],acid:['#b6ff2e','#22e6a8','#ff4fd8','22px','1.8','#030a09','#ffffff'],sakura:['#ffa8d2','#8fd8ff','#fff0f7','20px','0.8','#0b0710','#c9b6ff'],nebula:['#ff5ce1','#7b4dff','#ffb347','10px','1.2','#08040f','#7ff0ff'],royal:['#ffcf5c','#9a5cff','#fff4d6','6px','1','#07050f','#46e6a6'],crimson:['#ff3b4e','#2de2e6','#ffe3e8','2px','1.3','#0c0407','#ffd166'],christmas:['#ff3b47','#3fd17a','#ffcf5a','12px','0.9','#050f0a','#ffffff']};
 const tpl=t=>`:root {\n  --c1: ${t[0]};  /* glow  */\n  --c2: ${t[1]};  /* depth */\n  --c3: ${t[2]};  /* spark */\n  --c4: ${t[6]};  /* shine */\n  --bg: ${t[5]};  /* base  */\n  --radius: ${t[3]};  /* corners */\n  --speed: ${t[4]};  /* tempo */\n}`;
 const ORIG=tpl(THEMES.plasma),ta=$('#edta'),hl=$('#edhl');
 const isColor=v=>CSS.supports('color',v);
@@ -1679,6 +1697,7 @@ function applyCSS(){
   $('#eddiff').innerHTML=out.join('\n')||'Edit a value above and the diff appears here.';
   $('#edn').textContent=out.length?`${out.filter(l=>l.startsWith('<span class="add"')).length} line${out.length>2?'s':''} changed`:'no changes';
   readTheme();geomFor('source');rasterDone=false;drawRaster();
+  SNOWT=ta.value===tpl(THEMES.christmas)&&!rm.matches?1:0;$$('#source .chips button').forEach(b=>b.setAttribute('aria-pressed',tpl(THEMES[b.dataset.th])===ta.value?'true':'false'));
 }
 ta.addEventListener('input',()=>{applyCSS();$$('#source .chips button').forEach(b=>b.setAttribute('aria-pressed',tpl(THEMES[b.dataset.th])===ta.value?'true':'false'));});
 ta.addEventListener('scroll',()=>{hl.scrollTop=ta.scrollTop;hl.scrollLeft=ta.scrollLeft;geomFor('source');},{passive:true});
