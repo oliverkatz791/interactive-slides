@@ -622,24 +622,58 @@ vec4 form(int k,float i,float u,vec4 r,float t){
     return vec4(rY(t*.12)*rX(.25)*q*1.25,.62*mix(.4,1.,clamp(gSpd*uAV*1.4,0.,1.)));
   }
   if(k==3){
+    /* a grand-design spiral after the Whirlpool: a bright core, two long arms of young stars with dark
+       dust lanes along their inner edges, star-forming knots strung along them and feathers of stars
+       branching off their outer edges. Every theme colour has a part: knots in the glow colour, arms in
+       the depth colour, the core in the spark colour, the brightest stars in shine */
     float bg=uBang>0.?1.-exp(-uBang*6.)*cos(uBang*7.):.05;
     uint ui=uint(i);
-    vec3 p;float al=.85;
-    float n3=hf(ui*61u+5u)+hf(ui*67u+7u)+hf(ui*71u+9u)-1.5;
-    if(r.x<.16){
-      p=normalize(vec3(hf(ui*41u)-.5,hf(ui*43u+1u)-.5,hf(ui*47u+2u)-.5)+1e-4)*.26*pow(hf(ui*37u+3u),1.6)*vec3(1.,.6,1.);
-      p=rY(t*.45)*p;gCP=1.55+.45*hf(ui*73u);gSZ=.75;al=1.;
-    }else if(r.x<.93){
-      float ra=.14+1.25*min(1.,-log(1.-.97*hf(ui*53u+11u))*.33);
-      bool inter=hf(ui*79u+17u)<.16;
-      float th=floor(hf(ui*59u+13u)*2.)*3.14159265+log(ra)*2.7+t*.12+(inter?hf(ui*83u)*6.2831853:n3*.42/(.6+ra))+.04*sin(t*.7+r.y*20.);
-      p=vec3(cos(th)*ra,n3*.05*(.4+ra),sin(th)*ra);
-      gCP=inter?1.:smoothstep(.15,1.2,ra);gSZ=inter?.7:.9;al=inter?.35:.85;
-      if(r.y>.965){gCP=2.;gSZ=1.25;al=1.;}
+    vec3 p;float al=.8,s=r.x;
+    const float K=2.9,R0=.07,LR=2.8824;
+    float pa=-.6-K*log(1.42/R0)+.18*sin(t*.031);
+    float n1=hf(ui*61u+5u)+hf(ui*67u+7u)+hf(ui*71u+9u)-1.5,n2=hf(ui*73u+3u)+hf(ui*79u+1u)+hf(ui*83u+2u)-1.5;
+    if(s<.13){
+      float h=hf(ui*41u);
+      p=rY(t*.3)*normalize(vec3(hf(ui*43u+1u)-.5,hf(ui*47u+2u)-.5,hf(ui*53u+3u)-.5)+1e-4)*.34*pow(h,1.7)*vec3(1.,.5,1.);
+      gCP=mix(2.8,2.,smoothstep(0.,.45,h));gSZ=.7;al=.42+.4*(1.-h);
+    }else if(s<.53){
+      /* the arms: a sharp inner edge where the dust lies, and a wide spread of stars outside it */
+      float arm=floor(hf(ui*59u+13u)*2.),u=fract(hf(ui*89u+11u)+t*.004),rr=R0*exp(pow(u,.62)*LR),w=.025+.085*rr;
+      float off=n1>0.?n1*w*2.2:n1*w*.35,th=arm*3.14159265+K*log(rr/R0)+pa,b=hf(ui*97u+3u);
+      p=vec3(cos(th)*(rr+off),n2*.03*(.3+rr),sin(th)*(rr+off));
+      gCP=b>.9?3.:1.;gSZ=b>.9?1.:.8;
+      al=(.4+.6*exp(-abs(off)/w))*smoothstep(0.,.08,u)*smoothstep(1.,.85,u)*(b>.9?1.:.8)*(.35+.65*smoothstep(.1,.42,rr));
+    }else if(s<.62){
+      /* star-forming knots strung along the arms */
+      float kn=floor(hf(ui*101u)*90.);uint ku=uint(kn)*733u+5u;
+      float u=.22+.75*hf(ku+1u),rr=R0*exp(u*LR),th=floor(hf(ku)*2.)*3.14159265+K*log(rr/R0)+pa+.02*(hf(ku+2u)-.5);
+      vec3 d=normalize(vec3(hf(ui*103u)-.5,hf(ui*107u)-.5,hf(ui*109u)-.5)+1e-4)*(.012+.03*hf(ku+3u))*pow(hf(ui*113u),.7);
+      p=vec3(cos(th),0.,sin(th))*(rr+.02*rr+.004)+d*vec3(1.,.4,1.);
+      gCP=hf(ui*127u)<.82?0.:2.;gSZ=1.;al=.8+.2*sin(t*2.+hf(ku+4u)*TAU);
+    }else if(s<.69){
+      /* feathers: short spurs leaving the outer edge of the arms at a steeper angle */
+      float fe=floor(hf(ui*227u)*80.);uint fu=uint(fe)*577u+3u;
+      float u=.3+.62*hf(fu),r0=R0*exp(u*LR),th0=floor(hf(fu+1u)*2.)*3.14159265+K*log(r0/R0)+pa;
+      float v=hf(ui*229u),ls=(.14+.26*hf(fu+2u))*v,rv=r0*exp(ls)+n1*.02*(.3+r0);
+      p=vec3(cos(th0+.85*ls),n2*.025,sin(th0+.85*ls))*rv;
+      gCP=hf(ui*233u)<.12?0.:1.;gSZ=.8;al=.7*(1.-.6*v);
+    }else if(s<.93){
+      /* the disk between the arms: creamy inside, bluer outside, thinned out along the dust lanes */
+      float rr=.08+1.22*min(1.,-log(1.-.96*hf(ui*131u))*.36),ph=hf(ui*137u)*TAU;
+      float rel=mod(ph-(K*log(max(rr,R0)/R0)+pa),3.14159265);
+      if(rel<.42&&hf(ui*139u)<.85)ph+=.5;
+      p=vec3(cos(ph)*rr,n2*.035*(.3+rr),sin(ph)*rr);
+      gCP=mix(2.,1.,smoothstep(.15,.65,rr));gSZ=.78;al=.62*(1.-.4*smoothstep(.6,1.3,rr));
+    }else if(s<.983){
+      /* both arms trail off into faint outer arms */
+      float v=hf(ui*181u),rr=1.18+.5*v,th=floor(hf(ui*183u)*2.)*3.14159265+K*log(rr/R0)+pa+.04*n1;
+      p=vec3(cos(th),0.,sin(th))*(rr+abs(n2)*.05)+vec3(0.,n2*.02,0.);
+      gCP=hf(ui*191u)<.1?0.:1.;gSZ=.75;al=.42*(1.-v);
     }else{
-      p=normalize(vec3(hf(ui*89u)-.5,hf(ui*97u)-.5,hf(ui*101u)-.5)+1e-4)*(.4+1.4*hf(ui*103u));gCP=1.;gSZ=.6;al=.22;
+      p=vec3((hf(ui*193u)*2.-1.)*2.,(hf(ui*197u)*2.-1.)*.7,(hf(ui*199u)*2.-1.)*1.7);
+      float b=hf(ui*211u);gCP=3.;gSZ=b>.93?1.2:.55;al=(b>.93?.75:.22)*(.6+.4*sin(t*1.7+hf(ui*223u)*TAU));
     }
-    return vec4(rX(1.05+.06*sin(t*.13))*rZ(.22)*p*1.35*bg,al);
+    return vec4(rX(.5+.04*sin(t*.13))*rZ(.3)*p*1.38*bg,al);
   }
   if(k==4){
     int j=0;
