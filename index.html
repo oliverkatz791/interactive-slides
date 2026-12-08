@@ -641,11 +641,11 @@ vec4 form(int k,float i,float u,vec4 r,float t){
     uint ui=uint(i);
     vec3 p;float al=.8,s=r.x;
     const float K=2.9,R0=.07,LR=2.8824,PI=3.14159265;
-    float pa=-.6-K*log(1.42/R0)+mod(t*.045,TAU);
+    float pa=-.6-K*log(1.42/R0)+mod(t*.036,TAU);
     float n1=hf(ui*61u+5u)+hf(ui*67u+7u)+hf(ui*71u+9u)-1.5,n2=hf(ui*73u+3u)+hf(ui*79u+1u)+hf(ui*83u+2u)-1.5;
     if(s<.13){
       float h=hf(ui*41u);
-      p=rY(t*.3)*normalize(vec3(hf(ui*43u+1u)-.5,hf(ui*47u+2u)-.5,hf(ui*53u+3u)-.5)+1e-4)*.34*pow(h,1.7)*vec3(1.,.5,1.);
+      p=rY(t*.24)*normalize(vec3(hf(ui*43u+1u)-.5,hf(ui*47u+2u)-.5,hf(ui*53u+3u)-.5)+1e-4)*.34*pow(h,1.7)*vec3(1.,.5,1.);
       gCP=hf(ui*43u+9u)>.9?3.:mix(2.5,2.,smoothstep(0.,.3,h));gSZ=.7;al=.42+.4*(1.-h);
     }else if(s<.53){
       /* the arms: a sharp inner edge where the dust lies, a bright crest and a wide fringe outside it */
@@ -669,9 +669,10 @@ vec4 form(int k,float i,float u,vec4 r,float t){
       p=vec3(cos(th0+.85*ls),n2*.025,sin(th0+.85*ls))*rv;
       gCP=hf(ui*233u)<.12?0.:1.;gSZ=.8;al=.7*(1.-.6*v);
     }else if(s<.93){
-      /* the disk between the arms turns with them: spark colour round the core, a faint mix of both
-         main colours further out, thinned out along the dust lanes */
-      float rr=.08+1.22*min(1.,-log(1.-.96*hf(ui*131u))*.36),ph=hf(ui*137u)*TAU+pa;
+      /* the disk between the arms turns with them, a little slower: spark colour round the core, a
+         faint mix of both main colours further out, thinned out along the dust lanes. Because it
+         drifts through the arms, every second a few stars reach a dust lane and fly across it */
+      float rr=.08+1.22*min(1.,-log(1.-.96*hf(ui*131u))*.36),ph=hf(ui*137u)*TAU+pa-mod(t*.004,TAU);
       float rel=mod(ph-(K*log(max(rr,R0)/R0)+pa),PI);
       if(rel<.42&&hf(ui*139u)<.85)ph+=.5;
       p=vec3(cos(ph)*rr,n2*.035*(.3+rr),sin(ph)*rr);
@@ -817,7 +818,7 @@ void main(){
   float z=max(-v.z+dz*(1.-scr),.3);
   vec2 tg=v.xy*1.7/z;
   /* depth: the hand acts at the focal plane, so orbs further back react less and nearer ones more */
-  float dk=mix(1.,clamp(pow(3.7/z,3.5),.08,2.2),1.-scr);
+  float dk=mix(1.,clamp(pow(3.7/z,2.8),.12,2.),1.-scr);
   vec2 tv=vec2(0.);
   {float wk=(ka==2?1.-st:0.)+(kb==2?st:0.);if(wk>0.&&onA&&uReseed<.5){tv=(pK1(att,t)-pK1(att0,t))/max(uDt,.001)*wk;if(!(length(tv)<25.))tv=vec2(0.);}}
   vec2 pos=aS.xy,vel=aS.zw;
@@ -1172,7 +1173,7 @@ addEventListener('touchstart',()=>{touchHold=true;},{passive:true});addEventList
 const vis=i=>(i===VA?1-VF:0)+(i===VB?VF:0);
 function go(i,instant){tgt=clamp(i,0,N-1);if(instant||rm.matches){JMP=null;jump(tgt*W());prog=false;return;}
   const here=JMP?(VF>.5?JMP.b:JMP.a):Math.round(sS);
-  if(JMP||Math.abs(tgt-here)>1){if(tgt===here&&!JMP)return;JMP={a:here,b:tgt,t0:performance.now(),D:950};prog=true;deck.classList.add('jumping');clearTimeout(jumpT);
+  if(JMP||hashNav||Math.abs(tgt-here)>1){if(tgt===here&&!JMP)return;JMP={a:here,b:tgt,t0:performance.now(),D:950};prog=true;deck.classList.add('jumping');clearTimeout(jumpT);
     jumpT=setTimeout(()=>{jump(tgt*W());sT=tgt;deck.classList.remove('jumping');},170);}
   else{prog=true;deck.scrollTo({left:tgt*W(),behavior:'smooth'});}}
 function step(d){go((prog?tgt:Math.round(deck.scrollLeft/W()))+d);}
@@ -1243,7 +1244,7 @@ function activate(i){
   if(ids[i]!=='start')geomFor(ids[i]);
   kickOnArrive(i,was);
 }
-addEventListener('hashchange',()=>{const i=ids.indexOf(location.hash.slice(1));if(i>=0&&i!==cur){jump(cur*W());go(i);}});
+let hashNav=false;addEventListener('hashchange',()=>{const i=ids.indexOf(location.hash.slice(1));if(i>=0&&i!==cur){jump(cur*W());hashNav=true;go(i);hashNav=false;}});
 addEventListener('resize',()=>{jump(cur*W());sizeSparks();reflow(+$('#rfr').value);drawRaster();const n=performance.now(),wh=innerWidth+'x'+innerHeight;if(n-geoNow>120){geoNow=n;geoWH=wh;allGeom();}SNAPT=n+260;clearTimeout(geoT);geoT=setTimeout(()=>{const w2=innerWidth+'x'+innerHeight;if(w2!==geoWH){geoWH=w2;allGeom();SNAPT=performance.now()+220;}},140);});
 
 /* ---------- pointer, clicks and the reticle ---------- */
