@@ -900,13 +900,14 @@ void main(){
 </script>
 <script type="x-shader/x-fragment" id="fsh">
 in vec3 vCol;
+uniform float uDep;
 out vec4 o;
 void main(){
   vec2 q=gl_PointCoord*2.-1.;
   float d=dot(q,q);
   if(d>1.)discard;
   vec3 c=vCol*(exp(-d*3.6)*(1.-d)+exp(-d*16.)*.7);
-  o=vec4(c,max(c.r,max(c.g,c.b)));
+  o=vec4(c,max(c.r,max(c.g,c.b)))*uDep;
 }
 </script>
 <script type="x-shader/x-vertex" id="varc">
@@ -956,6 +957,15 @@ out vec4 o;
 void main(){vec2 uv=gl_FragCoord.xy*uInvF;
   vec3 c=texelFetch(uTex,ivec2(gl_FragCoord.xy),0).rgb+texture(uBloom,uv).rgb*uBk+texture(uHalo,uv).rgb*uHk;
   c=min(c+(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.,vec3(1.));c=max(c,vec3(0.));o=vec4(c,max(c.r,max(c.g,c.b)));}
+</script>
+<script type="x-shader/x-fragment" id="fdown">
+/* 4x downsample that averages every source texel under the target texel, so small moving orbs
+   never pop in and out of the glow */
+uniform sampler2D uSrc;
+uniform vec2 uInv,uTx;
+out vec4 o;
+void main(){vec2 uv=gl_FragCoord.xy*uInv;
+  o=vec4((texture(uSrc,uv-uTx).rgb+texture(uSrc,uv+uTx).rgb+texture(uSrc,uv+vec2(uTx.x,-uTx.y)).rgb+texture(uSrc,uv+vec2(-uTx.x,uTx.y)).rgb)*.25,1.);}
 </script>
 <script type="x-shader/x-fragment" id="fblur">
 uniform sampler2D uSrc;
@@ -1127,7 +1137,7 @@ document.documentElement.addEventListener('pointerleave',()=>{P.active=-1e9;});
 
 /* ---------- the sculpture: 30,000 particles with momentum, simulated on the GPU ---------- */
 const cv=$('#field'),MAXP=30000,ARCS=15,ARCP=.0065,TRAIL=.05;
-let bloomOn=true,FLASH=0;const PF=[];
+let bloomOn=true,FLASH=0,DTA=1/60;const PF=[];
 let gl=null,G={},fieldOK=false,cStr=['#3ef0ff','#8c6bff'],ping=0,needInit=true,initAt=0,trailOK=false,FB=null,FBT=null,fbW=0,fbH=0,dprUsed=1;
 const TXT=new Float32Array(256*128*4);
 const cx2=Object.assign(document.createElement('canvas'),{width:1,height:1}).getContext('2d',{willReadFrequently:true});
@@ -1162,7 +1172,7 @@ function initField(){
   if(!gl)return false;
   try{
     G.sim=mkProg('#vsim','#fnop',['oS','oH','oL','oA']);G.draw=mkProg('#vdraw','#fsh');
-    G.arc=mkProg('#varc','#farc');G.fade=mkProg('#vfs','#ffade');G.blit=mkProg('#vfs','#fblit');G.blur=mkProg('#vfs','#fblur');
+    G.arc=mkProg('#varc','#farc');G.fade=mkProg('#vfs','#ffade');G.blit=mkProg('#vfs','#fblit');G.blur=mkProg('#vfs','#fblur');G.down=mkProg('#vfs','#fdown');
   }catch(e){return false;}
   G.S=[mkBuf(),mkBuf()];G.H=[mkBuf(),mkBuf()];G.A=[mkBuf(),mkBuf()];G.L=mkBuf();
   G.vSim=[0,1].map(k=>mkVao([[0,G.S[k]],[1,G.H[k]],[3,G.A[k]]]));
@@ -1250,7 +1260,7 @@ function drawField(dt){
   if(tr){gl.blendFunc(gl.ZERO,gl.SRC_ALPHA);gl.useProgram(G.fade.p);u1(G.fade,'uKeep',Math.exp(-st/TRAIL));gl.bindVertexArray(G.vNone);gl.drawArrays(gl.TRIANGLES,0,3);}
   else{gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);}
   gl.blendFunc(gl.ONE,gl.ONE);
-  const D=G.draw;gl.useProgram(D.p);
+  const D=G.draw;gl.useProgram(D.p);DTA+=(st-DTA)*(1-Math.exp(-st*.8));u1(D,'uDep',tr?(1-Math.exp(-st/TRAIL))/(1-Math.exp(-DTA/TRAIL)):1);
   u1(D,'uAsp',asp);u1(D,'uPx',h);u1(D,'uDpr',dpr);u1(D,'uPtrOn',on);ui(D,'uMode',PM.move);u2(D,'uPtr',P.sx,P.sy);u4v(D,'uWave',waveVec(asp));
   u3v(D,'uC1',COLS[0]);u3v(D,'uC2',COLS[1]);u3v(D,'uC3',COLS[2]);u3v(D,'uO1',OLDC[0]);u3v(D,'uO2',OLDC[1]);u3v(D,'uO3',OLDC[2]);
   if(CW.pend){CW.pend=false;CW.t0=now;const em=now<EM.until+400;CW.x=em?EM.x:GEO.sc[0]*1.7/3.7/asp;CW.y=em?EM.y:GEO.sc[1]*1.7/3.7;}
@@ -1258,14 +1268,20 @@ function drawField(dt){
   gl.bindVertexArray(G.vDraw[ping]);gl.drawArrays(gl.POINTS,0,NP);
   if(tr){
     const qw=Math.max(1,w>>2),qh=Math.max(1,h>>2),B=G.blur;gl.disable(gl.BLEND);gl.bindVertexArray(G.vNone);
-    if(bloomOn){gl.useProgram(B.p);u2(B,'uInv',1/qw,1/qh);
-    gl.bindFramebuffer(gl.FRAMEBUFFER,G.bf[0]);gl.viewport(0,0,qw,qh);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,FBT);ui(B,'uSrc',1);u2(B,'uDir',1.5/qw,0);gl.drawArrays(gl.TRIANGLES,0,3);
-    gl.bindFramebuffer(gl.FRAMEBUFFER,G.bf[1]);gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,G.bt[0]);ui(B,'uSrc',4);u2(B,'uDir',0,1.5/qh);gl.drawArrays(gl.TRIANGLES,0,3);
-    const ew=Math.max(1,w>>4),eh=Math.max(1,h>>4);gl.viewport(0,0,ew,eh);u2(B,'uInv',1/ew,1/eh);
-    gl.bindFramebuffer(gl.FRAMEBUFFER,G.bf[2]);gl.bindTexture(gl.TEXTURE_2D,G.bt[1]);u2(B,'uDir',2.2/ew,0);gl.drawArrays(gl.TRIANGLES,0,3);
-    gl.bindFramebuffer(gl.FRAMEBUFFER,G.bf[3]);gl.bindTexture(gl.TEXTURE_2D,G.bt[2]);u2(B,'uDir',0,2.2/eh);gl.drawArrays(gl.TRIANGLES,0,3);}
+    if(bloomOn){
+      const ew=Math.max(1,w>>4),eh=Math.max(1,h>>4),Dn=G.down;
+      const pass=(P,fb,tx,unit,f)=>{gl.useProgram(P.p);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,tx);ui(P,'uSrc',unit);f();gl.drawArrays(gl.TRIANGLES,0,3);};
+      gl.viewport(0,0,qw,qh);
+      pass(Dn,G.bf[0],FBT,1,()=>{u2(Dn,'uInv',1/qw,1/qh);u2(Dn,'uTx',1/w,1/h);});
+      pass(B,G.bf[1],G.bt[0],4,()=>{u2(B,'uInv',1/qw,1/qh);u2(B,'uDir',1.5/qw,0);});
+      pass(B,G.bf[0],G.bt[1],4,()=>{u2(B,'uDir',0,1.5/qh);});
+      gl.viewport(0,0,ew,eh);
+      pass(Dn,G.bf[2],G.bt[0],4,()=>{u2(Dn,'uInv',1/ew,1/eh);u2(Dn,'uTx',1/qw,1/qh);});
+      pass(B,G.bf[3],G.bt[2],4,()=>{u2(B,'uInv',1/ew,1/eh);u2(B,'uDir',2.2/ew,0);});
+      pass(B,G.bf[2],G.bt[3],4,()=>{u2(B,'uDir',0,2.2/eh);});
+    }
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);gl.useProgram(G.blit.p);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,FBT);ui(G.blit,'uTex',1);
-    gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,G.bt[1]);ui(G.blit,'uBloom',4);gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,G.bt[3]);ui(G.blit,'uHalo',5);u1(G.blit,'uHk',bloomOn?.62+.15*vis(5):0);u2(G.blit,'uInvF',1/w,1/h);u1(G.blit,'uBk',bloomOn?.68+.1*vis(5)+1.4*FLASH:0);gl.drawArrays(gl.TRIANGLES,0,3);gl.activeTexture(gl.TEXTURE0);
+    gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,G.bt[0]);ui(G.blit,'uBloom',4);gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,G.bt[2]);ui(G.blit,'uHalo',5);u1(G.blit,'uHk',bloomOn?.62+.15*vis(5):0);u2(G.blit,'uInvF',1/w,1/h);u1(G.blit,'uBk',bloomOn?.68+.1*vis(5)+1.4*FLASH:0);gl.drawArrays(gl.TRIANGLES,0,3);gl.activeTexture(gl.TEXTURE0);
   }
   gl.bindVertexArray(null);
 }
