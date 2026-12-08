@@ -676,11 +676,11 @@ uniform float uScore[5],uBX[5];
 uniform vec3 uBar;
 uniform sampler2D uTxt,uHd;
 uniform float uMagic,uWarp,uPour,uGrow,uSnow,uCapN,uCapT,uPan,uPanV,uSnap,uNova,uBlast;
-uniform vec4 uCap[4],uStg[3],uPL;
+uniform vec4 uCap[4],uStg[3],uPL,uTxR;
 uniform vec2 uTilt;
 const float DIM[10]=float[10](.62,.85,1.,1.,.9,1.,.85,1.,.5,1.);
 const vec2 PL[9]=vec2[9](vec2(14.,118.),vec2(36.,114.),vec2(58.,120.),vec2(80.,104.),vec2(102.,108.),vec2(124.,94.),vec2(146.,98.),vec2(168.,84.),vec2(186.,80.));
-float gCP,gSZ,gScr,gPin,gSpd,gKin;
+float gCP,gSZ,gScr,gPin,gSpd,gKin,gKey,gGone;
 vec3 gAtt;
 vec3 attF(vec3 s){
   if(uSys==0)return vec3(10.*(s.y-s.x),s.x*(uAP-s.z)-s.y,s.x*s.y-2.6666667*s.z);
@@ -716,11 +716,13 @@ vec2 rrect(float u,vec2 h,float rad){
 }
 vec4 form(int k,float i,float u,vec4 r,float t){
   gCP=r.x>.975?2.:smoothstep(.25,.85,r.y);gSZ=1.;gScr=0.;gPin=0.;gKin=0.;
+  /* gKey: where this orb comes in its slide's drawing order (left to right, along a stroke), or -1 for none */
+  gKey=-1.;gGone=0.;
   if(k==0){
     int j=int(i)%32768;
     vec4 tx=texelFetch(uTxt,ivec2(j%256,j/256),0);
     float sw=exp(-sq((tx.x-uSweep)*1.8));
-    gScr=1.;gSZ=.7+.22*tx.z;
+    gScr=1.;gSZ=.7+.22*tx.z;gKey=clamp((tx.x-uTxR.x)/max(uTxR.y-uTxR.x,.01),0.,1.);
     if(r.z>.993)gCP=2.;
     vec2 jt=.0035*vec2(sin(t*1.3+r.x*TAU),cos(t*1.1+r.y*TAU));
     return vec4(tx.xy+jt,0.,(.45+.55*tx.z+.9*sw)*tx.w);
@@ -732,7 +734,7 @@ vec4 form(int k,float i,float u,vec4 r,float t){
       vec2 g=vec2(mod(i,W),floor(i/W))/vec2(max(W-1.,1.),max(H-1.,1.))-.5,q=g*vec2(5.4,3.4);
       float e=1.+uEnergy*2.4;
       float y=.12*sin(q.x*2.1+t*.62)*cos(q.y*1.8-t*.4)+.07*e*sin(length(q-vec2(.8,.2))*4.4-t*1.3)*exp(-.18*length(q));
-      float fx=1.-smoothstep(.36,.5,abs(g.x)),fz=1.-smoothstep(.34,.5,abs(g.y));
+      float fx=1.-smoothstep(.36,.5,abs(g.x)),fz=1.-smoothstep(.34,.5,abs(g.y));gKey=g.x+.5;
       return vec4(rX(.36)*vec3(q.x,y,q.y)*mix(.62,1.,uWide)+vec3(0.,-.95,-.2),fx*fz);
     }
     bool b=r.x>.58;
@@ -742,7 +744,7 @@ vec4 form(int k,float i,float u,vec4 r,float t){
     /* the readings: a bright line, a soft sheath of glow round it and a fill fading to the baseline.
        Pinned, so the pointer never bends what the graph says */
     float x=mix(bx.x,bx.z,cx/47.),yl=mix(bx.w,bx.y,v),y=yl,al=1.,age=.55+.45*cx/47.;
-    gScr=1.;gSZ=1.;gCP=b?1.:0.;gPin=1.;
+    gScr=1.;gSZ=1.;gCP=b?1.:0.;gPin=1.;gKey=cx/47.;
     if(r.z<.42){y+=(r.w-.5)*.007;al=age;if(v>.8)gCP=2.;}
     else if(r.z<.55){y+=(r.w-.5)*.028;al=.3*age;gSZ=1.25;if(v>.8)gCP=2.;}
     else{y=mix(yl,bx.w,pow(r.w,1.6));al=.42*pow(1.-r.w,1.5)*age;gSZ=.9;}
@@ -822,6 +824,7 @@ vec4 form(int k,float i,float u,vec4 r,float t){
   if(k==5){
     int j=0;
     for(int q=0;q<19;q++){if(r.x>uRfC[q/4][q%4])j=q+1;}
+    gKey=mix(j>0?uRfC[(j-1)/4][(j-1)%4]:0.,uRfC[j/4][j%4],fract(r.y));
     vec4 R=uRf[j];float ty=uRfT[j/4][j%4];
     vec2 h=abs(vec2(R.z-R.x,R.y-R.w))*.5,c=vec2(R.x+R.z,R.y+R.w)*.5,q;
     bool pk=r.w>.962;
@@ -893,7 +896,7 @@ vec4 form(int k,float i,float u,vec4 r,float t){
     float sh=step(dk?j/max(uKB,1.)*.45:j/3000.*1.9,uPour),nT=dk?uKB:3000.;
     vec2 sp=vec2(W.x+cols*W.z*.5+(r.z-.5)*W.z*1.5,W.y+(ceil(nT/cols)+1.)*W.z*.88+.3+r.w*.08);
     q=mix(sp,q,sh);
-    gScr=1.;gSZ=dk?1.6:.8;gCP=dk?0.:1.;
+    gScr=1.;gSZ=dk?1.6:.8;gCP=dk?0.:1.;gGone=dk||ph?0.:1.;
     return vec4(q,0.,(dk?1.:(ph?.8:0.))*sh);
   }
   if(k==8){
@@ -908,7 +911,7 @@ vec4 form(int k,float i,float u,vec4 r,float t){
       else{float a=(s*2.-1.)*w;p=e<4.5?vec3(a,h,-w):e<5.5?vec3(w,h,a):e<6.5?vec3(-a,h,w):vec3(-w,h,-a);}
     }else p=vec3((r.z*2.-1.)*w,r.w*h,(fract(r.z*7.31)*2.-1.)*w);
     p=rY(.55+.12*sin(t*.3+c))*p+vec3(uBX[ci],uBar.x,0.);
-    float foc=uFocus<-.5?1.:(abs(c-uFocus)<.5?1.4:.4);
+    float foc=uFocus<-.5?1.:(abs(c-uFocus)<.5?1.4:.4);gKey=(c+r.w)/5.;
     return vec4(p,foc*(r.y>.955?sa:(r.y<.74?1.:.3)));
   }
   float sI=floor(r.x*5.);
@@ -919,7 +922,7 @@ vec4 form(int k,float i,float u,vec4 r,float t){
   else if(sI<4.){a=vec2(.62,.55);b=vec2(1.18,0.);}
   else{a=vec2(1.18,0.);b=vec2(.62,-.55);}
   vec2 dv=b-a,n=normalize(vec2(-dv.y,dv.x));
-  vec2 q=mix(a,b,r.y)+n*(r.z-.5)*.1;
+  vec2 q=mix(a,b,r.y)+n*(r.z-.5)*.1;gKey=(sI+r.y)/5.;
   return vec4(rY(.28*sin(t*.37))*rX(.1*sin(t*.29))*vec3(q,(r.w-.5)*.14),1.);
 }
 vec2 pK1(vec3 a,float t){vec3 q=(a-uAC)*uAS;q=vec3(q.x,q.z,q.y);vec4 L=place(2);vec3 p=rY(t*.12)*rX(.25)*q*1.25*L.w+L.xyz-vec3(0.,0.,3.7);return p.xy*1.7/max(-p.z,.3);}
@@ -929,9 +932,6 @@ void main(){
   vec4 r=vec4(hf(id),hf(id+7919u),hf(id*3u+104729u),hf(id*7u+15485863u));
   float t=uT;
   float sa=clamp(uSa,0.,9.),sb=clamp(uSb,0.,9.),f=clamp(uSf,0.,1.);
-  float st=clamp(f*1.7-r.w*.7,0.,1.);st=st*st*(3.-2.*st);
-  /* the blast takes every orb at once */
-  st=max(st,uBlast);
   int ka=int(sa),kb=int(sb);
   vec3 att0=aA.xyz;
   if(uInit>.5||uReseed>.5||!(abs(att0.x)<400.&&abs(att0.y)<400.&&abs(att0.z)<400.))att0=uSC+(vec3(hf(id*17u+1u),hf(id*23u+2u),hf(id*29u+3u))-.5)*uAR;
@@ -939,18 +939,36 @@ void main(){
   for(int s=0;s<64;s++){if(s>=uASteps)break;att+=attF(att)*uAH;}
   if(!(abs(att.x)<400.&&abs(att.y)<400.&&abs(att.z)<400.)){att=uSC+(vec3(hf(id*17u+uint(uFrame)),hf(id*23u+uint(uFrame)*3u),hf(id*29u+uint(uFrame)*7u))-.5)*uAR;att0=att;}
   gAtt=att;gSpd=length(attF(att));
-  vec4 A=form(ka,i,u,r,t);float cA=gCP,zA=gSZ,sA=gScr,nA=gPin,kA=gKin;
-  vec4 B=A;float cB=cA,zB=zA,sB=sA,nB=nA,kB=kA;
-  if(f>0.){B=form(kb,i,u,r,t);cB=gCP;zB=gSZ;sB=gScr;nB=gPin;kB=gKin;}
+  vec4 A=form(ka,i,u,r,t);float cA=gCP,zA=gSZ,sA=gScr,nA=gPin,kA=gKin,yA=gKey;
+  vec4 B=A;float cB=cA,zB=zA,sB=sA,nB=nA,kB=kA,yB=yA,goB=0.;
+  if(f>0.){B=form(kb,i,u,r,t);cB=gCP;zB=gSZ;sB=gScr;nB=gPin;kB=gKin;yB=gKey;goB=gGone;}
+  /* a slide change is not a cross-fade. Orbs leave one by one, and where the slide they are going to has
+     a drawing order (a trace from left to right, an outline traced round, a mark written stroke by
+     stroke), they arrive in that order, so the new content is drawn rather than faded in. tr names the
+     pair of neighbours being crossed, for the paths further down */
+  int tr=kb==ka+1?kb:0;
+  float sk=yB>=0.?(tr==1&&yA>=0.?.5*(yA+yB):yB):(yA>=0.?yA:r.w);
+  sk=mix(sk,r.w,.2);
+  float st=clamp(f*1.7-sk*.7,0.,1.);st=st*st*(3.-2.*st);
+  /* the blast takes every orb at once */
+  st=max(st,uBlast);
   float pin=mix(nA,nB,st),fr=1.-pin;
   vec4 PA=place(ka),PB=place(kb);
   vec3 p=mix(A.xyz*PA.w,B.xyz*PB.w,st);
   float al=mix(A.w*DIM[ka],B.w*DIM[kb],st)*mix(.45,1.,uWide);
-  float fl=sin(3.14159265*st)*(1.-smoothstep(0.,.03,uNova));
+  float arc=sin(3.14159265*st),fl=arc*(1.-smoothstep(0.,.03,uNova))*(tr==1?.35:tr==2?.3:tr==3?.15:tr==5?.4:tr==6?.45:tr==7?.25:tr==8?.3:tr==9?.4:1.);
   {vec3 fp=p*1.3;vec3 fw=vec3(sin(fp.y*1.7+t*.9)+sin(fp.z*2.3-t*.6),sin(fp.z*1.9-t*.8)+sin(fp.x*2.1+t*.5),sin(fp.x*1.6+t*.7)+sin(fp.y*2.4-t*.9));
    p+=fl*(.32*fw+.12*vec3(sin(r.x*TAU+t*.7),cos(r.y*TAU+t*.6),sin(r.z*TAU-t*.5))+vec3(0.,0.,.9));}
   float scr=mix(sA,sB,st);
   p=mix(rY(uPar.x*.24*uPtrOn)*rX(-uPar.y*.15*uPtrOn)*p,p,scr)+mix(PA.xyz,PB.xyz,st);
+  /* the path between each pair of neighbours */
+  if(tr==1){                                                      /* the title switches off like an old screen: letter by letter it
+                                                                     collapses into one bright line, which sweeps across and opens out into the traces */
+    float yl=mix(.5*(uTxR.z+uTxR.w),.5*(uLv[0].y+uLv[1].w),st);p.y=mix(p.y,yl,.93*arc*arc);}
+  else if(tr==2||tr==3){                                          /* the readout is drawn up in a vortex; the attractor winds itself into the galaxy's core */
+    vec2 c=PB.xy,d=p.xy-c;float a=(tr==2?2.2:-3.)*arc*(.5+.5*r.z);p.xy=c+mat2(cos(a),sin(a),-sin(a),cos(a))*d;}
+  else if(tr==6){p.z+=.6*arc*(.35+.65*r.x);al*=1.-.6*arc;}        /* the screen flies apart towards the camera and thins out as it passes */
+  else if(tr==7){p.y-=goB*3.4*st*st;p.x+=goB*(r.x-.5)*.7*st;}     /* whatever weighs nothing on the next slide falls away */
   float dz=aA.w;dz=abs(dz)<4.?dz*exp(-uDt*1.2):0.;
   vec3 v=p-vec3(0.,0.,3.7);
   float z=max(-v.z+dz*(1.-scr),.3);
@@ -974,6 +992,9 @@ void main(){
     al=smoothstep(0.,.07,f)*smoothstep(1.,.93,f)*min(ha.w,hb.w)*uMagic*.95;
     fsz=.85;cpc=r.y>.93?2.:r.y;k=110.;ze=.75;
   }
+  /* orbs in flight run a little hot, so the leading edge of whatever is being drawn glows.
+     Not the ones spelling a headline: those have to stay readable */
+  if(cpc<0.)heat=max(heat,.22*arc*step(.5,float(tr))*(1.-pin));
   Fo+=vec2(uTilt.x,-uTilt.y)*3.5;
   float sG=0.;vec2 sV=vec2(0.);
   if(uMode==0){
@@ -1454,7 +1475,7 @@ const cx2=Object.assign(document.createElement('canvas'),{width:1,height:1}).get
 function rgb(v){cx2.clearRect(0,0,1,1);cx2.fillStyle='#000';cx2.fillStyle=v;cx2.fillRect(0,0,1,1);const d=cx2.getImageData(0,0,1,1).data;return[d[0]/255,d[1]/255,d[2]/255];}
 const OLDC=COLS.map(c=>c.slice()),CW={x:0,y:0,t0:-1e9,pend:false};
 const PL=new Float32Array([.5,.5,.5,1]);
-let SNAPT=0,geoNow=0,geoWH='';const SRCI=ids.indexOf('source');
+let SNAPT=0,geoNow=0,geoWH='',TRLA=0;const SRCI=ids.indexOf('source');
 let SNOW=0,SNOWT=0,DISC=0,DISCT=0,CAPT=0,capSlide=-1,capF=0,CAPN=0,PANS=0,PANV=0;const CAPS=new Float32Array(16);
 /* the top edges of this slide's boxes in screen units: where settling snow comes to rest */
 function snowCaps(){const a=innerWidth/innerHeight,els=[...$$('.panel',slides[cur])].slice(0,4);let n=0;CAPS.fill(0);for(const el of els){const q=el.getBoundingClientRect();if(q.width<40||q.bottom<0||q.top>innerHeight||q.right<0||q.left>innerWidth)continue;CAPS.set([(q.left/innerWidth*2-1)*a,(q.right/innerWidth*2-1)*a,1-q.top/innerHeight*2,0],n*4);if(++n>=4)break;}CAPN=n;}
@@ -1575,7 +1596,7 @@ function formUniforms(S,dt){
   u1(S,'uEnergy',energy);u1(S,'uFocus',focusCol);u1v(S,'uScore',scores);u1v(S,'uBX',BX);u3v(S,'uBar',BAR);
   u4v(S,'uLv',GEO.lv);u4v(S,'uFT',GEO.ft);u4v(S,'uPS',GEO.ps);u4v(S,'uRf',GEO.rf);u4v(S,'uRfC',GEO.rfc);u4v(S,'uRfT',GEO.rft);u1(S,'uRfN',GEO.rfn);
   u4v(S,'uZw',GEO.zw);u2(S,'uZo',GEO.zo[0],GEO.zo[1]);u1(S,'uZoom',GEO.zz);u1(S,'uZpx',GEO.zpx);u4v(S,'uSrc',GEO.src);u4v(S,'uSrcL',GEO.srcl);u1(S,'uRad',GEO.rad);
-  {const tb=novaStep();FLASH=tb>0&&!rm.matches?Math.exp(-tb*6):0;u1(S,'uBoom',tb);u1(S,'uNova',NOVA.v);u1(S,'uBlast',NOVA.bl?sm(0,.2,tb):0);}u1(S,'uRfPh',clamp((900-(+rfr.value))/400,0,1));u1(S,'uBang',ids[cur]==='play'?sinceIn('play',250):NOVA.v>0&&!NOVA.t0?9:0);u2(S,'uSrcC',NOVA.c[0],NOVA.c[1]);u4v(S,'uAvoid',GEO.av);u1(S,'uWarp',ids[cur]==='text'&&!rm.matches?zoomWarp(dt):0);u1(S,'uPour',rm.matches?99:latch('weight',150));u1(S,'uGrow',rm.matches?99:latch('compare',200));u4v(S,'uWt',GEO.wt);u1(S,'uKB',GEO.kb);u1(S,'uSweep',sweepX());
+  {const tb=novaStep();FLASH=tb>0&&!rm.matches?Math.exp(-tb*6):0;u1(S,'uBoom',tb);u1(S,'uNova',NOVA.v);u1(S,'uBlast',NOVA.bl?sm(0,.2,tb):0);}u1(S,'uRfPh',clamp((900-(+rfr.value))/400,0,1));u1(S,'uBang',ids[cur]==='play'?sinceIn('play',250):NOVA.v>0&&!NOVA.t0?9:0);u2(S,'uSrcC',NOVA.c[0],NOVA.c[1]);u4(S,'uTxR',GEO.tx0,GEO.tx1,GEO.ty0,GEO.ty1);u4v(S,'uAvoid',GEO.av);u1(S,'uWarp',ids[cur]==='text'&&!rm.matches?zoomWarp(dt):0);u1(S,'uPour',rm.matches?99:latch('weight',150));u1(S,'uGrow',rm.matches?99:latch('compare',200));u4v(S,'uWt',GEO.wt);u1(S,'uKB',GEO.kb);u1(S,'uSweep',sweepX());
 }
 function drawArcs(asp,on,h,dpr){
   const A=G.arc;gl.useProgram(A.p);
@@ -1604,10 +1625,14 @@ function drawField(dt){
   ping=1-ping;needInit=false;
   const tr=trailOK&&!rm.matches&&sizeFB(w,h);
   gl.bindFramebuffer(gl.FRAMEBUFFER,tr?FB:null);gl.viewport(0,0,w,h);gl.enable(gl.BLEND);
-  if(tr){gl.blendFunc(gl.ZERO,gl.SRC_ALPHA);gl.useProgram(G.fade.p);u1(G.fade,'uKeep',Math.exp(-st/TRAIL));gl.bindVertexArray(G.vNone);gl.drawArrays(gl.TRIANGLES,0,3);}
+  /* while a slide change is under way the trails run three times as long, so orbs in flight draw streaks;
+     the light laid down per frame is scaled so anything standing still looks exactly as before */
+  {const act=rm.matches?0:Math.max(Math.sin(Math.PI*clamp(VF,0,1)),NOVA.t0?Math.exp(-(performance.now()-NOVA.t0)/450):0);TRLA+=(act-TRLA)*(1-Math.exp(-st*9));}
+  const trl=TRAIL*(1+2.2*TRLA);
+  if(tr){gl.blendFunc(gl.ZERO,gl.SRC_ALPHA);gl.useProgram(G.fade.p);u1(G.fade,'uKeep',Math.exp(-st/trl));gl.bindVertexArray(G.vNone);gl.drawArrays(gl.TRIANGLES,0,3);}
   else{gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);}
   gl.blendFunc(gl.ONE,gl.ONE);
-  const D=G.draw;gl.useProgram(D.p);DTA+=(st-DTA)*(1-Math.exp(-st*.8));u1(D,'uDep',tr?(1-Math.exp(-st/TRAIL))/(1-Math.exp(-DTA/TRAIL)):1);
+  const D=G.draw;gl.useProgram(D.p);DTA+=(st-DTA)*(1-Math.exp(-st*.8));u1(D,'uDep',tr?(1-Math.exp(-st/trl))/(1-Math.exp(-DTA/TRAIL)):1);
   u1(D,'uAsp',asp);u1(D,'uPx',h);u1(D,'uDpr',dpr);u1(D,'uPtrOn',on);ui(D,'uMode',PM.move);u2(D,'uPtr',P.sx,P.sy);u4v(D,'uWave',waveVec(asp));
   u3v(D,'uC1',COLS[0]);u3v(D,'uC2',COLS[1]);u3v(D,'uC3',COLS[2]);u3v(D,'uC4',COLS[3]);DISC+=(DISCT-DISC)*(1-Math.exp(-(dt||.016)*3));u1(D,'uDisc',DISC);u3v(D,'uO1',OLDC[0]);u3v(D,'uO2',OLDC[1]);u3v(D,'uO3',OLDC[2]);u3v(D,'uO4',OLDC[3]);
   if(CW.pend){CW.pend=false;CW.t0=now;const em=now<EM.until+400;CW.x=em?EM.x:GEO.sc[0]*1.7/3.7/asp;CW.y=em?EM.y:GEO.sc[1]*1.7/3.7;}
@@ -1635,7 +1660,7 @@ function drawField(dt){
 
 /* ---------- geometry: where each slide's content sits, in sculpture units ---------- */
 const WK=3.7/1.7;
-const GEO={lv:new Float32Array(8),ft:new Float32Array(48),ps:new Float32Array(48),rf:new Float32Array(80),rfc:new Float32Array(20).fill(1),rft:new Float32Array(20),rfn:0,zw:new Float32Array(8),zo:[.2,.3],sc:[0,0],av:new Float32Array(4),zpx:300,src:new Float32Array(4),srcl:new Float32Array(8).fill(-1),rad:14,wt:new Float32Array(8),stg:new Float32Array(12),kb:90,tx0:-1,tx1:1};
+const GEO={lv:new Float32Array(8),ft:new Float32Array(48),ps:new Float32Array(48),rf:new Float32Array(80),rfc:new Float32Array(20).fill(1),rft:new Float32Array(20),rfn:0,zw:new Float32Array(8),zo:[.2,.3],sc:[0,0],av:new Float32Array(4),zpx:300,src:new Float32Array(4),srcl:new Float32Array(8).fill(-1),rad:14,wt:new Float32Array(8),stg:new Float32Array(12),kb:90,tx0:-1,tx1:1,ty0:0,ty1:1};
 let geoT=0,geoQ=false;
 function riseDY(el){const a=el.closest('.rise');if(!a)return 0;const t=getComputedStyle(a).transform;if(!t||t==='none')return 0;try{return new DOMMatrixReadOnly(t).m42;}catch(e){return 0;}}
 function conv(sl){
@@ -1656,13 +1681,13 @@ function titleGeom(){
   const d=x.getImageData(0,0,W,H).data,pts=[],A=(i,j)=>i<0||j<0||i>=W||j>=H?0:d[(j*W+i)*4+3];
   for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(d[(j*W+i)*4+3]>127)pts.push(i,j);
   const n=pts.length/2;if(!n)return;
-  const e=Math.max(1,Math.round(2.2*sc));let mn=1e9,mx=-1e9;
+  const e=Math.max(1,Math.round(2.2*sc));let mn=1e9,mx=-1e9,my0=1e9,my1=-1e9;
   for(let i=0;i<32768;i++){
     const k=(Math.random()*n|0)*2,px=pts[k],py=pts[k+1],edge=(A(px-e,py)<128||A(px+e,py)<128||A(px,py-e)<128||A(px,py+e)<128)?1:0;
     const X=C.fx(hr.left+(px+Math.random())/sc),Y=C.fy(hr.top+(py+Math.random())/sc);
-    TXT.set([X,Y,edge,1],i*4);if(X<mn)mn=X;if(X>mx)mx=X;
+    TXT.set([X,Y,edge,1],i*4);if(X<mn)mn=X;if(X>mx)mx=X;if(Y<my0)my0=Y;if(Y>my1)my1=Y;
   }
-  GEO.tx0=mn;GEO.tx1=mx;
+  GEO.tx0=mn;GEO.tx1=mx;GEO.ty0=my0;GEO.ty1=my1;
   if(gl&&G.tx){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,G.tx);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,256,128,gl.RGBA,gl.FLOAT,TXT);}
 }
 function liveGeom(){const C=conv($('#live'));GEO.lv.set(C.rect($('#ftc')),0);GEO.lv.set(C.rect($('#psc')),4);}
