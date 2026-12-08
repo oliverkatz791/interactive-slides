@@ -6,6 +6,6 @@ An interactive slide deck that makes the case for HTML presentations by being on
 
 - 30,000 particles with momentum, simulated on the GPU (WebGL2 transform feedback), that become each slide's content
 - Live strange attractors (Lorenz, Aizawa, Thomas, Halvorsen, Burke–Shaw) you steer with sliders
-- A playground slide with seven pointer behaviours, live device telemetry, a reflowing layout, crisp zoomable text and a live theme editor with seven presets that recolour every slide
+- A playground slide with seven pointer behaviours, live device telemetry, a reflowing layout, crisp zoomable text and a live theme editor with eight presets that recolour every slide
 
 Navigate with the arrow keys, scroll, swipe or the dock at the bottom. Press F for full screen.

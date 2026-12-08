@@ -279,7 +279,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
   <div class="copy">
     <h2 class="rise">Change one line. Every slide follows.</h2>
     <p class="lede rise" style="--d:1">A deck made of text can be diffed, reviewed, versioned and generated like code. The colours, corners and tempo of this whole presentation live in five variables. Edit them, or pick a preset, and everything re-themes, sculpture included.</p>
-    <div class="chips rise" style="--d:2" role="group" aria-label="Theme presets"><button data-th="plasma" aria-pressed="true"><i class="sw3" style="--a:#3ef0ff;--b:#8c6bff;--c:#c6ff3e" aria-hidden="true"></i>Plasma</button><button data-th="ember" aria-pressed="false"><i class="sw3" style="--a:#ff8a3d;--b:#ff3d6e;--c:#ffd23d" aria-hidden="true"></i>Ember</button><button data-th="acid" aria-pressed="false"><i class="sw3" style="--a:#b6ff2e;--b:#22e6a8;--c:#ff4fd8" aria-hidden="true"></i>Acid</button><button data-th="sakura" aria-pressed="false"><i class="sw3" style="--a:#ffa8d2;--b:#8fd8ff;--c:#fff0f7" aria-hidden="true"></i>Sakura</button><button data-th="nebula" aria-pressed="false"><i class="sw3" style="--a:#ff5ce1;--b:#7b4dff;--c:#ffb347" aria-hidden="true"></i>Nebula</button><button data-th="abyss" aria-pressed="false"><i class="sw3" style="--a:#3dd9ff;--b:#2f5dff;--c:#ff7a59" aria-hidden="true"></i>Abyss</button><button data-th="royal" aria-pressed="false"><i class="sw3" style="--a:#ffcf5c;--b:#9a5cff;--c:#fff4d6" aria-hidden="true"></i>Royal</button></div>
+    <div class="chips rise" style="--d:2" role="group" aria-label="Theme presets"><button data-th="plasma" aria-pressed="true"><i class="sw3" style="--a:#3ef0ff;--b:#8c6bff;--c:#c6ff3e" aria-hidden="true"></i>Plasma</button><button data-th="ember" aria-pressed="false"><i class="sw3" style="--a:#ff8a3d;--b:#ff3d6e;--c:#ffd23d" aria-hidden="true"></i>Ember</button><button data-th="acid" aria-pressed="false"><i class="sw3" style="--a:#b6ff2e;--b:#22e6a8;--c:#ff4fd8" aria-hidden="true"></i>Acid</button><button data-th="sakura" aria-pressed="false"><i class="sw3" style="--a:#ffa8d2;--b:#8fd8ff;--c:#fff0f7" aria-hidden="true"></i>Sakura</button><button data-th="nebula" aria-pressed="false"><i class="sw3" style="--a:#ff5ce1;--b:#7b4dff;--c:#ffb347" aria-hidden="true"></i>Nebula</button><button data-th="abyss" aria-pressed="false"><i class="sw3" style="--a:#3dd9ff;--b:#2f5dff;--c:#ff7a59" aria-hidden="true"></i>Abyss</button><button data-th="royal" aria-pressed="false"><i class="sw3" style="--a:#ffcf5c;--b:#9a5cff;--c:#fff4d6" aria-hidden="true"></i>Royal</button><button data-th="crimson" aria-pressed="false"><i class="sw3" style="--a:#ff3b4e;--b:#2de2e6;--c:#ffe3e8" aria-hidden="true"></i>Crimson</button></div>
   </div>
   <div class="panel ed rise" style="--d:2">
     <p class="ph"><b>theme.css</b><span id="edst">5 variables applied</span></p>
@@ -494,6 +494,9 @@ html{-webkit-tap-highlight-color:transparent}
 .code:focus-within .esc{opacity:.9}
 @media (pointer:coarse){.code .esc{display:none}}
 .chips button{display:inline-flex;align-items:center}
+#source .chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:560px}
+#source .chips button{min-width:0;padding:0 10px;justify-content:flex-start;white-space:nowrap}
+@media (max-width:460px){#source .chips{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .sw3{width:8px;height:8px;border-radius:50%;flex:none;background:var(--a);box-shadow:6px 0 0 var(--b),12px 0 0 var(--c);margin-right:19px}
 </style>
 <nav class="dock" aria-label="Slide controls">
@@ -1642,7 +1645,7 @@ $$('.zm-win').forEach(w=>{w.addEventListener('wheel',()=>{if(zpRun)zpStop();},{p
 
 
 /* ---------- 6 · theme as code ---------- */
-const THEMES={plasma:['#3ef0ff','#8c6bff','#c6ff3e','14px','1'],ember:['#ff8a3d','#ff3d6e','#ffd23d','4px','1.4'],acid:['#b6ff2e','#22e6a8','#ff4fd8','22px','1.8'],sakura:['#ffa8d2','#8fd8ff','#fff0f7','20px','0.8'],nebula:['#ff5ce1','#7b4dff','#ffb347','10px','1.2'],abyss:['#3dd9ff','#2f5dff','#ff7a59','8px','0.7'],royal:['#ffcf5c','#9a5cff','#fff4d6','6px','1']};
+const THEMES={plasma:['#3ef0ff','#8c6bff','#c6ff3e','14px','1'],ember:['#ff8a3d','#ff3d6e','#ffd23d','4px','1.4'],acid:['#b6ff2e','#22e6a8','#ff4fd8','22px','1.8'],sakura:['#ffa8d2','#8fd8ff','#fff0f7','20px','0.8'],nebula:['#ff5ce1','#7b4dff','#ffb347','10px','1.2'],abyss:['#3dd9ff','#2f5dff','#ff7a59','8px','0.7'],royal:['#ffcf5c','#9a5cff','#fff4d6','6px','1'],crimson:['#ff3b4e','#2de2e6','#ffe3e8','2px','1.3']};
 const tpl=t=>`:root {\n  --c1: ${t[0]};  /* glow  */\n  --c2: ${t[1]};  /* depth */\n  --c3: ${t[2]};  /* spark */\n  --radius: ${t[3]};  /* corners */\n  --speed: ${t[4]};  /* tempo */\n}`;
 const ORIG=tpl(THEMES.plasma),ta=$('#edta'),hl=$('#edhl');
 const isColor=v=>CSS.supports('color',v);
