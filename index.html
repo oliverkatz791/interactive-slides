@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reactive Slides</title>
+<title>Interactive Slides</title>
 <meta name="claude:search" content="An interactive ten-slide presentation, built as one web page, arguing that HTML beats PowerPoint, Keynote, Google Slides and PDF. Each slide demonstrates its point live: a 30,000-particle sculpture you steer with sliders, real readings from your own device, a layout that reflows as you change the screen width, crisp vector text, a theme you edit as code, and a comparison matrix. Dark background with glowing cyan and violet geometry. Also: web slideshow, HTML presentation demo, reveal-style deck.">
 <script>document.documentElement.classList.add('js')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -54,7 +54,7 @@ button,input,textarea,output{font:inherit;color:inherit}
 <div class="vig" aria-hidden="true"></div>
 <div class="ret" id="ret" aria-hidden="true"><i></i><span id="retxy"></span></div>
 <header class="hud">
-  <p class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l8.5 4.9v9.2L12 21.5l-8.5-4.9V7.4z"/><path d="M12 7.5l4.2 7.2H7.8z"/></svg>Reactive slides</p>
+  <p class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l8.5 4.9v9.2L12 21.5l-8.5-4.9V7.4z"/><path d="M12 7.5l4.2 7.2H7.8z"/></svg>Interactive slides</p>
   <p class="meta" aria-hidden="true"><span><b id="hfps">60</b> fps</span><span class="opt"><b id="hn">30k</b> points</span><span id="hc">1 / 10</span></p>
 </header>
 
@@ -98,9 +98,9 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 @keyframes blink{50%{opacity:.25}}
 .tip{margin:20px 0 0;font-size:15px;color:var(--dim)}
 </style>
-<section class="slide" id="start" aria-roledescription="slide" aria-label="1 of 10: Reactive slides">
+<section class="slide" id="start" aria-roledescription="slide" aria-label="1 of 10: Interactive slides">
   <div class="copy">
-    <h1>Reactive slides.</h1>
+    <h1>Interactive slides.</h1>
     <p class="lede rise" style="--d:1">A presentation can be a picture of an idea, or the idea itself, running. This deck makes the case for HTML by doing what a slide file can’t.</p>
     <p class="live rise" style="--d:2"><span class="pulse" aria-hidden="true"></span><span>Drawing <b data-k="n">30,000</b> particles at <b data-k="fps">60</b> fps on this <b data-k="vp">1440 × 900</b> screen. Nothing to install.</span></p>
     <div class="acts rise" style="--d:3"><button class="btn" data-go="1">Start <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><button class="btn ghost" data-fs>Full screen</button></div>
@@ -429,7 +429,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 <style>
 #start{grid-template-columns:minmax(0,1fr)}
 #start .copy{max-width:none}
-#start h1{font-size:clamp(50px,12.4vw,230px);line-height:.95;margin-bottom:28px;letter-spacing:-.02em}
+#start h1{font-size:clamp(46px,10.6vw,200px);line-height:.95;margin-bottom:28px;letter-spacing:-.02em}
 #start .lede,#start .live,#start .acts,#start .tip{max-width:620px}
 .field-on #start h1{color:transparent}
 .field-on .panel{background:linear-gradient(180deg,rgba(9,14,28,.66),rgba(5,9,20,.5))}
