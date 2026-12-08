@@ -176,9 +176,9 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 <section class="slide" id="instrument" aria-roledescription="slide" aria-label="3 of 10: Let people turn the knobs">
   <div class="copy">
     <h2 class="rise">Let people turn the knobs.</h2>
-    <p class="lede rise" style="--d:1">A slide file can only show a picture of a system. An HTML slide can hand the audience the system itself. These controls drive the system on the right: <b data-k="n">30,000</b> points following its equations live. Nudge one number and order tips into chaos, or a black hole spins up its jets.</p>
+    <p class="lede rise" style="--d:1">A slide file can only show a picture of a system. An HTML slide can hand the audience the system itself. These controls drive a real strange attractor on the right: <b data-k="n">30,000</b> points following its equations live. Nudge one number and order tips into chaos.</p>
     <div class="knobs panel rise" style="--d:2">
-      <div class="seg sys" role="group" aria-label="System"><button data-s="0" aria-pressed="false">Lorenz</button><button data-s="1" aria-pressed="false">Aizawa</button><button data-s="2" aria-pressed="true">Thomas</button><button data-s="3" aria-pressed="false">Halvorsen</button><button data-s="4" aria-pressed="false">Burke–Shaw</button><button data-s="5" aria-pressed="false">Quasar</button></div>
+      <div class="seg sys" role="group" aria-label="System"><button data-s="0" aria-pressed="false">Lorenz</button><button data-s="1" aria-pressed="false">Aizawa</button><button data-s="2" aria-pressed="true">Thomas</button><button data-s="3" aria-pressed="false">Halvorsen</button><button data-s="4" aria-pressed="false">Burke–Shaw</button></div>
       <div class="rng"><label for="ap"><span id="apl">b · friction</span> <output id="apo">0.208</output></label><input type="range" id="ap" min="0" max="1" step="0.001" value="0.509"></div>
       <div class="rng"><label for="as">Speed <output id="aso">1.0×</output></label><input type="range" id="as" min="0.2" max="2.5" step="0.05" value="1"></div>
       <div class="krow"><code id="kname" aria-live="polite">Thomas · b = 0.208 · a strange loop</code><button class="btn ghost" id="kshuf">Shuffle</button></div>
@@ -279,7 +279,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
   <div class="copy">
     <h2 class="rise">Change one line. Every slide follows.</h2>
     <p class="lede rise" style="--d:1">A deck made of text can be diffed, reviewed, versioned and generated like code. The colours, corners and tempo of this whole presentation live in five variables. Edit them, or pick a preset, and everything re-themes, sculpture included.</p>
-    <div class="chips rise" style="--d:2" role="group" aria-label="Theme presets"><button data-th="plasma" aria-pressed="true"><i class="sw3" style="--a:#3ef0ff;--b:#8c6bff;--c:#c6ff3e" aria-hidden="true"></i>Plasma</button><button data-th="ember" aria-pressed="false"><i class="sw3" style="--a:#ff8a3d;--b:#ff3d6e;--c:#ffd23d" aria-hidden="true"></i>Ember</button><button data-th="acid" aria-pressed="false"><i class="sw3" style="--a:#b6ff2e;--b:#22e6a8;--c:#ff4fd8" aria-hidden="true"></i>Acid</button><button data-th="sakura" aria-pressed="false"><i class="sw3" style="--a:#ffa8d2;--b:#8fd8ff;--c:#fff0f7" aria-hidden="true"></i>Sakura</button><button data-th="aurora" aria-pressed="false"><i class="sw3" style="--a:#46ffc4;--b:#4f8cff;--c:#b56bff" aria-hidden="true"></i>Aurora</button><button data-th="nebula" aria-pressed="false"><i class="sw3" style="--a:#ff5ce1;--b:#7b4dff;--c:#ffb347" aria-hidden="true"></i>Nebula</button><button data-th="abyss" aria-pressed="false"><i class="sw3" style="--a:#3dd9ff;--b:#2f5dff;--c:#ff7a59" aria-hidden="true"></i>Abyss</button><button data-th="royal" aria-pressed="false"><i class="sw3" style="--a:#ffcf5c;--b:#9a5cff;--c:#fff4d6" aria-hidden="true"></i>Royal</button></div>
+    <div class="chips rise" style="--d:2" role="group" aria-label="Theme presets"><button data-th="plasma" aria-pressed="true"><i class="sw3" style="--a:#3ef0ff;--b:#8c6bff;--c:#c6ff3e" aria-hidden="true"></i>Plasma</button><button data-th="ember" aria-pressed="false"><i class="sw3" style="--a:#ff8a3d;--b:#ff3d6e;--c:#ffd23d" aria-hidden="true"></i>Ember</button><button data-th="acid" aria-pressed="false"><i class="sw3" style="--a:#b6ff2e;--b:#22e6a8;--c:#ff4fd8" aria-hidden="true"></i>Acid</button><button data-th="sakura" aria-pressed="false"><i class="sw3" style="--a:#ffa8d2;--b:#8fd8ff;--c:#fff0f7" aria-hidden="true"></i>Sakura</button><button data-th="nebula" aria-pressed="false"><i class="sw3" style="--a:#ff5ce1;--b:#7b4dff;--c:#ffb347" aria-hidden="true"></i>Nebula</button><button data-th="abyss" aria-pressed="false"><i class="sw3" style="--a:#3dd9ff;--b:#2f5dff;--c:#ff7a59" aria-hidden="true"></i>Abyss</button><button data-th="royal" aria-pressed="false"><i class="sw3" style="--a:#ffcf5c;--b:#9a5cff;--c:#fff4d6" aria-hidden="true"></i>Royal</button></div>
   </div>
   <div class="panel ed rise" style="--d:2">
     <p class="ph"><b>theme.css</b><span id="edst">5 variables applied</span></p>
@@ -344,7 +344,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 .bar b{font:600 14px/1 var(--mono);color:var(--ink);white-space:nowrap}
 .bar i{grid-column:1/-1;height:8px;border-radius:4px;background:color-mix(in srgb,var(--tint2) 10%,transparent);position:relative;overflow:hidden}
 .bar i::after{content:"";position:absolute;inset:0;width:var(--w);background:linear-gradient(90deg,var(--c2),var(--c1));box-shadow:0 0 14px var(--c1);border-radius:4px}
-.bar.ref i::after{background:linear-gradient(90deg,color-mix(in srgb,var(--c3) 70%,transparent),var(--c2));box-shadow:0 0 12px color-mix(in srgb,var(--c2) 60%,transparent)}
+.bar.ref i::after{background:color-mix(in srgb,var(--c2) 45%,transparent);box-shadow:none}
 .devs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 .devs li{display:grid;justify-items:center;gap:6px;font:400 12.5px/1.2 var(--mono);color:var(--mute);text-align:center}
 .devs svg{width:40px;height:40px;fill:none;stroke:var(--c1);stroke-width:1.4;stroke-linejoin:round}
@@ -362,7 +362,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
       <div class="bar"><span>This deck</span><b id="kb2">—</b><i id="kbbar" style="--w:2%"></i><s class="tray" id="tr1"></s></div>
       <div class="bar ref"><span>One 12-megapixel phone photo</span><b>about 3,000 KB</b><i style="--w:100%"></i><s class="tray" id="tr2"></s></div>
     </div>
-    <p class="fine onekb">Each orb under a bar is one kilobyte.</p>
+    <p class="fine onekb">Each orb is one kilobyte.</p>
     <p class="ph"><b>Opens on</b><span>anything with a modern browser</span></p>
     <ul class="devs">
       <li><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="13" y="5" width="14" height="30" rx="3"/><path d="M18 31h4"/></svg>Phone</li>
@@ -409,7 +409,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 <section class="slide wide" id="compare" aria-roledescription="slide" aria-label="9 of 10: Head to head">
   <div class="copy">
     <h2 class="rise">Head to head.</h2>
-    <p class="lede rise" style="--d:1">How the formats compare on what matters when an audience is watching. Hover or tap any mark for the reasoning. The towers standing on the table are drawn from its scores.</p>
+    <p class="lede rise" style="--d:1">How the formats compare on what matters when an audience is watching. Hover or tap any mark for the reasoning. The bars glowing behind this table are drawn from its scores.</p>
   </div>
   <div class="panel rise" style="--d:2">
     <div class="mx-scroll"><table class="mx-t" id="mxt"></table></div>
@@ -539,10 +539,9 @@ uniform vec4 uTrail[8],uLv[2],uFT[12],uPS[12],uRf[20],uRfC[5],uRfT[5],uZw[2],uSr
 uniform float uScore[5],uBX[5];
 uniform vec3 uBar;
 uniform sampler2D uTxt,uHd;
-uniform float uMagic,uWarp,uPour,uGrow,uQT;
-uniform vec4 uFly;
+uniform float uMagic,uWarp,uPour,uGrow;
 uniform vec2 uTilt;
-const float DIM[10]=float[10](.62,.85,1.,1.,1.,.9,.85,1.,1.,1.);
+const float DIM[10]=float[10](.62,.85,1.,1.,1.,.9,.85,1.,.5,1.);
 const vec2 PL[9]=vec2[9](vec2(14.,118.),vec2(36.,114.),vec2(58.,120.),vec2(80.,104.),vec2(102.,108.),vec2(124.,94.),vec2(146.,98.),vec2(168.,84.),vec2(186.,80.));
 float gCP,gSZ,gScr,gPin,gSpd,gKin;
 vec3 gAtt;
@@ -560,109 +559,6 @@ vec4 place(int k){
   if(k==3)return vec4(.98*w,mix(-1.3,0.,w),0.,mix(.45,1.,w));
   if(k==9)return vec4(0.,mix(.45,.64,w),0.,mix(.6,.84,w));
   return vec4(0.,0.,0.,1.);
-}
-/* a quasar: a black hole spinning at a, fed by a Keplerian disk. Its far side is lensed into a halo over
-   the shadow, and twin jets switch on as the spin climbs */
-float qOm(float rho){return min(.85*pow(max(rho,.05)/.3,-1.5),3.2);}
-vec4 quasar(float i,vec4 r){
-  uint ui=uint(i);
-  float T=uQT,a=clamp(uAP,0.,1.),rin=mix(.3,.14,pow(a,1.3)),Ro=1.,Rs=.11,s=r.x,al=0.;
-  mat3 M=rY(T*.05)*rZ(-.24+.04*sin(T*.09))*rX(.36+.06*sin(T*.07));
-  vec3 p=vec3(0.);gSZ=.85;
-  if(s<.56){
-    bool cl=s>.45;
-    float rho,ph,fd=1.;
-    if(cl){
-      float cid=floor(hf(ui*71u+3u)*28.),lp=T/9.+hf(uint(cid)*97u+5u),n=floor(lp),lf=lp-n;
-      uint cs=uint(cid)*131u+uint(n)*7919u;
-      float rc=rin*1.2+(Ro*.85-rin*1.2)*pow(hf(cs+1u),1.4);
-      rho=rc+(hf(ui*73u)-.5)*.1*(.5+rc);
-      ph=hf(cs+2u)*TAU+(hf(ui*79u)-.5)*.3+qOm(rho)*lf*9.;
-      fd=pow(sin(3.14159265*lf),.7);
-    }else{
-      rho=rin+(Ro-rin)*pow(hf(ui*53u+11u),1.3);
-      ph=hf(ui*59u+13u)*TAU+qOm(rho)*T;
-    }
-    float h=(hf(ui*61u)+hf(ui*67u)-1.)*.05*pow(rho,1.4);
-    p=M*vec3(cos(ph)*rho,h,sin(ph)*rho);
-    float beam=1.+.55*(M*vec3(-sin(ph),0.,cos(ph))).z;
-    float arm=.5+.5*cos(2.*(ph-2.4*log(rho))-T*.4),hot=1.-smoothstep(rin,rin+.3,rho);
-    al=(.3+.8*arm*arm)*beam*(.5+.8*hot)*fd*smoothstep(Ro,Ro*.8,rho)*(cl?1.:.8);
-    gCP=2.*pow(1.-smoothstep(rin,Ro*.92,rho),1.2);
-    if(p.z<0.&&length(p.xy)<Rs*1.05)al=0.;
-  }else if(s<.67){
-    float rho=rin+(Ro*.6-rin)*pow(hf(ui*83u+7u),1.6),th=hf(ui*89u)*TAU+qOm(rho)*T,R=Rs*1.15+(rho-rin)*.38;
-    p=vec3(cos(th)*R,sin(th)*R*.92,.02);
-    float top=smoothstep(-.15,.6,sin(th));
-    al=(top+.2*(1.-top))*(.6+.4*cos(th))*(1.-.5*smoothstep(rin,Ro*.6,rho));
-    gCP=2.*pow(1.-smoothstep(rin,Ro*.92,rho),1.2);gSZ=.7;
-  }else if(s<.71){
-    float th=hf(ui*97u)*TAU+T*2.6,R=Rs*(1.02+.04*hf(ui*101u));
-    p=vec3(cos(th)*R,sin(th)*R,.03);
-    al=.7+.3*sin(th*3.+T*4.);gCP=2.;gSZ=.6;
-  }else if(s<.92){
-    float jp=smoothstep(.12,.85,a),sd=hf(ui*103u)<.55?1.:-1.,sj=fract(hf(ui*107u+9u)+T*.34);
-    float L=.12+1.15*jp,d=.03+L*pow(sj,.8),hl=hf(ui*109u)*TAU+sj*9.+T*1.7,wd=(.008+.07*sj)*(.35+.65*sqrt(hf(ui*113u)));
-    p=M*vec3(cos(hl)*wd+.035*sj*cos(sj*7.-T*1.3),sd*d,sin(hl)*wd+.035*sj*sin(sj*7.-T*1.3));
-    float kn=exp(-sq(fract(sj*3.-T*.45)-.5)*50.);
-    al=jp*pow(1.-sj,1.1)*smoothstep(0.,.12,sj)*(sd>0.?1.:.6)*(.75+1.3*kn);
-    gCP=2.-2.*smoothstep(0.,.8,sj);gSZ=.8+.5*kn;
-  }else{
-    vec3 dr=normalize(vec3(hf(ui*127u)-.5,hf(ui*131u)-.5,hf(ui*137u)-.5)+1e-4);
-    p=rY(T*.03)*dr*(.35+1.1*pow(hf(ui*139u),.7));p.y*=.7;
-    al=.15;gCP=1.;gSZ=.6;
-  }
-  return vec4(p*1.4,al);
-}
-/* a soft nebula of the three theme colours far behind the content of the closing slides */
-vec4 bgNeb(float i,float t){
-  uint ui=uint(i);
-  float cl=floor(hf(ui*131u+1u)*7.);uint cu=uint(cl)*977u+13u;
-  vec3 c=vec3((hf(cu)*2.-1.)*3.4,(hf(cu+1u)*2.-1.)*1.7,-1.2-2.6*hf(cu+2u));
-  vec3 g=vec3(hf(ui*7u+3u)+hf(ui*11u+5u)+hf(ui*13u+7u)-1.5,hf(ui*17u+1u)+hf(ui*19u+2u)+hf(ui*23u+4u)-1.5,hf(ui*29u+6u)+hf(ui*31u+8u)+hf(ui*37u+9u)-1.5);
-  vec3 p=c+g*vec3(1.3,.75,1.)*(.7+.7*hf(cu+3u));
-  p.xy+=.1*vec2(sin(t*.05+cl*2.1+g.y),cos(t*.043+cl*1.7+g.x));
-  gCP=clamp(mod(cl,3.)+(hf(ui*41u+3u)-.5)*.7,0.,2.);gSZ=.85;
-  if(hf(ui*43u+5u)>.985){gCP=2.;gSZ=1.3;}
-  return vec4(p,.55*(.65+.35*sin(t*.9+hf(ui*47u)*TAU)));
-}
-/* a paper plane looping over the free corner of the slide, laying smoke in the three theme colours */
-vec3 flyP(float tau,vec2 c,vec2 A){float w=TAU/17.;return vec3(c.x+A.x*sin(w*tau),c.y+A.y*sin(2.*w*tau),.3*cos(w*tau));}
-mat3 flyF(float tau,vec2 A){
-  float w=TAU/17.;
-  vec3 v=vec3(A.x*w*cos(w*tau),2.*A.y*w*cos(2.*w*tau),-.3*w*sin(w*tau));
-  vec3 ac=vec3(-A.x*w*w*sin(w*tau),-4.*A.y*w*w*sin(2.*w*tau),-.3*w*w*cos(w*tau));
-  vec3 f=normalize(v),up=normalize(vec3(0.,.4,1.)+(ac-dot(ac,f)*f)*1.6),sd=normalize(cross(f,up));
-  return mat3(f,cross(sd,f),sd);
-}
-vec4 plane(float i,vec4 r,float t){
-  /* three paper planes in formation, each laying smoke in one of the theme colours */
-  uint ui=uint(i);
-  vec4 F=dot(uFly,uFly)>0.?uFly:vec4(-1.9,1.75,-.3,.9);
-  vec2 c=(F.xy+F.zw)*.5,A=max(abs(F.zw-F.xy)*vec2(.36,.27),vec2(.25,.12));
-  float sc=clamp(A.x*.42,.15,.32),pk=hf(ui*281u+7u),pl=floor(hf(ui*283u+1u)*3.);
-  vec3 off=pl<1.?vec3(0.):vec3(-.75,-.05,pl<2.?.68:-.68);
-  vec3 V[5]=vec3[5](vec3(.55,0.,0.),vec3(-.34,.05,.31),vec3(-.34,.05,-.31),vec3(-.34,0.,0.),vec3(-.3,-.13,0.));
-  if(pk<.22){
-    vec3 q;
-    if(pk<.12){
-      ivec2 E[7]=ivec2[7](ivec2(0,1),ivec2(0,2),ivec2(1,3),ivec2(2,3),ivec2(0,3),ivec2(0,4),ivec2(3,4));
-      ivec2 e=E[int(hf(ui*287u)*6.999)];
-      q=mix(V[e.x],V[e.y],r.y);gCP=2.;gSZ=.85;
-    }else{
-      ivec3 FC[3]=ivec3[3](ivec3(0,1,3),ivec3(0,2,3),ivec3(0,3,4));
-      ivec3 f=FC[int(hf(ui*291u)*2.999)];
-      float a=r.y,b=r.z;if(a+b>1.){a=1.-a;b=1.-b;}
-      q=V[f.x]+(V[f.y]-V[f.x])*a+(V[f.z]-V[f.x])*b;gCP=0.;gSZ=.7;
-    }
-    gKin=2.;
-    return vec4(flyP(t,c,A)+flyF(t,A)*((q+off)*sc),pk<.12?1.:.5);
-  }
-  float Tt=4.6,ag=fract(hf(ui*289u+3u)+t/Tt)*Tt,te=t-ag;
-  vec3 d=normalize(vec3(hf(ui*293u)-.5,hf(ui*307u)-.5,hf(ui*311u)-.5)+1e-4)*pow(hf(ui*313u),.5);
-  vec3 p=flyP(te,c,A)+flyF(te,A)*((vec3(-.36,0.,0.)+off)*sc)+d*(.008+.045*sqrt(ag))+vec3(-.03*ag,-.018*ag*ag,0.);
-  gCP=pl<1.?2.:(pl<2.?0.:1.);gSZ=.7+.45*ag/Tt;
-  return vec4(p,.6*smoothstep(0.,.45,ag)*pow(1.-ag/Tt,1.4));
 }
 float ftv(int j){return uFT[j/4][j%4];}
 float psv(int j){return uPS[j/4][j%4];}
@@ -714,63 +610,29 @@ vec4 form(int k,float i,float u,vec4 r,float t){
     return vec4(x,y,0.,al*step(.001,bx.z-bx.x));
   }
   if(k==2){
-    if(uSys==5)return quasar(i,r);
     vec3 q=(gAtt-uAC)*uAS;q=vec3(q.x,q.z,q.y);
     gCP=clamp(gSpd*uAV*1.6,0.,1.9);
     return vec4(rY(t*.12)*rX(.25)*q*1.25,.62*mix(.4,1.,clamp(gSpd*uAV*1.4,0.,1.)));
   }
   if(k==3){
-    /* a barred spiral: a warm bulge and bar, two arms with bright inner ridges and dark dust lanes,
-       star-forming knots strung along them, a companion on a tidal bridge, and globular clusters */
     float bg=uBang>0.?1.-exp(-uBang*6.)*cos(uBang*7.):.05;
     uint ui=uint(i);
-    vec3 p;float al=.85,s=r.x,pa=t*.1;
+    vec3 p;float al=.85;
     float n3=hf(ui*61u+5u)+hf(ui*67u+7u)+hf(ui*71u+9u)-1.5;
-    if(s<.09){
-      p=normalize(vec3(hf(ui*41u)-.5,hf(ui*43u+1u)-.5,hf(ui*47u+2u)-.5)+1e-4)*.25*pow(hf(ui*37u+3u),1.7)*vec3(1.,.62,1.);
-      p=rY(t*.4)*p;gCP=1.6+.4*hf(ui*73u);gSZ=.75;al=1.;
-    }else if(s<.16){
-      float bx=hf(ui*151u)*2.-1.;
-      p=rY(pa)*vec3(bx*.44,n3*.03,(hf(ui*157u)+hf(ui*163u)-1.)*.1*(1.-.6*abs(bx)));
-      gCP=1.35+.45*hf(ui*167u);gSZ=.8;al=.85;
-    }else if(s<.66){
-      float arm=floor(hf(ui*59u+13u)*2.),u=fract(hf(ui*53u+11u)+t*.01),ra=.42+1.0*pow(u,1.25);
-      float w=.03+.07*ra,pr=hf(ui*173u);
-      float off=pr<.32?n3*.18*w:(pr<.88?w*(.35+1.1*abs(n3)):-w*(.25+.35*hf(ui*179u)));
-      float th=arm*3.14159265+2.55*log(ra/.42)-pa+.02*sin(t*.6+r.y*20.);
-      p=vec3(cos(th)*(ra+off),n3*.045*(.35+ra),sin(th)*(ra+off));
-      gCP=pr<.32?.15+.6*smoothstep(.5,1.4,ra):.75+.45*smoothstep(.5,1.4,ra);
-      gSZ=pr<.32?.85:.9;
-      al=(pr<.32?1.:(pr<.88?.55:.35))*smoothstep(0.,.05,u)*smoothstep(1.,.82,u);
-      if(r.y>.972){gCP=2.;gSZ=1.25;al=1.;}
-    }else if(s<.74){
-      float ra=.2+1.3*min(1.,-log(1.-.97*hf(ui*181u))*.33),th=hf(ui*83u)*TAU-pa;
-      p=vec3(cos(th)*ra,n3*.04*(.4+ra),sin(th)*ra);gCP=.9;gSZ=.7;al=.28;
-    }else if(s<.81){
-      float kn=floor(hf(ui*191u)*40.);uint ku=uint(kn)*733u+5u;
-      float u=.06+.86*hf(ku+1u),ra=.42+1.08*pow(u,1.25),th=floor(hf(ku)*2.)*3.14159265+2.55*log(ra/.42)-pa;
-      vec3 dk=normalize(vec3(hf(ui*193u)-.5,hf(ui*197u)-.5,hf(ui*199u)-.5)+1e-4)*(.012+.028*hf(ku+2u))*pow(hf(ui*211u),.6);
-      p=vec3(cos(th)*ra,0.,sin(th)*ra)+dk*vec3(1.,.5,1.);
-      gCP=2.;gSZ=1.05;al=.7+.3*sin(t*2.3+hf(ku+3u)*TAU);
-    }else if(s<.86){
-      float th=2.55*log(1.52/.42)-pa;
-      vec3 cc=vec3(cos(th)*1.52,.17,sin(th)*1.52);
-      if(hf(ui*223u)<.3){
-        float v=hf(ui*227u),rr=1.4+.12*v,tt=2.55*log(rr/.42)-pa;
-        p=vec3(cos(tt)*rr,.17*v*v,sin(tt)*rr)+vec3(n3*.03);gCP=1.;gSZ=.75;al=.45;
-      }else{
-        p=cc+rY(t*.3)*normalize(vec3(hf(ui*229u)-.5,hf(ui*233u)-.5,hf(ui*239u)-.5)+1e-4)*.16*pow(hf(ui*241u),1.8)*vec3(1.,.7,1.);
-        gCP=1.7;gSZ=.8;al=1.;
-      }
-    }else if(s<.89){
-      float gc=floor(hf(ui*251u)*18.);uint gu=uint(gc)*911u+7u;
-      vec3 cc=rY(t*.04)*normalize(vec3(hf(gu)-.5,hf(gu+1u)-.5,hf(gu+2u)-.5)+1e-4)*(.5+.75*hf(gu+3u));
-      p=cc+normalize(vec3(hf(ui*257u)-.5,hf(ui*263u)-.5,hf(ui*269u)-.5)+1e-4)*.02*pow(hf(ui*271u),1.5);
-      gCP=1.8;gSZ=.7;al=.9;
+    if(r.x<.16){
+      p=normalize(vec3(hf(ui*41u)-.5,hf(ui*43u+1u)-.5,hf(ui*47u+2u)-.5)+1e-4)*.26*pow(hf(ui*37u+3u),1.6)*vec3(1.,.6,1.);
+      p=rY(t*.45)*p;gCP=1.55+.45*hf(ui*73u);gSZ=.75;al=1.;
+    }else if(r.x<.93){
+      float ra=.14+1.25*min(1.,-log(1.-.97*hf(ui*53u+11u))*.33);
+      bool inter=hf(ui*79u+17u)<.16;
+      float th=floor(hf(ui*59u+13u)*2.)*3.14159265+log(ra)*2.7+t*.12+(inter?hf(ui*83u)*6.2831853:n3*.42/(.6+ra))+.04*sin(t*.7+r.y*20.);
+      p=vec3(cos(th)*ra,n3*.05*(.4+ra),sin(th)*ra);
+      gCP=inter?1.:smoothstep(.15,1.2,ra);gSZ=inter?.7:.9;al=inter?.35:.85;
+      if(r.y>.965){gCP=2.;gSZ=1.25;al=1.;}
     }else{
-      p=normalize(vec3(hf(ui*89u)-.5,hf(ui*97u)-.5,hf(ui*101u)-.5)+1e-4)*(.4+1.4*hf(ui*103u));gCP=1.;gSZ=.6;al=.2;
+      p=normalize(vec3(hf(ui*89u)-.5,hf(ui*97u)-.5,hf(ui*101u)-.5)+1e-4)*(.4+1.4*hf(ui*103u));gCP=1.;gSZ=.6;al=.22;
     }
-    return vec4(rX(.98+.06*sin(t*.13))*rZ(.22)*p*1.2*bg,al);
+    return vec4(rX(1.05+.06*sin(t*.13))*rZ(.22)*p*1.35*bg,al);
   }
   if(k==4){
     int j=0;
@@ -833,100 +695,41 @@ vec4 form(int k,float i,float u,vec4 r,float t){
   }
   if(k==7){
     bool dk=i<uKB,ph=!dk&&i<uKB+3000.;
-    if(!dk&&!ph){
-      /* the orbs that are not kilobytes: a paper plane over the free corner and a nebula far behind */
-      if(hf(uint(i)*277u+3u)<.42)return plane(i,r,t);
-      return bgNeb(i,t);
-    }
     vec4 W=dk?uWt[0]:uWt[1];
-    float j=dk?i:i-uKB,cols=max(W.w,1.),row=floor(j/cols),col=j-row*cols;
+    float j=dk?i:(ph?i-uKB:mod(i,3000.)),cols=max(W.w,1.),row=floor(j/cols),col=j-row*cols;
     vec2 q=vec2(W.x+(col+.5+.5*mod(row,2.))*W.z,W.y+(row+.5)*W.z*.88)+(r.xy-.5)*W.z*.25;
     q.y+=.0015*sin(t*2.+j*.7);
     float sh=step(dk?j/max(uKB,1.)*.45:j/3000.*1.9,uPour),nT=dk?uKB:3000.;
     vec2 sp=vec2(W.x+cols*W.z*.5+(r.z-.5)*W.z*1.5,W.y+(ceil(nT/cols)+1.)*W.z*.88+.3+r.w*.08);
     q=mix(sp,q,sh);
-    gScr=1.;gSZ=dk?1.6:.8;gCP=dk?0.:2.-clamp(col/cols,0.,1.);
-    return vec4(q,0.,(dk?1.:.8)*sh);
+    gScr=1.;gSZ=dk?1.6:.8;gCP=dk?0.:1.;
+    return vec4(q,0.,(dk?1.:(ph?.8:0.))*sh);
   }
   if(k==8){
-    if(r.x>=.64)return bgNeb(i,t);
-    /* towers standing on the table, one per format, as tall as its score: glass sides, a floor for every
-       point scored, a lit roof, and sparks rising off the winner */
-    float c=floor(r.x/.64*5.);int ci=int(min(c,4.));
-    float g=smoothstep(c*.12,c*.12+.9,uGrow),sc=max(uScore[ci],.03),h=sc*uBar.y*max(g,.002),w=uBar.z,al=1.,cp,e=r.y;
-    uint ui=uint(i);vec3 p;
-    if(e<.34){
-      float ed=floor(r.z*12.),s=r.w;
-      if(ed<4.)p=vec3(ed<.5||ed>2.5?-w:w,s*h,ed<1.5?-w:w);
-      else{float a=(s*2.-1.)*w,yy=ed<8.?h:0.,m=mod(ed,4.);p=m<.5?vec3(a,yy,-w):m<1.5?vec3(w,yy,a):m<2.5?vec3(-a,yy,w):vec3(-w,yy,-a);}
-      cp=1.-p.y/max(h,1e-3);al=.6;
-    }else if(e<.58){
-      float fc=floor(r.z*4.),u=(floor(fract(r.z*4.)*6.)+.5)/3.-1.,yy=r.w*h;
-      p=fc<1.?vec3(u*w,yy,-w):fc<2.?vec3(w,yy,u*w):fc<3.?vec3(-u*w,yy,w):vec3(-w,yy,-u*w);
-      al=.2;cp=1.-r.w;
-    }else if(e<.72){
-      float lv=(floor(r.w*16.)+1.)/16.,a=fract(r.z*4.)*2.-1.,sd=floor(r.z*4.),yy=lv*uBar.y*max(g,.002);
-      p=sd<1.?vec3(a*w,yy,-w):sd<2.?vec3(w,yy,a*w):sd<3.?vec3(-a*w,yy,w):vec3(-w,yy,-a*w);
-      al=step(lv,sc+.001)*.38;cp=1.-lv/max(sc,.05);
-    }else if(e<.88){
-      p=vec3((r.z*2.-1.)*w,h,(r.w*2.-1.)*w);al=.5;cp=2.;
-    }else{
-      float sv=fract(r.z+t*(.3+.25*hf(ui*401u)));
-      p=vec3((hf(ui*409u)*2.-1.)*w*.8,h+sv*(.12+.3*sc),(hf(ui*419u)*2.-1.)*w*.8);
-      al=(1.-sv)*(ci==0?1.:.3)*g;cp=2.;
-    }
-    p=rX(.24)*rY(.55+.12*sin(t*.3+c))*p+vec3(uBX[ci],uBar.x,0.);
-    float foc=uFocus<-.5?1.:(abs(c-uFocus)<.5?1.35:.4);
-    gCP=clamp(cp,0.,2.);
-    return vec4(p,al*foc*step(.0021,g));
+    float c=floor(r.x*5.);
+    int ci=int(min(c,4.));
+    float g=smoothstep(c*.12,c*.12+.9,uGrow),h=max(uScore[ci],.02)*uBar.y*max(g,.002),w=uBar.z,sa=1.;
+    vec3 p;
+    if(r.y>.955){p=vec3((r.z*2.-1.)*w*1.2,h+.02+r.w*.35*(1.-g),(fract(r.z*13.7)*2.-1.)*w*1.2);sa=(1.-g)*1.6;gCP=2.;}
+    else if(r.y<.74){
+      float e=floor(r.z*8.),s=r.w;
+      if(e<4.)p=vec3((e<.5||e>2.5)?-w:w,s*h,e<1.5?-w:w);
+      else{float a=(s*2.-1.)*w;p=e<4.5?vec3(a,h,-w):e<5.5?vec3(w,h,a):e<6.5?vec3(-a,h,w):vec3(-w,h,-a);}
+    }else p=vec3((r.z*2.-1.)*w,r.w*h,(fract(r.z*7.31)*2.-1.)*w);
+    p=rY(.55+.12*sin(t*.3+c))*p+vec3(uBX[ci],uBar.x,0.);
+    float foc=uFocus<-.5?1.:(abs(c-uFocus)<.5?1.4:.4);
+    return vec4(p,foc*(r.y>.955?sa:(r.y<.74?1.:.3)));
   }
-  /* the closing slide: the code glyph as an extruded sign in all three colours, a ring around it,
-     fireworks behind it and the nebula far back */
-  uint ui=uint(i);
-  mat3 Rg=rY(.28*sin(t*.37))*rX(.1*sin(t*.29));
-  if(r.x<.52){
-    float sI=floor(r.x/.52*5.);
-    vec2 a,b;
-    if(sI<1.){a=vec2(-.62,.55);b=vec2(-1.18,0.);}
-    else if(sI<2.){a=vec2(-1.18,0.);b=vec2(-.62,-.55);}
-    else if(sI<3.){a=vec2(-.24,-.7);b=vec2(.24,.7);}
-    else if(sI<4.){a=vec2(.62,.55);b=vec2(1.18,0.);}
-    else{a=vec2(1.18,0.);b=vec2(.62,-.55);}
-    vec2 dv=b-a,n=normalize(vec2(-dv.y,dv.x)),q=mix(a,b,r.y);
-    float th=.05,dp=.07,sl=r.z;vec3 o;
-    if(sl<.55){float cn=floor(sl/.55*4.);o=vec3(n*(cn<2.?th:-th),mod(cn,2.)<1.?dp:-dp);}
-    else{float u=r.w*2.-1.,fc=floor((sl-.55)/.45*4.);o=fc<1.?vec3(n*th,u*dp):fc<2.?vec3(-n*th,u*dp):fc<3.?vec3(n*u*th,dp):vec3(n*u*th,-dp);}
-    vec3 p=vec3(q,0.)+o;
-    float sw=exp(-sq(p.x-(fract(t*.15)*4.6-2.3))*4.);
-    gCP=clamp((p.x+1.25)/2.5,0.,1.)*2.;gSZ=sl<.55?.95:.8;
-    return vec4(Rg*p,(sl<.55?1.:.45)*(1.+1.4*sw));
-  }
-  if(r.x<.66){
-    float th=r.y*TAU+t*.22,R=1.78+(r.z-.5)*.12;
-    vec3 p=rZ(.16)*rX(.36)*vec3(cos(th)*R,(r.w-.5)*.03,sin(th)*R);
-    float al=.5;gCP=1.+sin(r.y*TAU);gSZ=.75;
-    if(hf(ui*307u)>.97){gCP=2.;gSZ=1.2;al=1.;}
-    return vec4(Rg*p,al);
-  }
-  if(r.x<.86){
-    float sl=floor(hf(ui*311u)*7.);uint su=uint(sl)*1013u+17u;
-    float P=4.2,lp=t/P+hf(su),nb=floor(lp),tau=fract(lp)*P-.7;
-    uint bu=su+uint(nb)*7919u;
-    vec3 C=vec3((hf(bu)*2.-1.)*1.9,.3+.8*hf(bu+1u),-.2-.7*hf(bu+2u));
-    vec3 dr=normalize(vec3(hf(ui*313u)-.5,hf(ui*317u)-.5,hf(ui*331u)-.5)+1e-4),p;
-    float al;
-    gKin=2.;
-    if(tau<0.){p=C-vec3(0.,-tau/.7*1.5,0.)+dr*.008;al=hf(ui*337u)<.02?.9:0.;gCP=2.;gSZ=.8;}
-    else{
-      float v0=1.9*(hf(ui*359u)<.8?.92+.08*hf(ui*347u):.3+.6*hf(ui*347u));
-      p=C+dr*v0*(1.-exp(-tau*2.4))/2.4-vec3(0.,.09*tau*tau,0.);
-      al=smoothstep(2.6,1.1,tau)*min(1.,tau/.06);
-      if(tau>1.3)al*=.55+.45*step(.5,fract(t*9.+hf(ui*349u)));
-      gCP=hf(ui*353u)<.15?2.:floor(hf(bu+3u)*3.);gSZ=1.25-.5*tau/2.6;
-    }
-    return vec4(p,al*step(tau,2.6));
-  }
-  {vec4 nb=bgNeb(i,t);vec4 L=place(9);return vec4((nb.xyz-L.xyz)/L.w,nb.w);}
+  float sI=floor(r.x*5.);
+  vec2 a,b;
+  if(sI<1.){a=vec2(-.62,.55);b=vec2(-1.18,0.);}
+  else if(sI<2.){a=vec2(-1.18,0.);b=vec2(-.62,-.55);}
+  else if(sI<3.){a=vec2(-.24,-.7);b=vec2(.24,.7);}
+  else if(sI<4.){a=vec2(.62,.55);b=vec2(1.18,0.);}
+  else{a=vec2(1.18,0.);b=vec2(.62,-.55);}
+  vec2 dv=b-a,n=normalize(vec2(-dv.y,dv.x));
+  vec2 q=mix(a,b,r.y)+n*(r.z-.5)*.1;
+  return vec4(rY(.28*sin(t*.37))*rX(.1*sin(t*.29))*vec3(q,(r.w-.5)*.14),1.);
 }
 vec2 pK1(vec3 a,float t){vec3 q=(a-uAC)*uAS;q=vec3(q.x,q.z,q.y);vec4 L=place(2);vec3 p=rY(t*.12)*rX(.25)*q*1.25*L.w+L.xyz-vec3(0.,0.,3.7);return p.xy*1.7/max(-p.z,.3);}
 void main(){
@@ -1467,7 +1270,7 @@ function modeUniforms(S,asp,on,now){
   u1(S,'uTrailF',Math.min(.999,(now-trlT)/40));u4v(S,'uTrail',T4);u1(S,'uArcP',arcP());u1(S,'uArcS',ARCS);
 }
 function formUniforms(S,dt){
-  const SY=SYS[AT.sys];ui(S,'uSys',AT.sys);u1(S,'uAP',AT.ps);u1(S,'uAS',AT.ss);u1(S,'uAV',SY.v);u3v(S,'uAC',AT.cs);const lz=AT.sys===0;u3v(S,'uSC',lz?[0,0,.8*AT.ps]:AT.cs);u3v(S,'uAR',lz?[3,3,1.4*AT.ps]:AT.cs.map(()=>.8/AT.ss));{/* the step size stays put and faster speeds take more steps, so no system is pushed off its attractor */const adv=3*AT.spd*clamp(dt*60,.25,2),ns=SY.q?0:AT.warm>0?60:Math.min(24,Math.max(1,Math.round(adv)));u1(S,'uAH',SY.h*(AT.warm>0?1:adv/Math.max(ns,1)));ui(S,'uASteps',ns);}if(AT.warm>0)AT.warm--;AT.qt+=dt*AT.spd;u1(S,'uQT',AT.qt);u4v(S,'uFly',GEO.fly);u1(S,'uReseed',AT.reseed?1:0);AT.reseed=false;
+  const SY=SYS[AT.sys];ui(S,'uSys',AT.sys);u1(S,'uAP',AT.ps);u1(S,'uAS',AT.ss);u1(S,'uAV',SY.v);u3v(S,'uAC',AT.cs);const lz=AT.sys===0;u3v(S,'uSC',lz?[0,0,.8*AT.ps]:AT.cs);u3v(S,'uAR',lz?[3,3,1.4*AT.ps]:AT.cs.map(()=>.8/AT.ss));{/* the step size stays put and faster speeds take more steps, so no system is pushed off its attractor */const adv=3*AT.spd*clamp(dt*60,.25,2),ns=AT.warm>0?60:Math.min(24,Math.max(1,Math.round(adv)));u1(S,'uAH',SY.h*(AT.warm>0?1:adv/Math.max(ns,1)));ui(S,'uASteps',ns);}if(AT.warm>0)AT.warm--;u1(S,'uReseed',AT.reseed?1:0);AT.reseed=false;
   u1(S,'uEnergy',energy);u1(S,'uFocus',focusCol);u1v(S,'uScore',scores);u1v(S,'uBX',BX);u3v(S,'uBar',BAR);
   u4v(S,'uLv',GEO.lv);u4v(S,'uFT',GEO.ft);u4v(S,'uPS',GEO.ps);u4v(S,'uRf',GEO.rf);u4v(S,'uRfC',GEO.rfc);u4v(S,'uRfT',GEO.rft);u1(S,'uRfN',GEO.rfn);
   u4v(S,'uZw',GEO.zw);u2(S,'uZo',GEO.zo[0],GEO.zo[1]);u1(S,'uZoom',GEO.zz);u1(S,'uZpx',GEO.zpx);u4v(S,'uSrc',GEO.src);u4v(S,'uSrcL',GEO.srcl);u1(S,'uRad',GEO.rad);
@@ -1531,7 +1334,7 @@ function drawField(dt){
 
 /* ---------- geometry: where each slide's content sits, in sculpture units ---------- */
 const WK=3.7/1.7;
-const GEO={lv:new Float32Array(8),ft:new Float32Array(48),ps:new Float32Array(48),rf:new Float32Array(80),rfc:new Float32Array(20).fill(1),rft:new Float32Array(20),rfn:0,zw:new Float32Array(8),zo:[.2,.3],sc:[0,0],av:new Float32Array(4),zpx:300,src:new Float32Array(4),srcl:new Float32Array(8).fill(-1),rad:14,wt:new Float32Array(8),fly:new Float32Array(4),kb:90,tx0:-1,tx1:1};
+const GEO={lv:new Float32Array(8),ft:new Float32Array(48),ps:new Float32Array(48),rf:new Float32Array(80),rfc:new Float32Array(20).fill(1),rft:new Float32Array(20),rfn:0,zw:new Float32Array(8),zo:[.2,.3],sc:[0,0],av:new Float32Array(4),zpx:300,src:new Float32Array(4),srcl:new Float32Array(8).fill(-1),rad:14,wt:new Float32Array(8),kb:90,tx0:-1,tx1:1};
 let geoT=0,geoQ=false;
 function riseDY(el){const a=el.closest('.rise');if(!a)return 0;const t=getComputedStyle(a).transform;if(!t||t==='none')return 0;try{return new DOMMatrixReadOnly(t).m42;}catch(e){return 0;}}
 function conv(sl){
@@ -1587,9 +1390,6 @@ function wtGeom(){
   GEO.wt.set([a[0],a[3],s1,Math.max(1,Math.min(18,Math.floor(Math.abs(a[2]-a[0])/s1)-1))],0);
   const W2=Math.abs(b[2]-b[0]),H2=Math.abs(b[1]-b[3]),s2=Math.sqrt(W2*H2*.88/3000)*.98;
   GEO.wt.set([b[0],b[3],s2,Math.max(1,Math.floor(W2/s2-.5))],4);
-  /* the paper planes fly in the free space above the heading, or over the heading where there is none */
-  const cp=C.rect($('#weight .copy')),top=WK-.52,lo=cp[1]+.16;
-  const hh=C.rect($('#weight h2'));GEO.fly.set(top-lo>.5?[cp[0],top,cp[2],lo]:[hh[0],hh[1]+.1,hh[2],hh[3]]);
 }
 const HD=new Float32Array(256*160*4),HDN=4096;let HDOK=false;
 function textInk(el){
@@ -1637,15 +1437,14 @@ function series(dt){
 slides.forEach(s=>s.addEventListener('scroll',()=>{if(geoQ)return;geoQ=true;requestAnimationFrame(()=>{geoQ=false;geomFor(ids[cur]);});},{passive:true}));
 function sweepX(){const ph=(T%6)/2.6;return ph<1?GEO.tx0-.35+(GEO.tx1-GEO.tx0+.7)*ph:-99;}
 
-/* ---------- 3 · strange attractors integrated live on the GPU, and a quasar ---------- */
+/* ---------- 3 · strange attractors, integrated live on the GPU ---------- */
 const SYS=[
  {n:'Lorenz',sym:'ρ',lab:'ρ · heating',lo:.5,hi:50,h:.004,v:1/90,dp:1,sh:[.55,.95],c:p=>[0,0,Math.max(p-3,0)],s:p=>1/Math.max(.8*p,6),t:p=>p<1?'everything stops at the origin':p<24.7?'settles into a steady spiral':'chaos: the butterfly'},
  {n:'Aizawa',sym:'e',lab:'e · coupling',lo:.55,hi:.23,h:.012,v:1/6,dp:3,sh:[.55,1],c:()=>[0,0,.55],s:()=>1/2.05,t:p=>p>.45?'a single twisted loop':p>.27?'the loop frays into chaos':'a sphere pierced by a tube'},
  {n:'Thomas',sym:'b',lab:'b · friction',lo:.32,hi:.1,h:.05,v:1/1.6,dp:3,sh:[.45,.85],c:()=>[0,0,0],s:()=>1/4.2,t:p=>p>.3?'settles into a cycle':p>.18?'a strange loop':'labyrinth chaos'},
  {n:'Halvorsen',sym:'a',lab:'a · damping',lo:2.2,hi:1.27,h:.004,v:1/40,dp:2,sh:[.2,.8],c:()=>[-3,-3,-3],s:()=>1/11,t:p=>p>2?'thin and orderly':'three-fold chaos'},
- {n:'Burke–Shaw',sym:'v',lab:'v · drive',lo:3.6,hi:4.45,h:.006,v:1/11,wm:18,dp:2,sh:[.4,1],c:()=>[0,0,0],s:()=>1/2.6,t:p=>p<3.8?'a three-bladed loop':p<4?'the blades split apart':'chaos in three blades'},
- {n:'Quasar',sym:'a',lab:'a · spin',lo:0,hi:.998,h:0,v:1,dp:2,sh:[.35,1],q:1,c:()=>[0,0,0],s:()=>1,t:p=>p<.15?'a quiet disk, no jets':p<.55?'the jets switch on':p<.9?'twin jets at full power':'spinning near the speed of light'}];
-const ADEF=[.556,.9375,.509,.333,.79,.8],AT={sys:0,s:.556,spd:1,reseed:true,warm:8,p:28,ps:28,cs:[0,0,25],ss:1/22.4,qt:0};
+ {n:'Burke–Shaw',sym:'v',lab:'v · drive',lo:3.6,hi:4.45,h:.006,v:1/11,wm:18,dp:2,sh:[.4,1],c:()=>[0,0,0],s:()=>1/2.6,t:p=>p<3.8?'a three-bladed loop':p<4?'the blades split apart':'chaos in three blades'}];
+const ADEF=[.556,.9375,.509,.333,.79],AT={sys:0,s:.556,spd:1,reseed:true,warm:8,p:28,ps:28,cs:[0,0,25],ss:1/22.4};
 const apr=$('#ap'),aspd=$('#as'),atP=(i,s)=>SYS[i].lo+(SYS[i].hi-SYS[i].lo)*s;
 function attr(){
   AT.s=+apr.value;AT.spd=+aspd.value;AT.p=atP(AT.sys,AT.s);
@@ -1655,7 +1454,7 @@ function attr(){
   $('#kname').textContent=`${S.n} · ${S.sym} = ${v} · ${S.t(AT.p)}`;
   $$('.sys button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===AT.sys?'true':'false'));
 }
-function setSys(i,s){AT.sys=i;apr.value=s??ADEF[i];const S=SYS[i],p=atP(i,+apr.value);AT.ps=p;AT.cs=S.c(p);AT.ss=S.s(p);AT.reseed=true;AT.warm=S.q?0:(S.wm||7);attr();}
+function setSys(i,s){AT.sys=i;apr.value=s??ADEF[i];const S=SYS[i],p=atP(i,+apr.value);AT.ps=p;AT.cs=S.c(p);AT.ss=S.s(p);AT.reseed=true;AT.warm=S.wm||7;attr();}
 [apr,aspd].forEach(el=>el.addEventListener('input',attr));
 $$('.sys button').forEach(b=>b.addEventListener('click',()=>setSys(+b.dataset.s)));
 $('#kshuf').addEventListener('click',()=>{let i;do{i=Math.floor(Math.random()*SYS.length);}while(i===AT.sys);const[a,b]=SYS[i].sh;aspd.value=(.5+Math.random()*1.7).toFixed(2);setSys(i,(a+Math.random()*(b-a)).toFixed(3));});
@@ -1843,7 +1642,7 @@ $$('.zm-win').forEach(w=>{w.addEventListener('wheel',()=>{if(zpRun)zpStop();},{p
 
 
 /* ---------- 6 · theme as code ---------- */
-const THEMES={plasma:['#3ef0ff','#8c6bff','#c6ff3e','14px','1'],ember:['#ff8a3d','#ff3d6e','#ffd23d','4px','1.4'],acid:['#b6ff2e','#22e6a8','#ff4fd8','22px','1.8'],sakura:['#ffa8d2','#8fd8ff','#fff0f7','20px','0.8'],aurora:['#46ffc4','#4f8cff','#b56bff','16px','1.1'],nebula:['#ff5ce1','#7b4dff','#ffb347','10px','1.2'],abyss:['#3dd9ff','#2f5dff','#ff7a59','8px','0.7'],royal:['#ffcf5c','#9a5cff','#fff4d6','6px','1']};
+const THEMES={plasma:['#3ef0ff','#8c6bff','#c6ff3e','14px','1'],ember:['#ff8a3d','#ff3d6e','#ffd23d','4px','1.4'],acid:['#b6ff2e','#22e6a8','#ff4fd8','22px','1.8'],sakura:['#ffa8d2','#8fd8ff','#fff0f7','20px','0.8'],nebula:['#ff5ce1','#7b4dff','#ffb347','10px','1.2'],abyss:['#3dd9ff','#2f5dff','#ff7a59','8px','0.7'],royal:['#ffcf5c','#9a5cff','#fff4d6','6px','1']};
 const tpl=t=>`:root {\n  --c1: ${t[0]};  /* glow  */\n  --c2: ${t[1]};  /* depth */\n  --c3: ${t[2]};  /* spark */\n  --radius: ${t[3]};  /* corners */\n  --speed: ${t[4]};  /* tempo */\n}`;
 const ORIG=tpl(THEMES.plasma),ta=$('#edta'),hl=$('#edhl');
 const isColor=v=>CSS.supports('color',v);
@@ -1904,12 +1703,8 @@ function barGeom(){
   if(!ths.length||!th0||!tf)return;
   const C=conv($('#compare'));
   BX=ths.map(th=>{const r=C.rect(th);return(r[0]+r[2])/2;});
-  /* the towers stand on top of the table and rise into the free space above it */
-  const pn=mxt.closest('.panel'),w=Math.max(.05,Math.min(.24,Math.abs(BX[1]-BX[0])*.26)),base=C.rect(pn)[1]+.05,rg=document.createRange();
-  const tw=document.createTreeWalker($('#compare .copy'),NodeFilter.SHOW_TEXT);let tn,cr=-1e9,cb=1e9;
-  while((tn=tw.nextNode())){rg.selectNodeContents(tn);for(const q of rg.getClientRects()){if(q.width<2)continue;cr=Math.max(cr,C.fx(q.right));cb=Math.min(cb,C.fy(q.bottom));}}
-  let top=WK-.46;if(cr>BX[0]-w*1.4)top=Math.min(top,cb-.08);
-  BAR=[base,Math.max(.15,top-base),w];
+  const y0=C.rect(tf)[1],y1=C.rect(th0)[3];
+  BAR=[y0,Math.max(.2,y1-y0),Math.max(.05,Math.min(.3,Math.abs(BX[1]-BX[0])*.2))];
 }
 function pick(b){
   const r=ROWS[+b.dataset.r],c=+b.dataset.c,v=r[1][c];
