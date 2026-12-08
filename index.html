@@ -4,6 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Interactive Slides</title>
+<meta name="description" content="A ten-slide deck that makes the case for HTML presentations by doing what slide files can’t: live data, a running simulation, text that stays sharp at 400×. One file, nothing to install.">
+<meta name="theme-color" content="#04060b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%2304060b'/%3E%3Cg transform='translate(2.4 2.4) scale(.8)' fill='none' stroke='%233ef0ff' stroke-width='1.9' stroke-linejoin='round'%3E%3Cpath d='M12 2.5l8.5 4.9v9.2L12 21.5l-8.5-4.9V7.4z'/%3E%3Cpath d='M12 7.5l4.2 7.2H7.8z'/%3E%3C/g%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Interactive Slides">
+<meta property="og:description" content="A ten-slide deck that makes the case for HTML presentations by doing what slide files can’t: live data, a running simulation, text that stays sharp at 400×. One file, nothing to install.">
+<meta property="og:url" content="https://oliverkatz791.github.io/interactive-slides/">
+<meta property="og:image" content="https://oliverkatz791.github.io/interactive-slides/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The title slide: the words Interactive slides drawn in glowing particles on a dark background.">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="An interactive ten-slide presentation, built as one web page, arguing that HTML beats PowerPoint, Keynote, Google Slides and PDF. Each slide demonstrates its point live: a 30,000-particle sculpture you steer with sliders, real readings from your own device, a layout that reflows as you change the screen width, crisp vector text, a theme you edit as code, and a comparison matrix. Dark background with glowing cyan and violet geometry. Also: web slideshow, HTML presentation demo, reveal-style deck.">
 <script>document.documentElement.classList.add('js')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -271,7 +283,9 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 .z-k{font:500 11px var(--text);fill:var(--mute)}
 .z-v{font:700 24px var(--disp);fill:var(--ink)}
 .z-sec{font:600 .024px var(--text);fill:#04060b}
-.zm-win{cursor:zoom-in;touch-action:manipulation}
+.zm-win{cursor:zoom-in;touch-action:manipulation;position:relative}
+.zm-px{position:absolute;left:8px;bottom:8px;padding:3px 9px;border-radius:999px;font:600 11px/1.3 var(--mono);color:var(--ink);background:rgba(4,6,11,.78);border:1px solid var(--line);opacity:0;transition:opacity .25s;pointer-events:none}
+.zm-px.on{opacity:1}
 .z-v,.z-k{text-rendering:geometricPrecision}
 .z-g line{stroke:rgba(130,170,255,.16);stroke-width:.6}
 .z-l{fill:none;stroke:var(--c1);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
@@ -296,7 +310,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
         <figcaption><b>Live chart:</b> SVG and real text</figcaption>
       </figure>
       <figure>
-        <div class="zm-win"><canvas class="zm-in" id="zc" aria-label="The same chart as a pasted screenshot" role="img"></canvas></div>
+        <div class="zm-win"><canvas class="zm-in" id="zc" aria-label="The same chart as a pasted screenshot" role="img"></canvas><span class="zm-px" id="zpx"></span></div>
         <figcaption><b>Pasted screenshot:</b> frozen at export</figcaption>
       </figure>
     </div>
@@ -718,7 +732,7 @@ void main(){
   vec2 ps=vec2(uPtr.x*uAsp,uPtr.y),tgt=tg,Fo=vec2(0.);
   float fsz=0.,cpo=-1.,cpc=-1.;
   float k=70.,ze=.8,on=uPtrOn*fr,d=length(pos-ps);
-  dis*=exp(-uDt*.9);
+  dis*=exp(-uDt*.45);
   if(uMagic>0.&&hf(id*137u+11u)<.1){
     int pi=int(hf(id*139u+5u)*4095.99);
     vec4 ha=texelFetch(uHd,ivec2(pi%256,ka*16+pi/256),0),hb=texelFetch(uHd,ivec2(pi%256,kb*16+pi/256),0);
@@ -729,9 +743,11 @@ void main(){
   }
   Fo+=vec2(uTilt.x,-uTilt.y)*3.5;
   if(uMode==0){
-    float w=on*sq(max(0.,1.-d/.3));
-    Fo+=uPtrV*w*7.;
-    dis=max(dis,min(1.,w*length(uPtrV)*.7));
+    /* liquid stir: orbs in the brush are carried with the hand and part around it, instead of being kicked */
+    float q=max(0.,1.-d/.38),w=on*q*q*(3.-2.*q),sv=length(uPtrV);
+    vec2 nr=(pos-ps)/(d+1e-4);
+    Fo+=(uPtrV*.7+nr*sv*.45-vel)*w*5.;
+    dis=max(dis,min(1.,w*sv*.6));
   }else if(uMode==1){
     float R=.46,w=on*max(0.,1.-d/R);
     Fo+=(ps-pos)*w*3.;heat=max(heat,w*w*.18);
@@ -754,13 +770,13 @@ void main(){
       heat=max(heat,w*smoothstep(.3,.06,dq)*1.1);al=max(al,w*.9);
     }
   }
-  k=mix(k,26.,dis);ze=mix(ze,.32,dis);
-  Fo+=dis*5.*vec2(tgt.y-pos.y,pos.x-tgt.x);
+  {float sd=sqrt(dis);k=mix(k,5.,sd);ze=mix(ze,1.1,sd);}
+  Fo+=dis*vec2(tgt.y-pos.y,pos.x-tgt.x);
   if(uPress==0){
     if(uGrabStart>.5)gw=exp(-dot(pos-uGrab,pos-uGrab)/.017)*fr;
     if(uDown>.5){tgt+=(ps-uGrab)*gw;heat=max(heat,min(1.,length(ps-uGrab)*gw*3.));}
     else gw*=exp(-uDt*.7);
-    k=mix(k,110.,gw);ze=mix(ze,.14,gw);
+    k=mix(k,34.,gw);ze=mix(ze,.6,gw);
   }else if(uPress==1&&uCharge>0.){
     float d0=length(tgt-ps),Rc=.42;
     if(d0<Rc){
@@ -772,7 +788,7 @@ void main(){
     }
   }
   if(uBurst.w>.5){vec2 q=pos-uBurst.xy;float dq=length(q)+1e-4;vel+=q/dq*7.*uBurst.z*exp(-dq/.25)*fr;heat=max(heat,.55*uBurst.z*exp(-dq/.3));}
-  if(uWave.w>0.){vec2 q=pos-uWave.xy;float dq=length(q)+1e-4,rw=dq-uWave.z*1.35;Fo+=q/dq*exp(-rw*rw*70.)*exp(-uWave.z*1.3)*uWave.w*16.*fr;}
+  if(uWave.w>0.){vec2 q=pos-uWave.xy;float dq=length(q)+1e-4,rw=dq-uWave.z*1.35;float wv=exp(-rw*rw*70.)*exp(-uWave.z*1.3)*uWave.w*fr;Fo+=q/dq*wv*16.;dis=max(dis,min(1.,wv*.9));}
   if(uEmit.w>0.&&al>.02&&pin<.5&&hf(id*13u+uint(uFrame)*104729u)<uEmit.z){
     pos=uEmit.xy+(r.xy-.5)*.012;vec2 dr=normalize(tgt-pos+1e-4);
     vel=dr*(1.6+2.4*r.z)+vec2(-dr.y,dr.x)*(r.w-.5)*1.6;heat=.95;
@@ -783,7 +799,7 @@ void main(){
   pos+=vel*uDt;
   if(abs(uWarp)>.01&&mix(kA,kB,st)>.5){vel=clamp((tgt-aS.xy)/max(uDt,.004),vec2(-8.),vec2(8.));pos=tgt;}
   float sp=length(vel);
-  heat=max(heat*exp(-uDt*2.2),dis*smoothstep(.8,3.5,sp)*.9);
+  heat=max(heat*exp(-uDt*2.2),dis*(.14+.7*smoothstep(.6,3.,sp)));
   if(!(abs(pos.x)<60.&&abs(pos.y)<60.&&sp<400.)){pos=tg;vel=vec2(0.);}
   if(!(heat>=0.&&heat<5.))heat=0.;
   if(!(gw>=0.&&gw<=1.))gw=0.;
@@ -1047,6 +1063,7 @@ document.documentElement.addEventListener('pointerleave',()=>{P.active=-1e9;});
 
 /* ---------- the sculpture: 30,000 particles with momentum, simulated on the GPU ---------- */
 const cv=$('#field'),MAXP=30000,ARCS=15,ARCP=.0065,TRAIL=.05;
+let bloomOn=true;const PF=[];
 let gl=null,G={},fieldOK=false,cStr=['#3ef0ff','#8c6bff'],ping=0,needInit=true,initAt=0,trailOK=false,FB=null,FBT=null,fbW=0,fbH=0,dprUsed=1;
 const TXT=new Float32Array(256*128*4);
 const cx2=Object.assign(document.createElement('canvas'),{width:1,height:1}).getContext('2d',{willReadFrequently:true});
@@ -1176,11 +1193,12 @@ function drawField(dt){
   gl.bindVertexArray(G.vDraw[ping]);gl.drawArrays(gl.POINTS,0,NP);
   if(moveMode()===1&&on>.05)drawArcs(asp,on,h,dpr);
   if(tr){
-    const qw=Math.max(1,w>>2),qh=Math.max(1,h>>2),B=G.blur;gl.disable(gl.BLEND);gl.bindVertexArray(G.vNone);gl.useProgram(B.p);u2(B,'uInv',1/qw,1/qh);
+    const qw=Math.max(1,w>>2),qh=Math.max(1,h>>2),B=G.blur;gl.disable(gl.BLEND);gl.bindVertexArray(G.vNone);
+    if(bloomOn){gl.useProgram(B.p);u2(B,'uInv',1/qw,1/qh);
     gl.bindFramebuffer(gl.FRAMEBUFFER,G.bf[0]);gl.viewport(0,0,qw,qh);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,FBT);ui(B,'uSrc',1);u2(B,'uDir',1.5/qw,0);gl.drawArrays(gl.TRIANGLES,0,3);
-    gl.bindFramebuffer(gl.FRAMEBUFFER,G.bf[1]);gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,G.bt[0]);ui(B,'uSrc',4);u2(B,'uDir',0,1.5/qh);gl.drawArrays(gl.TRIANGLES,0,3);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,G.bf[1]);gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,G.bt[0]);ui(B,'uSrc',4);u2(B,'uDir',0,1.5/qh);gl.drawArrays(gl.TRIANGLES,0,3);}
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);gl.useProgram(G.blit.p);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,FBT);ui(G.blit,'uTex',1);
-    gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,G.bt[1]);ui(G.blit,'uBloom',4);u2(G.blit,'uInvF',1/w,1/h);u1(G.blit,'uBk',.85);gl.drawArrays(gl.TRIANGLES,0,3);gl.activeTexture(gl.TEXTURE0);
+    gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,G.bt[1]);ui(G.blit,'uBloom',4);u2(G.blit,'uInvF',1/w,1/h);u1(G.blit,'uBk',bloomOn?.85:0);gl.drawArrays(gl.TRIANGLES,0,3);gl.activeTexture(gl.TEXTURE0);
   }
   gl.bindVertexArray(null);
 }
@@ -1408,6 +1426,7 @@ function zRender(){
       c.drawImage(ZSRC,x0*ZSRC.width,y0*ZSRC.height,ZSRC.width/ZZ,ZSRC.height/ZZ,0,0,w,hh);
     }
   }
+  const zp=$('#zpx');if(zp){const px=rasterDone?ZSRC.width/ZZ:99,n=Math.max(1,Math.round(px));zp.textContent=n===1?'You’re inside one pixel':`${n} pixels across`;zp.classList.toggle('on',px<12);}
   const a=ZA||zSecret;GEO.zc=[ZCX,ZCY];GEO.zz=ZZ;GEO.zo=[clamp((a[0]-x0)*ZZ,0,1),clamp((a[1]-y0)*ZZ,0,1)];
   $('#zmo').value=(ZZ<9.95?ZZ.toFixed(1):Math.round(ZZ))+'×';
 }
@@ -1576,7 +1595,7 @@ function frame(now){
   ret.style.transform=`translate3d(${P.px}px,${P.py}px,0)`;
   if(frames%4===0)retxy.textContent=coordText();
   hud(now);
-  if(fieldOK&&frames>45&&perfChecks<5){perfSum+=ms;if(++perfN>=90){if(perfSum/perfN>19.5&&NP>8000)NP=Math.round(NP*.6);perfN=perfSum=0;perfChecks++;}}
+  if(fieldOK&&frames>45&&perfChecks<8&&ms<250){PF.push(ms);if(PF.length>=90){const s=PF.sort((a,b)=>a-b),m=s.slice(0,81),avg=m.reduce((a,b)=>a+b,0)/m.length;if(avg>22||(avg>17.5&&avg>s[18]*1.25)){if(NP>8000)NP=Math.round(NP*.6);else if(bloomOn)bloomOn=false;else if(trailOK)trailOK=false;}PF.length=0;perfChecks++;}}
 }
 
 /* ---------- boot ---------- */
