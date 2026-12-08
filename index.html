@@ -176,7 +176,8 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 <section class="slide" id="instrument" aria-roledescription="slide" aria-label="3 of 10: Let people turn the knobs">
   <div class="copy">
     <h2 class="rise">Let people turn the knobs.</h2>
-    <p class="lede rise" style="--d:1">A slide file can only show a picture of a system. An HTML slide can hand the audience the system itself. These controls drive a real strange attractor on the right: <b data-k="n">30,000</b> points following its equations live. Nudge one number and order tips into chaos.</p>
+    <p class="lede rise" style="--d:1">A slide file can only show a picture of a system. An HTML slide can hand the audience the system itself. These controls drive a real strange attractor: <b data-k="n">30,000</b> points following its equations live. Nudge one number and order tips into chaos.</p>
+    <div class="pstage" id="stg-a" aria-hidden="true"></div>
     <div class="knobs panel rise" style="--d:2">
       <div class="seg sys" role="group" aria-label="System"><button data-s="0" aria-pressed="false">Lorenz</button><button data-s="1" aria-pressed="false">Aizawa</button><button data-s="2" aria-pressed="true">Thomas</button><button data-s="3" aria-pressed="false">Halvorsen</button><button data-s="4" aria-pressed="false">Burke–Shaw</button></div>
       <div class="rng"><label for="ap"><span id="apl">b · friction</span> <output id="apo">0.208</output></label><input type="range" id="ap" min="0" max="1" step="0.001" value="0.509"></div>
@@ -190,6 +191,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
   <div class="copy">
     <h2 class="rise">Not an animation. A simulation.</h2>
     <p class="lede rise" style="--d:1">A slide file plays back motion someone drew in advance. This page works it out as you watch: <b data-k="n">30,000</b> stars with mass and momentum, answering whatever you do. Pick a behaviour, then move or press anywhere.</p>
+    <div class="pstage" id="stg-g" aria-hidden="true"></div>
     <div class="pg rise" style="--d:2">
       <p class="pg-l">When you move</p>
       <div class="chips pmg" data-g="move" role="group" aria-label="When you move"><button data-v="0" aria-pressed="true">Stir</button><button data-v="1" aria-pressed="false">Ferrofluid</button><button data-v="2" aria-pressed="false">Murmuration</button><button data-v="3" aria-pressed="false">Black hole</button></div>
@@ -485,6 +487,8 @@ html:not(.field-on) .tray,html:not(.field-on) .onekb,html:not(.field-on) #tip,ht
 .kv dd,.sl b,.rng output,#clock{font-variant-numeric:tabular-nums}
 @media (max-width:460px){.track button{width:24px}.track i{width:14px}}
 html{-webkit-tap-highlight-color:transparent}
+.pstage{display:none}
+@media (max-width:860px){.field-on .pstage{display:block;height:clamp(230px,38vh,380px);margin:-4px 0;pointer-events:none}}
 :focus,:focus-visible{outline:none}
 .kbd :focus-visible{outline:2px solid var(--c1);outline-offset:3px}
 .code textarea:focus-visible{box-shadow:none}
@@ -546,7 +550,7 @@ uniform float uScore[5],uBX[5];
 uniform vec3 uBar;
 uniform sampler2D uTxt,uHd;
 uniform float uMagic,uWarp,uPour,uGrow,uSnow,uCapN,uCapT,uPan,uPanV;
-uniform vec4 uCap[4];
+uniform vec4 uCap[4],uStg[2];
 uniform vec2 uTilt;
 const float DIM[10]=float[10](.62,.85,1.,1.,1.,.9,.85,1.,.5,1.);
 const vec2 PL[9]=vec2[9](vec2(14.,118.),vec2(36.,114.),vec2(58.,120.),vec2(80.,104.),vec2(102.,108.),vec2(124.,94.),vec2(146.,98.),vec2(168.,84.),vec2(186.,80.));
@@ -562,8 +566,9 @@ vec3 attF(vec3 s){
 }
 vec4 place(int k){
   float w=uWide;
-  if(k==2)return vec4(.98*w,mix(-.62,0.,w),0.,mix(.7,1.,w));
-  if(k==3)return vec4(.98*w,mix(-1.3,0.,w),0.,mix(.45,1.,w));
+  /* on phones the attractor and the galaxy fill a stage of their own between the text and the controls */
+  if(k==2)return uStg[0].z>0.?vec4(uStg[0].xy,0.,min(uStg[0].z,uStg[0].w)/2.9):vec4(.98*w,mix(-.62,0.,w),0.,mix(.7,1.,w));
+  if(k==3)return uStg[1].z>0.?vec4(uStg[1].xy,0.,min(uStg[1].z/3.7,uStg[1].w/2.9)):vec4(.98*w,mix(-1.3,0.,w),0.,mix(.45,1.,w));
   if(k==9)return vec4(0.,mix(.45,.64,w),0.,mix(.6,.84,w));
   return vec4(0.,0.,0.,1.);
 }
@@ -1265,7 +1270,7 @@ function kickOnArrive(i,was){
   {const at=$('.atmo');if(at)at.classList.toggle('hot',ids[i]==='source');}
   if(ids[i]==='reflow'&&!rm.matches&&i!==was)setTimeout(()=>{if(ids[cur]==='reflow')rfStart();},1400);
   if(i===was||!fieldOK)return;
-  if(ids[i]==='play')setTimeout(()=>{if(onPlay()){const a=innerWidth/innerHeight,w=clamp((a-.9)/.5,0,1);kickWorld(.98*w,-.62*(1-w),1.1);}},250);
+  if(ids[i]==='play')setTimeout(()=>{if(onPlay()){const a=innerWidth/innerHeight,w=clamp((a-.9)/.5,0,1);GEO.stg[6]>0?kickWorld(GEO.stg[4],GEO.stg[5],1.1):kickWorld(.98*w,-.62*(1-w),1.1);}},250);
   if(ids[i]==='source')setTimeout(()=>{if(ids[cur]==='source')kickWorld(GEO.sc[0],GEO.sc[1],2.2);},420);
 }
 
@@ -1284,8 +1289,8 @@ function emitAt(x,y){[EM.x,EM.y]=ndc(x,y);EM.until=performance.now()+240;}
 function emitEl(el){const r=el.getBoundingClientRect();emitAt(r.left+r.width/2,r.top+r.height/2);}
 function emitRange(el){const r=el.getBoundingClientRect(),f=(el.value-el.min)/((el.max-el.min)||1);emitAt(r.left+9+f*(r.width-18),r.top+r.height/2);}
 function emitCaret(){const r=ta.getBoundingClientRect(),lh=parseFloat(getComputedStyle(ta).lineHeight)||23.9,ln=ta.value.slice(0,ta.selectionStart).split('\n'),li=ln.length-1;emitAt(r.left+16+ln[li].length*CHW-ta.scrollLeft,r.top+14+(li+.5)*lh-ta.scrollTop);}
-deck.addEventListener('input',e=>{const t=e.target;if(t.type==='range')emitRange(t);else if(t.id==='edta')emitCaret();});
-deck.addEventListener('click',e=>{const b=e.target.closest('.seg button,.chips button,#kshuf,.mk');if(b)emitEl(b);});
+deck.addEventListener('input',e=>{const t=e.target;if(t.type==='range'&&t.closest('#instrument'))emitRange(t);else if(t.id==='edta')emitCaret();});
+deck.addEventListener('click',e=>{const b=e.target.closest('#instrument .seg button,#kshuf');if(b)emitEl(b);});
 const coordText=()=>`${P.sx>=0?' ':'-'}${Math.abs(P.sx).toFixed(2)}  ${P.sy>=0?' ':'-'}${Math.abs(P.sy).toFixed(2)}`;
 document.documentElement.addEventListener('pointerleave',()=>{P.active=-1e9;});
 
@@ -1386,7 +1391,7 @@ function modeUniforms(S,asp,on,now){
 }
 function formUniforms(S,dt){
   const SY=SYS[AT.sys];ui(S,'uSys',AT.sys);u1(S,'uAP',AT.ps);SNOW+=(SNOWT-SNOW)*(1-Math.exp(-(dt||.016)*.8));u1(S,'uSnow',SNOW<.002?0:SNOW);
-  if(SNOWT>0||SNOW>.002){if(capSlide!==cur){capSlide=cur;CAPT=0;}CAPT+=dt||.016;snowCaps();}else{CAPT=0;capSlide=-1;}u4v(S,'uCap',CAPS);u1(S,'uCapN',CAPN);u1(S,'uCapT',CAPT);
+  if(SNOWT>0||SNOW>.002){if(capSlide!==cur){capSlide=cur;CAPT=0;}CAPT+=dt||.016;snowCaps();}else{CAPT=0;capSlide=-1;}u4v(S,'uCap',CAPS);u4v(S,'uStg',GEO.stg);u1(S,'uCapN',CAPN);u1(S,'uCapT',CAPT);
   {const v=(sS-PANS)/Math.max(dt||.016,.001);PANS=sS;PANV+=((Math.abs(v)<8?v:0)-PANV)*.5;u1(S,'uPan',sS);u1(S,'uPanV',PANV);}u1(S,'uAS',AT.ss);u1(S,'uAV',SY.v);u3v(S,'uAC',AT.cs);const lz=AT.sys===0;u3v(S,'uSC',lz?[0,0,.8*AT.ps]:AT.cs);u3v(S,'uAR',lz?[3,3,1.4*AT.ps]:AT.cs.map(()=>.8/AT.ss));{/* the step size stays put and faster speeds take more steps, so no system is pushed off its attractor */const adv=3*AT.spd*clamp(dt*60,.25,2),ns=AT.warm>0?60:Math.min(24,Math.max(1,Math.round(adv)));u1(S,'uAH',SY.h*(AT.warm>0?1:adv/Math.max(ns,1)));ui(S,'uASteps',ns);}if(AT.warm>0)AT.warm--;u1(S,'uReseed',AT.reseed?1:0);AT.reseed=false;
   u1(S,'uEnergy',energy);u1(S,'uFocus',focusCol);u1v(S,'uScore',scores);u1v(S,'uBX',BX);u3v(S,'uBar',BAR);
   u4v(S,'uLv',GEO.lv);u4v(S,'uFT',GEO.ft);u4v(S,'uPS',GEO.ps);u4v(S,'uRf',GEO.rf);u4v(S,'uRfC',GEO.rfc);u4v(S,'uRfT',GEO.rft);u1(S,'uRfN',GEO.rfn);
@@ -1451,7 +1456,7 @@ function drawField(dt){
 
 /* ---------- geometry: where each slide's content sits, in sculpture units ---------- */
 const WK=3.7/1.7;
-const GEO={lv:new Float32Array(8),ft:new Float32Array(48),ps:new Float32Array(48),rf:new Float32Array(80),rfc:new Float32Array(20).fill(1),rft:new Float32Array(20),rfn:0,zw:new Float32Array(8),zo:[.2,.3],sc:[0,0],av:new Float32Array(4),zpx:300,src:new Float32Array(4),srcl:new Float32Array(8).fill(-1),rad:14,wt:new Float32Array(8),kb:90,tx0:-1,tx1:1};
+const GEO={lv:new Float32Array(8),ft:new Float32Array(48),ps:new Float32Array(48),rf:new Float32Array(80),rfc:new Float32Array(20).fill(1),rft:new Float32Array(20),rfn:0,zw:new Float32Array(8),zo:[.2,.3],sc:[0,0],av:new Float32Array(4),zpx:300,src:new Float32Array(4),srcl:new Float32Array(8).fill(-1),rad:14,wt:new Float32Array(8),stg:new Float32Array(8),kb:90,tx0:-1,tx1:1};
 let geoT=0,geoQ=false;
 function riseDY(el){const a=el.closest('.rise');if(!a)return 0;const t=getComputedStyle(a).transform;if(!t||t==='none')return 0;try{return new DOMMatrixReadOnly(t).m42;}catch(e){return 0;}}
 function conv(sl){
@@ -1540,7 +1545,9 @@ function headlines(){const on=fieldOK&&HDOK&&!rm.matches;slides.forEach((s,i)=>{
 const TILT={x:0,y:0,tx:0,ty:0};let askedTilt=false;
 addEventListener('deviceorientation',e=>{if(e.gamma==null||e.beta==null)return;TILT.tx=clamp(e.gamma/35,-1,1);TILT.ty=clamp((e.beta-45)/35,-1,1);},{passive:true});
 addEventListener('touchend',()=>{if(askedTilt)return;askedTilt=true;const D=window.DeviceOrientationEvent;if(D&&typeof D.requestPermission==='function')D.requestPermission().catch(()=>{});},{passive:true});
-const GEOF={start:titleGeom,live:liveGeom,reflow:rfGeom,text:zmGeom,source:srcGeom,weight:wtGeom,compare:()=>barGeom()};
+/* on phones the attractor and the galaxy sit in a stage of their own: centre and size in sculpture units, or nothing */
+function stageGeom(){[['instrument','#stg-a'],['play','#stg-g']].forEach(([id,sel],j)=>{const el=$(sel);let v=[0,0,0,0];if(el&&el.getBoundingClientRect().height>40){const q=conv($('#'+id)).rect(el);v=[(q[0]+q[2])/2,(q[1]+q[3])/2,Math.abs(q[2]-q[0]),Math.abs(q[1]-q[3])];}GEO.stg.set(v,j*4);});}
+const GEOF={start:titleGeom,live:liveGeom,reflow:rfGeom,text:zmGeom,source:srcGeom,weight:wtGeom,compare:()=>barGeom(),instrument:stageGeom,play:stageGeom};
 function geomFor(id){if(!fieldOK||!GEOF[id])return;try{GEOF[id]();}catch(e){console.warn(id,e);}}
 function allGeom(){ids.forEach(geomFor);if(fieldOK)try{hdGeom();}catch(e){console.warn(e);}}
 function series(dt){
