@@ -645,13 +645,14 @@ vec4 form(int k,float i,float u,vec4 r,float t){
       vec3 f=(vec3(hf(uint(i)*31u+5u),hf(uint(i)*47u+9u),hf(uint(i)*59u+3u))-.5)*vec3(7.,4.3,3.);
       f.xy+=.15*vec2(sin(t*.55+r.x*TAU),cos(t*.47+r.y*TAU));
       vec3 c0=vec3(uSrcC,0.),d0=f-c0;
-      float tb=uBoom,g=1.-exp(-tb*6.5)*cos(tb*7.);
+      float tb=uBoom,tq=tb*(.6+.8*hf(uint(i)*97u+11u)),g=1.-exp(-tq*6.5)*cos(tq*7.);
       if(tb<=0.){float a=t*2.6+r.x*.4;d0.xy=mat2(cos(a),sin(a),-sin(a),cos(a))*d0.xy;}
       f=c0+d0*(.035+.965*g);
       if(r.w<.37){
-        float a=hf(uint(i)*83u+7u)*TAU,R=tb*5.5+(hf(uint(i)*89u+2u)-.5)*.06;
-        gCP=2.;gSZ=1.25;gKin=2.;
-        return vec4(c0+vec3(cos(a)*R*1.15,sin(a)*R*.8,0.),step(.001,tb)*max(0.,1.-tb*1.25)*.95);
+        vec3 dr=normalize(vec3(hf(uint(i)*83u+7u),hf(uint(i)*89u+2u),hf(uint(i)*79u+5u))*2.-1.+1e-4);dr.z=clamp(dr.z,-.6,.3);
+        float R=tb*4.2*(.35+.9*pow(hf(uint(i)*73u+9u),.7));
+        gCP=2.;gSZ=1.15;gKin=2.;
+        return vec4(c0+dr*R*vec3(1.15,.85,1.),step(.001,tb)*max(0.,1.-tb*1.3)*.85);
       }
       vec2 fw=f.xy*3.7/(3.7-f.z);
       float inP=step(uAvoid.x,fw.x)*step(fw.x,uAvoid.z)*step(uAvoid.w,fw.y)*step(fw.y,uAvoid.y);
@@ -1200,7 +1201,7 @@ const u1=(P,n,v)=>{const l=P.U[n];if(l)gl.uniform1f(l,v);},ui=(P,n,v)=>{const l=
 const u3v=(P,n,v)=>{const l=P.U[n];if(l)gl.uniform3fv(l,v);},u4=(P,n,a,b,c,d)=>{const l=P.U[n];if(l)gl.uniform4f(l,a,b,c,d);},u4v=(P,n,v)=>{const l=P.U[n];if(l)gl.uniform4fv(l,v);},u1v=(P,n,v)=>{const l=P.U[n];if(l)gl.uniform1fv(l,v);};
 function modeUniforms(S,asp,on,now){
   ui(S,'uMode',moveMode());ui(S,'uPress',pressMode());
-  u2(S,'uPtr',P.sx,P.sy);u2(S,'uPar',P.qx+TILT.x*.8,P.qy-TILT.y*.6);u2(S,'uTilt',TILT.x,TILT.y);u1(S,'uPtrOn',on);u2(S,'uPtrV',PV.x,PV.y);
+  u2(S,'uPtr',P.sx,P.sy);u2(S,'uPar',P.qx*.35+TILT.x*.8,P.qy*.35-TILT.y*.6);u2(S,'uTilt',TILT.x,TILT.y);u1(S,'uPtrOn',on);u2(S,'uPtrV',PV.x,PV.y);
   u1(S,'uDown',PR.down&&PR.mode===0?1:0);u1(S,'uGrabStart',PR.start?1:0);PR.start=false;u2(S,'uGrab',PR.gx*asp,PR.gy);
   u1(S,'uCharge',PR.down&&PR.mode===1?PR.charge:0);
   u4(S,'uBurst',PR.bx*asp,PR.by,PR.bs,PR.burst?1:0);PR.burst=false;
@@ -1262,7 +1263,7 @@ function drawField(dt){
     gl.bindFramebuffer(gl.FRAMEBUFFER,G.bf[2]);gl.bindTexture(gl.TEXTURE_2D,G.bt[1]);u2(B,'uDir',2.2/ew,0);gl.drawArrays(gl.TRIANGLES,0,3);
     gl.bindFramebuffer(gl.FRAMEBUFFER,G.bf[3]);gl.bindTexture(gl.TEXTURE_2D,G.bt[2]);u2(B,'uDir',0,2.2/eh);gl.drawArrays(gl.TRIANGLES,0,3);}
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);gl.useProgram(G.blit.p);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,FBT);ui(G.blit,'uTex',1);
-    gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,G.bt[1]);ui(G.blit,'uBloom',4);gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,G.bt[3]);ui(G.blit,'uHalo',5);u1(G.blit,'uHk',bloomOn?1.25+.35*vis(5):0);u2(G.blit,'uInvF',1/w,1/h);u1(G.blit,'uBk',bloomOn?.85+.2*vis(5)+1.5*FLASH:0);gl.drawArrays(gl.TRIANGLES,0,3);gl.activeTexture(gl.TEXTURE0);
+    gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,G.bt[1]);ui(G.blit,'uBloom',4);gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,G.bt[3]);ui(G.blit,'uHalo',5);u1(G.blit,'uHk',bloomOn?.62+.15*vis(5):0);u2(G.blit,'uInvF',1/w,1/h);u1(G.blit,'uBk',bloomOn?.68+.1*vis(5)+1.4*FLASH:0);gl.drawArrays(gl.TRIANGLES,0,3);gl.activeTexture(gl.TEXTURE0);
   }
   gl.bindVertexArray(null);
 }
