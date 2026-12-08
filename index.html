@@ -232,6 +232,36 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 </section>
 
 <style>
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.code{position:relative;height:clamp(204px,27vh,236px);border-radius:calc(var(--radius) * .6);background:rgba(0,0,0,.35);border:1px solid var(--line);overflow:hidden}
+.code pre,.code textarea{position:absolute;inset:0;margin:0;padding:14px 16px;font:400 14.5px/1.65 var(--mono);white-space:pre;overflow:auto;tab-size:2;letter-spacing:0}
+.code pre{color:var(--mute);pointer-events:none;scrollbar-width:none}
+.code pre::-webkit-scrollbar{display:none}
+.code textarea{resize:none;border:0;outline:0;background:transparent;color:transparent;-webkit-text-fill-color:transparent;caret-color:var(--c1)}
+.code textarea:focus-visible{box-shadow:inset 0 0 0 1px var(--c1)}
+.code textarea::selection{background:color-mix(in srgb,var(--c1) 30%,transparent)}
+@media (pointer:coarse){.code pre,.code textarea{font-size:16px}}
+.t-p{color:var(--c1)}.t-c{color:var(--dim)}.t-s{color:var(--c2)}.t-x{color:#ff7a9a;text-decoration:underline wavy}
+.sw{border-bottom:2px solid}
+.diff{margin:0;padding:12px 16px;min-height:70px;max-height:128px;overflow:auto;font:400 13.5px/1.6 var(--mono);border-radius:calc(var(--radius) * .6);background:rgba(0,0,0,.28);border:1px solid var(--line);color:var(--dim);white-space:pre}
+.diff .del{color:#ff7a9a}.diff .add{color:#7dffb2}
+.ed .ph{margin-top:14px}.ed .ph:first-child{margin-top:0}
+</style>
+<section class="slide" id="source" aria-roledescription="slide" aria-label="6 of 10: Change one line, every slide follows">
+  <div class="copy">
+    <h2 class="rise">Change one line. Every slide follows.</h2>
+    <p class="lede rise" style="--d:1">A deck made of text can be diffed, reviewed, versioned and generated like code. The colours, corners and tempo of this whole presentation live in five variables. Edit them, or pick a preset, and everything re-themes, sculpture included.</p>
+    <div class="chips rise" style="--d:2" role="group" aria-label="Theme presets"><button data-th="plasma" aria-pressed="true">Plasma</button><button data-th="ember" aria-pressed="false">Ember</button><button data-th="acid" aria-pressed="false">Acid</button><button data-th="mono" aria-pressed="false">Mono</button></div>
+  </div>
+  <div class="panel ed rise" style="--d:2">
+    <p class="ph"><b>theme.css</b><span id="edst">5 variables applied</span></p>
+    <div class="code"><pre id="edhl" aria-hidden="true"></pre><textarea id="edta" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Theme variables, editable CSS"></textarea></div>
+    <p class="ph"><b>Diff against the original</b><span id="edn">no changes</span></p>
+    <pre class="diff" id="eddiff" aria-live="polite"></pre>
+  </div>
+</section>
+
+<style>
 .zm-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:6px}
 .zm-pair figure{margin:0;display:grid;gap:8px}
 .zm-win{aspect-ratio:4/3;overflow:hidden;border-radius:calc(var(--radius) * .6);border:1px solid var(--line);background:#060a15}
@@ -246,7 +276,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 .z-g line{stroke:rgba(130,170,255,.16);stroke-width:.6}
 .z-l{fill:none;stroke:var(--c1);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 </style>
-<section class="slide" id="text" aria-roledescription="slide" aria-label="6 of 10: Text that stays text">
+<section class="slide" id="text" aria-roledescription="slide" aria-label="7 of 10: Text that stays text">
   <div class="copy">
     <h2 class="rise">Text that stays text.</h2>
     <p class="lede rise" style="--d:1" id="textlede">Every word here is real text. Select it, search it with Ctrl F, translate it, enlarge it, or have it read aloud. A pasted screenshot of a chart can do none of that, and it turns to mush the moment anyone zooms.</p>
@@ -271,36 +301,6 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
       </figure>
     </div>
     <p class="fine">Sample chart. Drag the zoom all the way: something is hidden inside the 2.</p>
-  </div>
-</section>
-
-<style>
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
-.code{position:relative;height:clamp(204px,27vh,236px);border-radius:calc(var(--radius) * .6);background:rgba(0,0,0,.35);border:1px solid var(--line);overflow:hidden}
-.code pre,.code textarea{position:absolute;inset:0;margin:0;padding:14px 16px;font:400 14.5px/1.65 var(--mono);white-space:pre;overflow:auto;tab-size:2;letter-spacing:0}
-.code pre{color:var(--mute);pointer-events:none;scrollbar-width:none}
-.code pre::-webkit-scrollbar{display:none}
-.code textarea{resize:none;border:0;outline:0;background:transparent;color:transparent;-webkit-text-fill-color:transparent;caret-color:var(--c1)}
-.code textarea:focus-visible{box-shadow:inset 0 0 0 1px var(--c1)}
-.code textarea::selection{background:color-mix(in srgb,var(--c1) 30%,transparent)}
-@media (pointer:coarse){.code pre,.code textarea{font-size:16px}}
-.t-p{color:var(--c1)}.t-c{color:var(--dim)}.t-s{color:var(--c2)}.t-x{color:#ff7a9a;text-decoration:underline wavy}
-.sw{border-bottom:2px solid}
-.diff{margin:0;padding:12px 16px;min-height:70px;max-height:128px;overflow:auto;font:400 13.5px/1.6 var(--mono);border-radius:calc(var(--radius) * .6);background:rgba(0,0,0,.28);border:1px solid var(--line);color:var(--dim);white-space:pre}
-.diff .del{color:#ff7a9a}.diff .add{color:#7dffb2}
-.ed .ph{margin-top:14px}.ed .ph:first-child{margin-top:0}
-</style>
-<section class="slide" id="source" aria-roledescription="slide" aria-label="7 of 10: Change one line, every slide follows">
-  <div class="copy">
-    <h2 class="rise">Change one line. Every slide follows.</h2>
-    <p class="lede rise" style="--d:1">A deck made of text can be diffed, reviewed, versioned and generated like code. The colours, corners and tempo of this whole presentation live in five variables. Edit them, or pick a preset, and everything re-themes, sculpture included.</p>
-    <div class="chips rise" style="--d:2" role="group" aria-label="Theme presets"><button data-th="plasma" aria-pressed="true">Plasma</button><button data-th="ember" aria-pressed="false">Ember</button><button data-th="acid" aria-pressed="false">Acid</button><button data-th="mono" aria-pressed="false">Mono</button></div>
-  </div>
-  <div class="panel ed rise" style="--d:2">
-    <p class="ph"><b>theme.css</b><span id="edst">5 variables applied</span></p>
-    <div class="code"><pre id="edhl" aria-hidden="true"></pre><textarea id="edta" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Theme variables, editable CSS"></textarea></div>
-    <p class="ph"><b>Diff against the original</b><span id="edn">no changes</span></p>
-    <pre class="diff" id="eddiff" aria-live="polite"></pre>
   </div>
 </section>
 
@@ -499,7 +499,7 @@ uniform vec3 uBar;
 uniform sampler2D uTxt,uHd;
 uniform float uMagic,uWarp,uPour,uGrow;
 uniform vec2 uTilt;
-const float DIM[10]=float[10](.62,1.,.85,1.,.9,.85,.9,1.,.5,1.);
+const float DIM[10]=float[10](.62,1.,.85,1.,.9,.9,.85,1.,.5,1.);
 const vec2 PL[9]=vec2[9](vec2(14.,118.),vec2(36.,114.),vec2(58.,120.),vec2(80.,104.),vec2(102.,108.),vec2(124.,94.),vec2(146.,98.),vec2(168.,84.),vec2(186.,80.));
 float gCP,gSZ,gScr,gPin,gSpd,gKin;
 vec3 gAtt;
@@ -599,7 +599,7 @@ vec4 form(int k,float i,float u,vec4 r,float t){
     gScr=1.;gSZ=.8;if(ty>.5)gCP=r.w;
     return vec4(c+q,0.,(ty>.5?.7:1.)*step(.5,uRfN));
   }
-  if(k==5){
+  if(k==6){
     /* a sparse field in front of the camera: the zoom slider flies the camera into it, so the orbs
        spread out of the zoom point at the same rate the chart grows (2.6 depth cycles per 400x) */
     vec4 WL=uZw[0];
@@ -612,7 +612,7 @@ vec4 form(int k,float i,float u,vec4 r,float t){
     gScr=1.;gSZ=.95;gKin=1.;
     return vec4(Fw*d/3.7+l*(9./1.7),3.7-d,smoothstep(0.,.08,ph)*smoothstep(1.,.86,ph)*step(.001,WL.z-WL.x));
   }
-  if(k==6){
+  if(k==5){
     if(r.w>=.32){
       vec3 f=(vec3(hf(uint(i)*31u+5u),hf(uint(i)*47u+9u),hf(uint(i)*59u+3u))-.5)*vec3(7.,4.3,3.);
       f.xy+=.07*vec2(sin(t*.31+r.x*TAU),cos(t*.27+r.y*TAU));
