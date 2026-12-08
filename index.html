@@ -549,8 +549,8 @@ uniform vec4 uTrail[8],uLv[2],uFT[12],uPS[12],uRf[20],uRfC[5],uRfT[5],uZw[2],uSr
 uniform float uScore[5],uBX[5];
 uniform vec3 uBar;
 uniform sampler2D uTxt,uHd;
-uniform float uMagic,uWarp,uPour,uGrow,uSnow,uCapN,uCapT,uPan,uPanV;
-uniform vec4 uCap[4],uStg[2];
+uniform float uMagic,uWarp,uPour,uGrow,uSnow,uCapN,uCapT,uPan,uPanV,uSnap;
+uniform vec4 uCap[4],uStg[2],uPL;
 uniform vec2 uTilt;
 const float DIM[10]=float[10](.62,.85,1.,1.,1.,.9,.85,1.,.5,1.);
 const vec2 PL[9]=vec2[9](vec2(14.,118.),vec2(36.,114.),vec2(58.,120.),vec2(80.,104.),vec2(102.,108.),vec2(124.,94.),vec2(146.,98.),vec2(168.,84.),vec2(186.,80.));
@@ -572,6 +572,8 @@ vec4 place(int k){
   if(k==9)return vec4(0.,mix(.45,.64,w),0.,mix(.6,.84,w));
   return vec4(0.,0.,0.,1.);
 }
+/* how bright each theme colour looks, slot by slot along the palette */
+float plum(float p){return p<1.?mix(uPL.x,uPL.y,p):(p<2.?mix(uPL.y,uPL.z,p-1.):mix(uPL.z,uPL.w,min(p-2.,1.)));}
 float ftv(int j){return uFT[j/4][j%4];}
 float psv(int j){return uPS[j/4][j%4];}
 vec2 rrect(float u,vec2 h,float rad){
@@ -627,57 +629,63 @@ vec4 form(int k,float i,float u,vec4 r,float t){
     return vec4(rY(t*.12)*rX(.25)*q*1.25,.62*mix(.4,1.,clamp(gSpd*uAV*1.4,0.,1.)));
   }
   if(k==3){
-    /* a grand-design spiral after the Whirlpool: a bright core, two long arms of young stars with dark
-       dust lanes along their inner edges, star-forming knots strung along them and feathers of stars
-       branching off their outer edges. Every theme colour has a part: knots in the glow colour, arms in
-       the depth colour, the core in the spark colour, the brightest stars in shine */
+    /* a grand-design spiral after the Whirlpool: a bright core, two long arms with dark dust lanes along
+       their inner edges, star-forming knots strung along them and feathers of stars branching off their
+       outer edges. The two main theme colours sit side by side all along every arm, so each theme shows
+       its contrast: a bright crest in the glow colour with knots of spark colour strung along it, and a
+       wide fringe of young stars in the depth colour outside it. The core is spark colour and the
+       brightest stars shine. Dark colours are lit a little brighter and pale ones a little dimmer, so a
+       deep red or purple holds its own next to a bright cyan or cream.
+       The arms and the disk turn slowly clockwise as one, while the core keeps turning the other way */
     float bg=uBang>0.?1.-exp(-uBang*6.)*cos(uBang*7.):.05;
     uint ui=uint(i);
     vec3 p;float al=.8,s=r.x;
-    const float K=2.9,R0=.07,LR=2.8824;
-    float pa=-.6-K*log(1.42/R0)+.18*sin(t*.031);
+    const float K=2.9,R0=.07,LR=2.8824,PI=3.14159265;
+    float pa=-.6-K*log(1.42/R0)+mod(t*.045,TAU);
     float n1=hf(ui*61u+5u)+hf(ui*67u+7u)+hf(ui*71u+9u)-1.5,n2=hf(ui*73u+3u)+hf(ui*79u+1u)+hf(ui*83u+2u)-1.5;
     if(s<.13){
       float h=hf(ui*41u);
       p=rY(t*.3)*normalize(vec3(hf(ui*43u+1u)-.5,hf(ui*47u+2u)-.5,hf(ui*53u+3u)-.5)+1e-4)*.34*pow(h,1.7)*vec3(1.,.5,1.);
-      gCP=mix(2.8,2.,smoothstep(0.,.45,h));gSZ=.7;al=.42+.4*(1.-h);
+      gCP=hf(ui*43u+9u)>.9?3.:mix(2.5,2.,smoothstep(0.,.3,h));gSZ=.7;al=.42+.4*(1.-h);
     }else if(s<.53){
-      /* the arms: a sharp inner edge where the dust lies, and a wide spread of stars outside it */
+      /* the arms: a sharp inner edge where the dust lies, a bright crest and a wide fringe outside it */
       float arm=floor(hf(ui*59u+13u)*2.),u=fract(hf(ui*89u+11u)+t*.004),rr=R0*exp(pow(u,.62)*LR),w=.025+.085*rr;
-      float off=n1>0.?n1*w*2.2:n1*w*.35,th=arm*3.14159265+K*log(rr/R0)+pa,b=hf(ui*97u+3u);
+      float off=hf(ui*93u+5u)<.6?abs(n1)*w*1.8:-abs(n1)*w*.45,th=arm*PI+K*log(rr/R0)+pa,b=hf(ui*97u+3u);
       p=vec3(cos(th)*(rr+off),n2*.03*(.3+rr),sin(th)*(rr+off));
-      gCP=b>.9?3.:1.;gSZ=b>.9?1.:.8;
-      al=(.4+.6*exp(-abs(off)/w))*smoothstep(0.,.08,u)*smoothstep(1.,.85,u)*(b>.9?1.:.8)*(.35+.65*smoothstep(.1,.42,rr));
+      gCP=b>.93?3.:smoothstep(.12,.55,off/w);gSZ=b>.93?1.:.8;
+      al=(.4+.6*exp(-abs(off)/w))*smoothstep(0.,.08,u)*smoothstep(1.,.85,u)*(b>.93?1.:.8)*(.35+.65*smoothstep(.1,.42,rr));
     }else if(s<.62){
-      /* star-forming knots strung along the arms */
+      /* star-forming knots strung along the crests */
       float kn=floor(hf(ui*101u)*90.);uint ku=uint(kn)*733u+5u;
-      float u=.22+.75*hf(ku+1u),rr=R0*exp(u*LR),th=floor(hf(ku)*2.)*3.14159265+K*log(rr/R0)+pa+.02*(hf(ku+2u)-.5);
+      float u=.22+.75*hf(ku+1u),rr=R0*exp(u*LR),th=floor(hf(ku)*2.)*PI+K*log(rr/R0)+pa+.02*(hf(ku+2u)-.5);
       vec3 d=normalize(vec3(hf(ui*103u)-.5,hf(ui*107u)-.5,hf(ui*109u)-.5)+1e-4)*(.012+.03*hf(ku+3u))*pow(hf(ui*113u),.7);
       p=vec3(cos(th),0.,sin(th))*(rr+.02*rr+.004)+d*vec3(1.,.4,1.);
-      gCP=hf(ui*127u)<.82?0.:2.;gSZ=1.;al=.8+.2*sin(t*2.+hf(ku+4u)*TAU);
+      gCP=hf(ku+6u)<.72?2.:0.;gSZ=1.;al=.8+.2*sin(t*2.+hf(ku+4u)*TAU);
     }else if(s<.69){
       /* feathers: short spurs leaving the outer edge of the arms at a steeper angle */
       float fe=floor(hf(ui*227u)*80.);uint fu=uint(fe)*577u+3u;
-      float u=.3+.62*hf(fu),r0=R0*exp(u*LR),th0=floor(hf(fu+1u)*2.)*3.14159265+K*log(r0/R0)+pa;
+      float u=.3+.62*hf(fu),r0=R0*exp(u*LR),th0=floor(hf(fu+1u)*2.)*PI+K*log(r0/R0)+pa;
       float v=hf(ui*229u),ls=(.14+.26*hf(fu+2u))*v,rv=r0*exp(ls)+n1*.02*(.3+r0);
       p=vec3(cos(th0+.85*ls),n2*.025,sin(th0+.85*ls))*rv;
       gCP=hf(ui*233u)<.12?0.:1.;gSZ=.8;al=.7*(1.-.6*v);
     }else if(s<.93){
-      /* the disk between the arms: creamy inside, bluer outside, thinned out along the dust lanes */
-      float rr=.08+1.22*min(1.,-log(1.-.96*hf(ui*131u))*.36),ph=hf(ui*137u)*TAU;
-      float rel=mod(ph-(K*log(max(rr,R0)/R0)+pa),3.14159265);
+      /* the disk between the arms turns with them: spark colour round the core, a faint mix of both
+         main colours further out, thinned out along the dust lanes */
+      float rr=.08+1.22*min(1.,-log(1.-.96*hf(ui*131u))*.36),ph=hf(ui*137u)*TAU+pa;
+      float rel=mod(ph-(K*log(max(rr,R0)/R0)+pa),PI);
       if(rel<.42&&hf(ui*139u)<.85)ph+=.5;
       p=vec3(cos(ph)*rr,n2*.035*(.3+rr),sin(ph)*rr);
-      gCP=mix(2.,1.,smoothstep(.15,.65,rr));gSZ=.78;al=.62*(1.-.4*smoothstep(.6,1.3,rr));
+      gCP=mix(2.,hf(ui*141u)<.3?0.:1.,smoothstep(.18,.42,rr));gSZ=.78;al=.5*(1.-.4*smoothstep(.6,1.3,rr));
     }else if(s<.983){
       /* both arms trail off into faint outer arms */
-      float v=hf(ui*181u),rr=1.18+.5*v,th=floor(hf(ui*183u)*2.)*3.14159265+K*log(rr/R0)+pa+.04*n1;
+      float v=hf(ui*181u),rr=1.18+.5*v,th=floor(hf(ui*183u)*2.)*PI+K*log(rr/R0)+pa+.04*n1;
       p=vec3(cos(th),0.,sin(th))*(rr+abs(n2)*.05)+vec3(0.,n2*.02,0.);
-      gCP=hf(ui*191u)<.1?0.:1.;gSZ=.75;al=.42*(1.-v);
+      gCP=hf(ui*191u)<.3?0.:1.;gSZ=.75;al=.42*(1.-v);
     }else{
       p=vec3((hf(ui*193u)*2.-1.)*2.,(hf(ui*197u)*2.-1.)*.7,(hf(ui*199u)*2.-1.)*1.7);
       float b=hf(ui*211u);gCP=3.;gSZ=b>.93?1.2:.55;al=(b>.93?.75:.22)*(.6+.4*sin(t*1.7+hf(ui*223u)*TAU));
     }
+    al*=clamp(pow(.42/max(plum(gCP),.03),.7),.55,1.7);
     return vec4(rX(.5+.04*sin(t*.13))*rZ(.3)*p*1.38*bg,al);
   }
   if(k==4){
@@ -808,6 +816,8 @@ void main(){
   vec3 v=p-vec3(0.,0.,3.7);
   float z=max(-v.z+dz*(1.-scr),.3);
   vec2 tg=v.xy*1.7/z;
+  /* depth: the hand acts at the focal plane, so orbs further back react less and nearer ones more */
+  float dk=mix(1.,clamp(pow(3.7/z,3.5),.08,2.2),1.-scr);
   vec2 tv=vec2(0.);
   {float wk=(ka==2?1.-st:0.)+(kb==2?st:0.);if(wk>0.&&onA&&uReseed<.5){tv=(pK1(att,t)-pK1(att0,t))/max(uDt,.001)*wk;if(!(length(tv)<25.))tv=vec2(0.);}}
   vec2 pos=aS.xy,vel=aS.zw;
@@ -832,7 +842,7 @@ void main(){
        throws them sideways, most get a modest knock and a few take most of it, like spray */
     float sv=length(uPtrV),hit=smoothstep(1.2,4.5,sv);
     vec2 pa=ps-uPtrV*uDt,ba=ps-pa,cp=pa+ba*clamp(dot(pos-pa,ba)/max(dot(ba,ba),1e-8),0.,1.),rl=pos-cp;
-    float ds=length(rl),q=max(0.,1.-ds/mix(.17,.13,hit)),w=on*q*q*(3.-2.*q);
+    float ds=length(rl),q=max(0.,1.-ds/mix(.17,.13,hit)),w=on*q*q*(3.-2.*q)*dk;
     vec2 nr=rl/(ds+1e-4);
     float m=pow(hf(id*101u+7u),6.);
     float pf=mix(1.,clamp(3.7/z,.55,1.6),1.-scr);
@@ -846,7 +856,7 @@ void main(){
        like iron filings, and glow where they line up */
     vec2 q=pos-ps;float dq=length(q)+1e-4,R=.55;
     if(dq<R){
-      float w=on*sq(1.-dq/R),ang=atan(q.y,q.x),spa=TAU/26.,sj=floor((ang-t*.16)/spa+.5);
+      float w=min(1.,on*sq(1.-dq/R)*dk),ang=atan(q.y,q.x),spa=TAU/26.,sj=floor((ang-t*.16)/spa+.5);
       float da=ang-(sj*spa+t*.16+.18*sin(t*.7+mod(sj,26.)*1.9));da-=TAU*floor(da/TAU+.5);
       vec2 tn=vec2(-q.y,q.x)/dq;
       Fo+=(-tn*clamp(da,-.3,.3)*dq*60.-q/dq*(dq-.21)*3.)*w;
@@ -875,7 +885,7 @@ void main(){
     float sv=length(uPtrV);vec2 q=pos-ps;float dq=length(q)+1e-4,R=.42;
     if(dq<R&&sv>.05){
       vec2 fw=uPtrV/sv,nm=vec2(-fw.y,fw.x),r1=pos-(ps-fw*.15+nm*.09),r2=pos-(ps-fw*.15-nm*.09);
-      float w=on*sq(1.-dq/R)*smoothstep(.05,.9,sv);
+      float w=on*sq(1.-dq/R)*smoothstep(.05,.9,sv)*dk;
       vec2 sw=vec2(-r1.y,r1.x)/(dot(r1,r1)+.005)-vec2(-r2.y,r2.x)/(dot(r2,r2)+.005);
       sV=uPtrV*.5+sw*.04*min(sv,3.);sG=w*8.;
       dis=max(dis,min(1.,w*.85));heat=max(heat,w*.25*smoothstep(1.,3.,sv));
@@ -896,7 +906,7 @@ void main(){
   }else if(uMode==3){
     vec2 q=ps-pos;float dq=length(q)+1e-4;
     if(dq<.5){
-      float w=on*sq(1.-dq/.5),ro=.05+.2*r.x;
+      float w=min(1.,on*sq(1.-dq/.5)*dk),ro=.05+.2*r.x;
       vec2 vd=vec2(-q.y,q.x)/dq*(.7+1.1*(1.-r.x))+q/dq*(dq-ro)*5.;
       Fo+=(vd-vel)*7.*w;k=mix(k,2.,w);ze=mix(ze,.3,w);
       heat=max(heat,w*smoothstep(.3,.06,dq)*1.1);al=max(al,w*.9);
@@ -966,22 +976,22 @@ void main(){
   {float sd=sqrt(dis);k=mix(k,5.,sd);ze=mix(ze,1.35,sd);}
   Fo+=dis*vec2(tgt.y-pos.y,pos.x-tgt.x);
   if(uPress==0){
-    if(uGrabStart>.5)gw=exp(-dot(pos-uGrab,pos-uGrab)/.017)*fr;
+    if(uGrabStart>.5)gw=min(1.,exp(-dot(pos-uGrab,pos-uGrab)/.017)*fr*dk);
     if(uDown>.5){tgt+=(ps-uGrab)*gw;heat=max(heat,min(1.,length(ps-uGrab)*gw*3.));}
     else gw*=exp(-uDt*.7);
     k=mix(k,34.,gw);ze=mix(ze,.6,gw);
   }else if(uPress==1&&uCharge>0.){
     float d0=length(tgt-ps),Rc=.42;
     if(d0<Rc){
-      float pc=uCharge*pow(max(1.-d0/Rc,0.),.7)*fr;
+      float pc=min(1.,uCharge*pow(max(1.-d0/Rc,0.),.7)*fr*dk);
       tgt=ps+(tgt-ps)*(1.-.85*pc);
       vec2 q=ps-pos;float dq=length(q)+1e-4;
       Fo+=vec2(-q.y,q.x)/dq*6.*pc*min(1.,dq/.03);
       heat=max(heat,pc*.6);
     }
   }
-  if(uBurst.w>.5){vec2 q=pos-uBurst.xy;float dq=length(q)+1e-4;vel+=q/dq*7.*uBurst.z*exp(-dq/.25)*fr;heat=max(heat,.55*uBurst.z*exp(-dq/.3));}
-  if(uWave.w>0.){vec2 q=pos-uWave.xy;float dq=length(q)+1e-4,rw=dq-uWave.z*1.35;float wv=exp(-rw*rw*70.)*exp(-uWave.z*1.3)*uWave.w*fr;Fo+=q/dq*wv*16.;dis=max(dis,min(1.,wv*.9));}
+  if(uBurst.w>.5){vec2 q=pos-uBurst.xy;float dq=length(q)+1e-4;vel+=q/dq*7.*uBurst.z*exp(-dq/.25)*fr*dk;heat=max(heat,.55*uBurst.z*exp(-dq/.3));}
+  if(uWave.w>0.){vec2 q=pos-uWave.xy;float dq=length(q)+1e-4,rw=dq-uWave.z*1.35;float wv=exp(-rw*rw*70.)*exp(-uWave.z*1.3)*uWave.w*fr*dk;Fo+=q/dq*wv*16.;dis=max(dis,min(1.,wv*.9));}
   if(uEmit.w>0.&&al>.02&&pin<.5&&hf(id*13u+uint(uFrame)*104729u)<uEmit.z){
     pos=uEmit.xy+(r.xy-.5)*.012;vec2 dr=normalize(tgt-pos+1e-4);
     vel=dr*(1.6+2.4*r.z)+vec2(-dr.y,dr.x)*(r.w-.5)*1.6;heat=.95;
@@ -992,6 +1002,8 @@ void main(){
   vel=mix(vel,sV,1.-exp(-sG*uDt));
   pos+=vel*uDt;
   if(((abs(uWarp)>.01&&mix(kA,kB,st)>.5)||mix(kA,kB,st)>1.5)&&snw<.5){vel=clamp((tgt-aS.xy)/max(uDt,.004),vec2(-8.),vec2(8.));pos=tgt;}
+  /* the window just changed size (fullscreen, rotation): every orb takes its new place at once instead of drifting over */
+  if(uSnap>.5&&kn<.5){pos=tgt;vel=tv;}
   float sp=length(vel);
   heat=max(heat*exp(-uDt*2.2),dis*(.14+.7*smoothstep(.6,3.,sp)));
   if(!(abs(pos.x)<60.&&abs(pos.y)<60.&&sp<400.)){pos=tg;vel=vec2(0.);}
@@ -1232,7 +1244,7 @@ function activate(i){
   kickOnArrive(i,was);
 }
 addEventListener('hashchange',()=>{const i=ids.indexOf(location.hash.slice(1));if(i>=0&&i!==cur){jump(cur*W());go(i);}});
-addEventListener('resize',()=>{jump(cur*W());sizeSparks();reflow(+$('#rfr').value);drawRaster();clearTimeout(geoT);geoT=setTimeout(allGeom,140);});
+addEventListener('resize',()=>{jump(cur*W());sizeSparks();reflow(+$('#rfr').value);drawRaster();const n=performance.now(),wh=innerWidth+'x'+innerHeight;if(n-geoNow>120){geoNow=n;geoWH=wh;allGeom();}SNAPT=n+260;clearTimeout(geoT);geoT=setTimeout(()=>{const w2=innerWidth+'x'+innerHeight;if(w2!==geoWH){geoWH=w2;allGeom();SNAPT=performance.now()+220;}},140);});
 
 /* ---------- pointer, clicks and the reticle ---------- */
 const ret=$('#ret'),retxy=$('#retxy');
@@ -1302,6 +1314,8 @@ const TXT=new Float32Array(256*128*4);
 const cx2=Object.assign(document.createElement('canvas'),{width:1,height:1}).getContext('2d',{willReadFrequently:true});
 function rgb(v){cx2.clearRect(0,0,1,1);cx2.fillStyle='#000';cx2.fillStyle=v;cx2.fillRect(0,0,1,1);const d=cx2.getImageData(0,0,1,1).data;return[d[0]/255,d[1]/255,d[2]/255];}
 const OLDC=COLS.map(c=>c.slice()),CW={x:0,y:0,t0:-1e9,pend:false};
+const PL=new Float32Array([.5,.5,.5,1]);
+let SNAPT=0,geoNow=0,geoWH='';
 let SNOW=0,SNOWT=0,DISC=0,DISCT=0,CAPT=0,capSlide=-1,capF=0,CAPN=0,PANS=0,PANV=0;const CAPS=new Float32Array(16);
 /* the top edges of this slide's boxes in screen units: where settling snow comes to rest */
 function snowCaps(){const a=innerWidth/innerHeight,els=[...$$('.panel',slides[cur])].slice(0,4);let n=0;CAPS.fill(0);for(const el of els){const q=el.getBoundingClientRect();if(q.width<40||q.bottom<0||q.top>innerHeight||q.right<0||q.left>innerWidth)continue;CAPS.set([(q.left/innerWidth*2-1)*a,(q.right/innerWidth*2-1)*a,1-q.top/innerHeight*2,0],n*4);if(++n>=4)break;}CAPN=n;}
@@ -1311,6 +1325,7 @@ function readTheme(){
   const cs=getComputedStyle(root),prev=COLT.map(c=>c.slice());
   ['--c1','--c2','--c3','--c4'].forEach((n,i)=>{const v=cs.getPropertyValue(n).trim()||'#fff';COLT[i]=rgb(v);if(i<2)cStr[i]=v;});
   speed=clamp(parseFloat(cs.getPropertyValue('--speed'))||1,0,4);DISCT=clash(COLT[0],COLT[1]);
+  COLT.forEach((c,i)=>{PL[i]=c.reduce((a,v,j)=>a+[.2126,.7152,.0722][j]*(v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)),0);});
   /* the base colour lifts into the panels and the glow behind the centre, so every theme has its own depth */
   {const bv=cs.getPropertyValue('--bg').trim()||'#04060b',b=rgb(bv),L=k=>`rgb(${b.map(v=>Math.min(255,Math.round(v*255*k))).join(',')})`;const N=(k,n)=>`rgb(${b.map((v,j)=>Math.min(255,Math.round(.55*v*255*k+.45*n[j]))).join(',')})`;root.style.setProperty('--pnl',N(2.4,[10,14,26]));root.style.setProperty('--pnd',N(1.55,[6,9,17]));root.style.setProperty('--bgl',L(1.75));const mt=$('meta[name="theme-color"]');if(mt)mt.content=bv;}
   {const at=$('.atmo');if(at)['--c1','--c2','--c3'].forEach((n,i)=>at.style.setProperty('--g'+(i+1),cs.getPropertyValue(n).trim()));}
@@ -1412,7 +1427,7 @@ function drawField(dt){
   if(needInit)initAt=now;
   const S=G.sim;gl.useProgram(S.p);
   u1(S,'uN',NP);u1(S,'uT',T);u1(S,'uSa',VA);u1(S,'uSb',VB);u1(S,'uSf',VF);u1(S,'uAsp',asp);u1(S,'uWide',clamp((asp-.9)/.5,0,1));
-  u1(S,'uDt',st);u1(S,'uInit',needInit?1:0);u1(S,'uAge',(now-initAt)/1000);u1(S,'uFrame',frames%65536);
+  u4v(S,'uPL',PL);u1(S,'uSnap',performance.now()<SNAPT?1:0);u1(S,'uDt',st);u1(S,'uInit',needInit?1:0);u1(S,'uAge',(now-initAt)/1000);u1(S,'uFrame',frames%65536);
   modeUniforms(S,asp,on,now);formUniforms(S,st);
   gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,G.hd);ui(S,'uHd',2);u1(S,'uMagic',rm.matches||!HDOK?0:1);
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,G.tx);ui(S,'uTxt',0);
