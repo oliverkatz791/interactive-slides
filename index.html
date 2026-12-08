@@ -1201,7 +1201,7 @@ const u1=(P,n,v)=>{const l=P.U[n];if(l)gl.uniform1f(l,v);},ui=(P,n,v)=>{const l=
 const u3v=(P,n,v)=>{const l=P.U[n];if(l)gl.uniform3fv(l,v);},u4=(P,n,a,b,c,d)=>{const l=P.U[n];if(l)gl.uniform4f(l,a,b,c,d);},u4v=(P,n,v)=>{const l=P.U[n];if(l)gl.uniform4fv(l,v);},u1v=(P,n,v)=>{const l=P.U[n];if(l)gl.uniform1fv(l,v);};
 function modeUniforms(S,asp,on,now){
   ui(S,'uMode',moveMode());ui(S,'uPress',pressMode());
-  u2(S,'uPtr',P.sx,P.sy);u2(S,'uPar',P.qx*.35+TILT.x*.8,P.qy*.35-TILT.y*.6);u2(S,'uTilt',TILT.x,TILT.y);u1(S,'uPtrOn',on);u2(S,'uPtrV',PV.x,PV.y);
+  u2(S,'uPtr',P.sx,P.sy);u2(S,'uPar',P.qx*.17+TILT.x*.8,P.qy*.17-TILT.y*.6);u2(S,'uTilt',TILT.x,TILT.y);u1(S,'uPtrOn',on);u2(S,'uPtrV',PV.x,PV.y);
   u1(S,'uDown',PR.down&&PR.mode===0?1:0);u1(S,'uGrabStart',PR.start?1:0);PR.start=false;u2(S,'uGrab',PR.gx*asp,PR.gy);
   u1(S,'uCharge',PR.down&&PR.mode===1?PR.charge:0);
   u4(S,'uBurst',PR.bx*asp,PR.by,PR.bs,PR.burst?1:0);PR.burst=false;
