@@ -496,9 +496,8 @@ uniform vec4 uBurst,uWave,uEmit,uSrc,uAvoid;
 uniform vec4 uTrail[8],uLv[2],uFT[12],uPS[12],uRf[20],uRfC[5],uRfT[5],uZw[2],uSrcL[2],uWt[2];
 uniform float uScore[5],uBX[5];
 uniform vec3 uBar;
-uniform sampler2D uTxt,uHd,uZs;
+uniform sampler2D uTxt,uHd;
 uniform float uMagic,uWarp,uPour,uGrow;
-uniform vec2 uZc;
 uniform vec2 uTilt;
 const float DIM[10]=float[10](.62,1.,.85,1.,.9,.85,.9,1.,.5,1.);
 const vec2 PL[9]=vec2[9](vec2(14.,118.),vec2(36.,114.),vec2(58.,120.),vec2(80.,104.),vec2(102.,108.),vec2(124.,94.),vec2(146.,98.),vec2(168.,84.),vec2(186.,80.));
@@ -601,36 +600,17 @@ vec4 form(int k,float i,float u,vec4 r,float t){
     return vec4(c+q,0.,(ty>.5?.7:1.)*step(.5,uRfN));
   }
   if(k==5){
-    vec4 WL=uZw[0],WR=uZw[1];
-    vec2 hv=vec2(.5/max(uZoom,1.)),zo=uZc-hv;
-    gScr=1.;
-    if(r.x<.34){
-      float a=r.y*7.999;int s0=int(a);
-      vec2 v=mix(PL[s0],PL[min(s0+1,8)],fract(a));
-      float al=1.;
-      if(r.z<.55)v.y+=(r.w-.5)*1.6;
-      else{v.y=mix(v.y,130.,r.w*r.w);al=.28*(1.-r.w);}
-      vec2 l=(v/vec2(200.,150.)-zo)/(2.*hv);
-      float ins=step(0.,l.x)*step(l.x,1.)*step(0.,l.y)*step(l.y,1.);
-      l=clamp(l,0.,1.);gSZ=.72;gCP=0.;
-      return vec4(mix(WL.x,WL.z,l.x),mix(WL.y,WL.w,l.y),0.,al*ins*step(.001,WL.z-WL.x));
-    }
-    if(r.x<.86){
-      vec2 l=vec2(r.y,r.z),ts=vec2(textureSize(uZs,0));
-      ivec2 px=clamp(ivec2((zo+l*2.*hv)*ts),ivec2(0),ivec2(ts)-1);
-      vec4 c=texelFetch(uZs,px,0);
-      float lu=dot(c.rgb,vec3(.3,.59,.11))*c.a;
-      vec2 bc=((vec2(px)+.5)/ts-zo)/(2.*hv);
-      l=clamp(mix(l,bc,.2*smoothstep(2.,14.,uZoom)),.006,.994);
-      gSZ=.95+.55*smoothstep(20.,200.,uZoom);gCP=clamp(1.-lu,0.,1.)*.8;
-      return vec4(mix(WR.x,WR.z,l.x),mix(WR.y,WR.w,l.y),0.,smoothstep(.16,.32,lu)*step(.001,WR.z-WR.x)*step(2.,ts.x));
-    }
-    float sg=uWarp<0.?-1.:1.,sid=floor(hf(uint(i)*11u+1u)*560.),o=r.y*.11;
-    float an=hf(uint(sid)*13u+2u)*TAU,ph=fract(hf(uint(sid)*17u+5u)+sg*t*.8),pp=ph-sg*o;
-    vec4 W=mod(sid,2.)<.5?WL:WR;
-    vec2 c=vec2(mix(W.x,W.z,uZo.x),mix(W.y,W.w,uZo.y));
-    gSZ=1.15;gCP=1.2+.8*(1.-o/.11);gPin=1.;gKin=1.;
-    return vec4(c+vec2(cos(an),sin(an))*(.05+pp*pp*3.4),0.,min(1.,abs(uWarp)*1.6)*smoothstep(0.,.15,pp)*smoothstep(1.,.72,pp)*(1.-o*5.));
+    /* a sparse field in front of the camera: the zoom slider flies the camera into it, so the orbs
+       spread out of the zoom point at the same rate the chart grows (2.6 depth cycles per 400x) */
+    vec4 WL=uZw[0];
+    vec2 Fw=vec2(mix(WL.x,WL.z,uZo.x),mix(WL.y,WL.w,uZo.y)),Fi=Fw*(1.7/3.7);
+    float ph=r.x+log(max(uZoom,1.))*.434+t*.02,cy=floor(ph);ph-=cy;
+    uint lf=uint(i)*3u+uint(cy)*1664525u;
+    vec2 U=(vec2(hf(lf+17u),hf(lf+29u))*2.-1.)*vec2(uAsp,1.)*1.06;
+    float tw=(ph-.5)*.28,d=9.*pow(.1,ph);
+    vec2 l=mat2(cos(tw),sin(tw),-sin(tw),cos(tw))*(U-Fi);
+    gScr=1.;gSZ=.95;gKin=1.;
+    return vec4(Fw*d/3.7+l*(9./1.7),3.7-d,smoothstep(0.,.08,ph)*smoothstep(1.,.86,ph)*step(.001,WL.z-WL.x));
   }
   if(k==6){
     if(r.w>=.32){
@@ -1113,9 +1093,7 @@ function initField(){
   G.hd=gl.createTexture();gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,G.hd);
   for(const[p,v]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,p,v);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,256,160,0,gl.RGBA,gl.FLOAT,HD);
-  G.zs=gl.createTexture();gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,G.zs);
-  for(const[p,v]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,p,v);
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));zsDirty=rasterDone;gl.activeTexture(gl.TEXTURE0);
+  gl.activeTexture(gl.TEXTURE0);
   trailOK=true;
   FB=null;fbW=fbH=0;ping=0;needInit=true;
   return true;
@@ -1158,7 +1136,7 @@ function formUniforms(S,dt){
   u1(S,'uEnergy',energy);u1(S,'uFocus',focusCol);u1v(S,'uScore',scores);u1v(S,'uBX',BX);u3v(S,'uBar',BAR);
   u4v(S,'uLv',GEO.lv);u4v(S,'uFT',GEO.ft);u4v(S,'uPS',GEO.ps);u4v(S,'uRf',GEO.rf);u4v(S,'uRfC',GEO.rfc);u4v(S,'uRfT',GEO.rft);u1(S,'uRfN',GEO.rfn);
   u4v(S,'uZw',GEO.zw);u2(S,'uZo',GEO.zo[0],GEO.zo[1]);u1(S,'uZoom',GEO.zz);u1(S,'uZpx',GEO.zpx);u4v(S,'uSrc',GEO.src);u4v(S,'uSrcL',GEO.srcl);u1(S,'uRad',GEO.rad);
-  u1(S,'uBoom',sinceIn('source',300));u1(S,'uBang',sinceIn('play',250));u2(S,'uSrcC',GEO.sc[0],GEO.sc[1]);u4v(S,'uAvoid',GEO.av);u1(S,'uWarp',ids[cur]==='text'&&!rm.matches?zoomWarp(dt):0);u1(S,'uPour',rm.matches?99:latch('weight',150));u1(S,'uGrow',rm.matches?99:latch('compare',200));u2(S,'uZc',GEO.zc[0],GEO.zc[1]);u4v(S,'uWt',GEO.wt);u1(S,'uKB',GEO.kb);u1(S,'uSweep',sweepX());
+  u1(S,'uBoom',sinceIn('source',300));u1(S,'uBang',sinceIn('play',250));u2(S,'uSrcC',GEO.sc[0],GEO.sc[1]);u4v(S,'uAvoid',GEO.av);u1(S,'uWarp',ids[cur]==='text'&&!rm.matches?zoomWarp(dt):0);u1(S,'uPour',rm.matches?99:latch('weight',150));u1(S,'uGrow',rm.matches?99:latch('compare',200));u4v(S,'uWt',GEO.wt);u1(S,'uKB',GEO.kb);u1(S,'uSweep',sweepX());
 }
 function drawArcs(asp,on,h,dpr){
   const A=G.arc;gl.useProgram(A.p);
@@ -1176,7 +1154,7 @@ function drawField(dt){
   u1(S,'uN',NP);u1(S,'uT',T);u1(S,'uS',clamp(sS,0,N-1));u1(S,'uAsp',asp);u1(S,'uWide',clamp((asp-.9)/.5,0,1));
   u1(S,'uDt',st);u1(S,'uInit',needInit?1:0);u1(S,'uAge',(now-initAt)/1000);u1(S,'uFrame',frames%65536);
   modeUniforms(S,asp,on,now);formUniforms(S,st);
-  gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,G.zs);if(zsDirty&&rasterDone){gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,ZSRC);zsDirty=false;}ui(S,'uZs',3);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,G.hd);ui(S,'uHd',2);u1(S,'uMagic',rm.matches||!HDOK?0:1);
+  gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,G.hd);ui(S,'uHd',2);u1(S,'uMagic',rm.matches||!HDOK?0:1);
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,G.tx);ui(S,'uTxt',0);
   gl.bindBuffer(gl.ARRAY_BUFFER,null);gl.bindVertexArray(G.vSim[ping]);
   gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK,G.tf);
@@ -1379,9 +1357,9 @@ rfr.addEventListener('input',()=>reflow(+rfr.value));
 presets.forEach(b=>b.addEventListener('click',()=>{rfr.value=b.dataset.w;reflow(+b.dataset.w);}));
 
 /* ---------- 5 · zoom ---------- */
-/* zoom: the vector side stays sharp at any depth, the screenshot side turns to pixels */
+/* zoom: the vector side stays sharp at any depth, the screenshot side turns to mush */
 const zmr=$('#zmr'),zv=$('#zv'),zc=$('#zc'),ZMAX=400,ZSRC=document.createElement('canvas');
-let rasterDone=false,zsDirty=false,ZZ=1,ZCX=.5,ZCY=.5,ZA=null,zSecret=[.195,.363],zLast=1,zWarp=0,zAnimId=0,zWheelT=0;
+let rasterDone=false,ZZ=1,ZCX=.5,ZCY=.5,ZA=null,zSecret=[.195,.363],zLast=1,zWarp=0,zAnimId=0,zWheelT=0;
 GEO.zc=[.5,.5];GEO.zz=1;
 function drawRaster(){
   if(rasterDone||!zc.clientWidth)return;
@@ -1396,7 +1374,7 @@ function drawRaster(){
   const g=x.createLinearGradient(0,80,0,130);g.addColorStop(0,c1);g.addColorStop(1,'rgba(0,0,0,0)');
   x.globalAlpha=.35;x.fillStyle=g;x.beginPath();x.moveTo(14,130);pts.forEach(p=>x.lineTo(p[0],p[1]));x.lineTo(186,130);x.fill();x.globalAlpha=1;
   x.strokeStyle=c1;x.lineWidth=2;x.lineJoin='round';x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();
-  zsDirty=true;zRender();
+  zRender();
 }
 /* tuck three lines of tiny text into the solid bottom bar of the "2" */
 function placeSecret(){
@@ -1426,8 +1404,8 @@ function zRender(){
     const w=zc.clientWidth|0,hh=zc.clientHeight|0;
     if(w&&hh){
       if(zc.width!==w)zc.width=w;if(zc.height!==hh)zc.height=hh;
-      const c=zc.getContext('2d'),a=clamp((ZZ-1)/5,0,1);c.clearRect(0,0,w,hh);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
-      c.globalAlpha=fieldOK?1-.62*a*a*(3-2*a):1;c.drawImage(ZSRC,x0*ZSRC.width,y0*ZSRC.height,ZSRC.width/ZZ,ZSRC.height/ZZ,0,0,w,hh);c.globalAlpha=1;
+      const c=zc.getContext('2d');c.clearRect(0,0,w,hh);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+      c.drawImage(ZSRC,x0*ZSRC.width,y0*ZSRC.height,ZSRC.width/ZZ,ZSRC.height/ZZ,0,0,w,hh);
     }
   }
   const a=ZA||zSecret;GEO.zc=[ZCX,ZCY];GEO.zz=ZZ;GEO.zo=[clamp((a[0]-x0)*ZZ,0,1),clamp((a[1]-y0)*ZZ,0,1)];
