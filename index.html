@@ -442,6 +442,7 @@ html:not(.field-on) .tray,html:not(.field-on) .onekb,html:not(.field-on) #tip,ht
 .pg{display:grid;gap:10px;margin-top:26px;max-width:560px}
 .pg-l{margin:8px 0 0;font:400 13px/1 var(--mono);color:var(--dim)}
 .pg .chips{margin-top:0}
+.field-on .slide .hl{opacity:var(--hv,1);transform:none!important;transition:none!important}
 #ptip{margin:10px 0 0;min-height:4.8em}
 .diff{height:128px;max-height:none}
 .mx-note{min-height:3.2em}
@@ -492,7 +493,9 @@ uniform vec4 uBurst,uWave,uEmit,uSrc,uAvoid;
 uniform vec4 uTrail[8],uLv[2],uFT[12],uPS[12],uRf[20],uRfC[5],uRfT[5],uZw[2],uSrcL[2],uWt[2];
 uniform float uScore[5],uBX[5];
 uniform vec3 uBar;
-uniform sampler2D uTxt;
+uniform sampler2D uTxt,uHd;
+uniform float uMagic;
+uniform vec2 uTilt;
 const float DIM[10]=float[10](.62,1.,.85,1.,.9,.85,.9,1.,.5,1.);
 const vec2 PL[9]=vec2[9](vec2(14.,118.),vec2(36.,114.),vec2(58.,120.),vec2(80.,104.),vec2(102.,108.),vec2(124.,94.),vec2(146.,98.),vec2(168.,84.),vec2(186.,80.));
 float gCP,gSZ,gScr,gPin,gSpd;
@@ -706,9 +709,18 @@ void main(){
   float heat=aH.x,gw=aH.y,dis=aH.z;
   if(uInit>.5){pos=(r.zw*2.-1.)*vec2(uAsp*1.15,1.15);vel=vec2(0.);heat=0.;gw=0.;dis=0.;}
   vec2 ps=vec2(uPtr.x*uAsp,uPtr.y),tgt=tg,Fo=vec2(0.);
-  float fsz=0.,cpo=-1.;
+  float fsz=0.,cpo=-1.,cpc=-1.;
   float k=70.,ze=.8,on=uPtrOn*fr,d=length(pos-ps);
   dis*=exp(-uDt*.9);
+  if(uMagic>0.&&hf(id*137u+11u)<.1){
+    int pi=int(hf(id*139u+5u)*4095.99);
+    vec4 ha=texelFetch(uHd,ivec2(pi%256,ka*16+pi/256),0),hb=texelFetch(uHd,ivec2(pi%256,kb*16+pi/256),0);
+    float sh=clamp(f*1.6-.25-r.w*.35,0.,1.);sh=sh*sh*(3.-2.*sh);
+    tgt=mix(ha.xy,hb.xy,sh)*(1.7/3.7)+sin(3.14159265*sh)*vec2(.18*sin(r.x*TAU+t*.8),.12*cos(r.y*TAU+t*.7));
+    al=smoothstep(0.,.07,f)*smoothstep(1.,.93,f)*min(ha.w,hb.w)*uMagic*.95;
+    fsz=.85;cpc=r.y>.93?2.:r.y;k=110.;ze=.75;
+  }
+  Fo+=vec2(uTilt.x,-uTilt.y)*3.5;
   if(uMode==0){
     float w=on*sq(max(0.,1.-d/.3));
     Fo+=uPtrV*w*7.;
@@ -770,9 +782,9 @@ void main(){
   if(!(dis>=0.&&dis<=1.))dis=0.;
   oS=vec4(pos,vel);
   oA=vec4(att,0.);
-  oH=vec4(heat,gw,dis,0.);
-  float cpOut=mix(cA,cB,st);if(cpo>=0.)cpOut=mix(cpOut,cpo,on);
-  oL=vec4(z,al,cpOut,max(mix(zA,zB,st),fsz));
+  oH=vec4(heat,gw,dis,pin);
+  float cpOut=mix(cA,cB,st);if(cpo>=0.)cpOut=mix(cpOut,cpo,on);if(cpc>=0.)cpOut=cpc;
+  oL=vec4(z,al,cpOut,cpc>=0.?fsz:max(mix(zA,zB,st),fsz));
   gl_Position=vec4(0.);gl_PointSize=1.;
 }
 </script>
@@ -797,6 +809,7 @@ void main(){
   vec2 pos=aS.xy,ps=vec2(uPtr.x*uAsp,uPtr.y);
   float z=aL.x,al=aL.y,cp=aL.z,heat=aH.x,lit=0.;
   if(uWave.w>0.){float rw=length(pos-uWave.xy)-uWave.z*1.35;lit+=exp(-rw*rw*70.)*exp(-uWave.z*1.3)*uWave.w*2.;}
+  if(aH.w>.5)lit=0.;
   if(al<.004){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;vCol=vec3(0.);return;}
   gl_Position=vec4(pos.x/uAsp,pos.y,0.,1.);
   float sz=(.011+.016*rz*rz+(rx>.985?.025:0.))*1.7/z*uPx*.5*aL.w*(1.+lit*.4+heat*.35);
@@ -1055,6 +1068,9 @@ function initField(){
   G.tx=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,G.tx);
   for(const[p,v]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,p,v);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,256,128,0,gl.RGBA,gl.FLOAT,TXT);
+  G.hd=gl.createTexture();gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,G.hd);
+  for(const[p,v]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,p,v);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,256,160,0,gl.RGBA,gl.FLOAT,HD);gl.activeTexture(gl.TEXTURE0);
   trailOK=true;
   FB=null;fbW=fbH=0;ping=0;needInit=true;
   return true;
@@ -1078,7 +1094,7 @@ const u1=(P,n,v)=>{const l=P.U[n];if(l)gl.uniform1f(l,v);},ui=(P,n,v)=>{const l=
 const u3v=(P,n,v)=>{const l=P.U[n];if(l)gl.uniform3fv(l,v);},u4=(P,n,a,b,c,d)=>{const l=P.U[n];if(l)gl.uniform4f(l,a,b,c,d);},u4v=(P,n,v)=>{const l=P.U[n];if(l)gl.uniform4fv(l,v);},u1v=(P,n,v)=>{const l=P.U[n];if(l)gl.uniform1fv(l,v);};
 function modeUniforms(S,asp,on,now){
   ui(S,'uMode',moveMode());ui(S,'uPress',pressMode());
-  u2(S,'uPtr',P.sx,P.sy);u2(S,'uPar',P.qx,P.qy);u1(S,'uPtrOn',on);u2(S,'uPtrV',PV.x,PV.y);
+  u2(S,'uPtr',P.sx,P.sy);u2(S,'uPar',P.qx+TILT.x*.8,P.qy-TILT.y*.6);u2(S,'uTilt',TILT.x,TILT.y);u1(S,'uPtrOn',on);u2(S,'uPtrV',PV.x,PV.y);
   u1(S,'uDown',PR.down&&PR.mode===0?1:0);u1(S,'uGrabStart',PR.start?1:0);PR.start=false;u2(S,'uGrab',PR.gx*asp,PR.gy);
   u1(S,'uCharge',PR.down&&PR.mode===1?PR.charge:0);
   u4(S,'uBurst',PR.bx*asp,PR.by,PR.bs,PR.burst?1:0);PR.burst=false;
@@ -1111,6 +1127,7 @@ function drawField(dt){
   u1(S,'uN',NP);u1(S,'uT',T);u1(S,'uS',clamp(sS,0,N-1));u1(S,'uAsp',asp);u1(S,'uWide',clamp((asp-.9)/.5,0,1));
   u1(S,'uDt',st);u1(S,'uInit',needInit?1:0);u1(S,'uAge',(now-initAt)/1000);u1(S,'uFrame',frames%65536);
   modeUniforms(S,asp,on,now);formUniforms(S,st);
+  gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,G.hd);ui(S,'uHd',2);u1(S,'uMagic',rm.matches||!HDOK?0:1);
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,G.tx);ui(S,'uTxt',0);
   gl.bindBuffer(gl.ARRAY_BUFFER,null);gl.bindVertexArray(G.vSim[ping]);
   gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK,G.tf);
@@ -1194,14 +1211,47 @@ function wtGeom(){
   const W2=Math.abs(b[2]-b[0]),H2=Math.abs(b[1]-b[3]),s2=Math.sqrt(W2*H2*.88/3000)*.98;
   GEO.wt.set([b[0],b[3],s2,Math.max(1,Math.floor(W2/s2-.5))],4);
 }
+const HD=new Float32Array(256*160*4),HDN=4096;let HDOK=false;
+function textInk(el){
+  const r=el.getBoundingClientRect(),dy=riseDY(el);if(!r.width)return null;
+  const sc=Math.min(2,Math.max(.4,Math.sqrt(4e5/(r.width*r.height)))),W=Math.ceil(r.width*sc)+4,H=Math.ceil(r.height*sc)+4;
+  const x=Object.assign(document.createElement('canvas'),{width:W,height:H}).getContext('2d',{willReadFrequently:true});
+  x.scale(sc,sc);x.fillStyle='#fff';x.textBaseline='alphabetic';
+  const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),rg=document.createRange();let tn;
+  while((tn=tw.nextNode())){
+    const cs=getComputedStyle(tn.parentElement);x.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;try{x.letterSpacing=cs.letterSpacing;}catch(e){}
+    const asc=x.measureText('Hg').fontBoundingBoxAscent||parseFloat(cs.fontSize)*.86,txt=tn.textContent;let s=0;
+    for(const w of txt.split(/(\s+)/)){if(w.trim()){rg.setStart(tn,s);rg.setEnd(tn,s+w.length);const b=rg.getClientRects()[0];if(b)x.fillText(w,b.left-r.left,b.top-r.top+asc);}s+=w.length;}
+  }
+  return{d:x.getImageData(0,0,W,H).data,W,H,sc,r,dy};
+}
+function hdGeom(){
+  slides.forEach((sl,k)=>{
+    const el=sl.querySelector('h1,h2'),base=k*HDN*4;HD.fill(0,base,base+HDN*4);if(!el)return;
+    el.classList.add('hl');
+    const ink=textInk(el);if(!ink)return;
+    const{d,W,H,sc,r,dy}=ink,C=conv(sl),pts=[];
+    for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(d[(j*W+i)*4+3]>127)pts.push(i,j);
+    const n=pts.length/2;if(!n)return;
+    for(let q=0;q<HDN;q++){const p=(Math.random()*n|0)*2;HD.set([C.fx(r.left+(pts[p]+Math.random())/sc),C.fy(r.top-dy+(pts[p+1]+Math.random())/sc),0,1],base+q*4);}
+  });
+  HDOK=true;
+  if(gl&&G.hd){gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,G.hd);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,256,160,gl.RGBA,gl.FLOAT,HD);gl.activeTexture(gl.TEXTURE0);}
+}
+const sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
+function headlines(){const on=fieldOK&&HDOK&&!rm.matches;slides.forEach((s,i)=>{const v=on?1-sm(.02,.08,Math.abs(sS-i)):1;if(Math.abs(v-(s._hv??-1))>.01){s._hv=v;s.style.setProperty('--hv',v.toFixed(2));}});}
+const TILT={x:0,y:0,tx:0,ty:0};let askedTilt=false;
+addEventListener('deviceorientation',e=>{if(e.gamma==null||e.beta==null)return;TILT.tx=clamp(e.gamma/35,-1,1);TILT.ty=clamp((e.beta-45)/35,-1,1);},{passive:true});
+addEventListener('touchend',()=>{if(askedTilt)return;askedTilt=true;const D=window.DeviceOrientationEvent;if(D&&typeof D.requestPermission==='function')D.requestPermission().catch(()=>{});},{passive:true});
 const GEOF={start:titleGeom,live:liveGeom,reflow:rfGeom,text:zmGeom,source:srcGeom,weight:wtGeom,compare:()=>barGeom()};
 function geomFor(id){if(!fieldOK||!GEOF[id])return;try{GEOF[id]();}catch(e){console.warn(id,e);}}
-function allGeom(){ids.forEach(geomFor);}
-function series(){
+function allGeom(){ids.forEach(geomFor);if(fieldOK)try{hdGeom();}catch(e){console.warn(e);}}
+function series(dt){
+  const e=1-Math.exp(-(dt||.016)*4);
   for(let c=0;c<48;c++){
-    let a=0,b=0;const i0=Math.floor(c*150/48),i1=Math.floor((c+1)*150/48);
-    for(let k=i0;k<i1;k++){const j=(fi+k)%150;if(FT[j]>a)a=FT[j];if(PS[j]>b)b=PS[j];}
-    GEO.ft[c]=Math.min(1,a/36);GEO.ps[c]=Math.min(1,b/4000);
+    let a=0,b=0,n=0;const i0=Math.floor(c*150/48),i1=Math.floor((c+1)*150/48);
+    for(let k=i0;k<i1;k++){const j=(fi+k)%150;a+=FT[j];n++;if(PS[j]>b)b=PS[j];}
+    GEO.ft[c]+=(Math.min(1,a/Math.max(n,1)/36)-GEO.ft[c])*e;GEO.ps[c]=Math.min(1,b/4000);
   }
 }
 slides.forEach(s=>s.addEventListener('scroll',()=>{if(geoQ)return;geoQ=true;requestAnimationFrame(()=>{geoQ=false;geomFor(ids[cur]);});},{passive:true}));
@@ -1411,12 +1461,13 @@ function frame(now){
   {const a=innerWidth/innerHeight,q=Math.max(dt,.004),ix=(P.tx-P.ltx)*a/q,iy=(P.ty-P.lty)/q,m=Math.hypot(ix,iy),c=m>8?8/m:1,kk=1-Math.exp(-dt*12);P.ltx=P.tx;P.lty=P.ty;PV.x+=(ix*c-PV.x)*kk;PV.y+=(iy*c-PV.y)*kk;}
   if(now-trlT>40){trlT=now;TRL.copyWithin(2,0,30);TRL[0]=P.sx;TRL[1]=P.sy;}
   if(PR.down&&PR.mode===1)PR.charge=Math.min(1,PR.charge+dt/1.1);
+  TILT.x+=(TILT.tx-TILT.x)*(1-Math.exp(-dt*4));TILT.y+=(TILT.ty-TILT.y)*(1-Math.exp(-dt*4));headlines();
   P.inst*=Math.exp(-dt*6);P.speed+=(P.inst-P.speed)*(1-Math.exp(-dt*8));
   energy+=(clamp(P.speed/2600,0,1.4)-energy)*(1-Math.exp(-dt*4));
   {const S=SYS[AT.sys],kk=1-Math.exp(-dt*3);AT.ps+=(AT.p-AT.ps)*kk;const c=S.c(AT.ps),sc=S.s(AT.ps);for(let j=0;j<3;j++)AT.cs[j]+=(c[j]-AT.cs[j])*kk;AT.ss+=(sc-AT.ss)*kk;}
   for(let i=0;i<3;i++)for(let j=0;j<3;j++)COLS[i][j]+=(COLT[i][j]-COLS[i][j])*(1-Math.exp(-dt*4));
   T+=dt*speed*(red?.2:1);
-  if(fieldOK){if(Math.abs(sS-2)<1.6)series();drawField(dt);}
+  if(fieldOK){if(Math.abs(sS-2)<1.6)series(dt);drawField(dt);}
   for(let i=0;i<N;i++){const f=clamp(1-Math.abs(sS-i),0,1);const v=f.toFixed(3);if(segI[i]._f!==v){segI[i]._f=v;segI[i].style.setProperty('--f',v);}}
   if(ids[cur]==='live')tele(now);
   ret.style.transform=`translate3d(${P.px}px,${P.py}px,0)`;
