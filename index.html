@@ -247,7 +247,6 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
   <div class="copy">
     <h2 class="rise">Text that stays text.</h2>
     <p class="lede rise" style="--d:1" id="textlede">Every word here is real text. Select it, search it with Ctrl F, translate it, enlarge it, or have it read aloud. A pasted screenshot of a chart can do none of that, and it turns to mush the moment anyone zooms.</p>
-    <div class="acts rise" style="--d:2"><button class="btn ghost" id="speak">Read this slide aloud</button></div>
   </div>
   <div class="panel rise" style="--d:2">
     <p class="ph"><b>Zoom in</b><span>point to aim · <output id="zmo">1×</output></span></p>
@@ -449,7 +448,6 @@ html:not(.field-on) .tray,html:not(.field-on) .onekb,html:not(.field-on) #tip,ht
 .knobs .seg{margin-bottom:4px}
 #kname{display:block;min-height:2.9em;flex:1 1 220px}
 .rf-read{min-width:19ch;text-align:right;font-variant-numeric:tabular-nums}
-#speak{min-width:12.5em;justify-content:center}
 .kv dd,.sl b,.rng output,#clock{font-variant-numeric:tabular-nums}
 @media (max-width:460px){.track button{width:24px}.track i{width:14px}}
 </style>
@@ -947,7 +945,6 @@ function activate(i){
   $('#hc').textContent=`${i+1} / ${N}`;
   $('#liveann').textContent=`Slide ${i+1} of ${N}: ${names[i]}`;
   try{history.replaceState(null,'','#'+ids[i]);}catch(e){}
-  if(was!==i&&ids[was]==='text')stopSpeech();
   if(ids[i]==='live')sizeSparks();
   if(ids[i]==='reflow')reflow(+$('#rfr').value);
   if(ids[i]==='compare')focusCol=-1;
@@ -1276,7 +1273,7 @@ function reflow(w){
 rfr.addEventListener('input',()=>reflow(+rfr.value));
 presets.forEach(b=>b.addEventListener('click',()=>{rfr.value=b.dataset.w;reflow(+b.dataset.w);}));
 
-/* ---------- 5 · zoom and speech ---------- */
+/* ---------- 5 · zoom ---------- */
 const zmr=$('#zmr'),zv=$('#zv'),zc=$('#zc');
 let rasterDone=false;
 function drawRaster(){
@@ -1298,17 +1295,7 @@ zmr.addEventListener('input',zoom);
 function setZo(x,y){x=clamp(x,0,1);y=clamp(y,0,1);GEO.zo=[x,y];zv.style.transformOrigin=zc.style.transformOrigin=`${(x*100).toFixed(1)}% ${(y*100).toFixed(1)}%`;}
 $$('.zm-win').forEach(w=>w.addEventListener('pointermove',e=>{const r=w.getBoundingClientRect();setZo((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height);}));
 
-const spk=$('#speak');
-function stopSpeech(){try{speechSynthesis.cancel();}catch(e){}spk.textContent='Read this slide aloud';}
-if(!('speechSynthesis' in window))spk.hidden=true;
-spk.addEventListener('click',()=>{
-  try{
-    if(speechSynthesis.speaking){stopSpeech();return;}
-    const u=new SpeechSynthesisUtterance('Text that stays text. '+$('#textlede').textContent);
-    u.onend=u.onerror=()=>{spk.textContent='Read this slide aloud';};
-    speechSynthesis.speak(u);spk.textContent='Stop reading';
-  }catch(e){spk.hidden=true;}
-});
+
 
 /* ---------- 6 · theme as code ---------- */
 const THEMES={plasma:['#3ef0ff','#8c6bff','#c6ff3e','14px','1'],ember:['#ff8a3d','#ff3d6e','#ffd23d','4px','1.4'],acid:['#b6ff2e','#22e6a8','#ff4fd8','22px','1.8'],mono:['#f2f4f8','#8b8f9c','#ff3b47','2px','0.8']};
