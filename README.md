@@ -1,4 +1,4 @@
-# Slides That Run
+# Reactive Slides
 
 An interactive slide deck that makes the case for HTML presentations by being one. It's a single self-contained `index.html` with no build step and no dependencies apart from Google Fonts.
 
