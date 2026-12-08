@@ -40,7 +40,20 @@ button,input,textarea,output{font:inherit;color:inherit}
 <body>
 
 <style>
-.atmo{position:fixed;inset:0;pointer-events:none;background:radial-gradient(55% 55% at 70% 44%,rgba(50,110,255,.13),transparent 70%),radial-gradient(45% 45% at 8% 92%,rgba(140,107,255,.1),transparent 70%)}
+@property --g1{syntax:"<color>";inherits:true;initial-value:#3ef0ff}
+@property --g2{syntax:"<color>";inherits:true;initial-value:#8c6bff}
+@property --g3{syntax:"<color>";inherits:true;initial-value:#c6ff3e}
+.atmo{position:fixed;inset:0;pointer-events:none;transition:--g1 1.4s ease,--g2 1.4s ease,--g3 1.4s ease;background:radial-gradient(55% 55% at 70% 44%,color-mix(in srgb,var(--g1) 14%,transparent),transparent 70%),radial-gradient(46% 46% at 8% 92%,color-mix(in srgb,var(--g2) 16%,transparent),transparent 70%),radial-gradient(36% 36% at 96% 4%,color-mix(in srgb,var(--g3) 7%,transparent),transparent 70%)}
+.atmo::after{content:"";position:absolute;inset:0;opacity:0;transition:opacity .9s ease;background:radial-gradient(62% 62% at 74% 50%,color-mix(in srgb,var(--g1) 17%,transparent),transparent 72%),radial-gradient(52% 52% at 16% 74%,color-mix(in srgb,var(--g2) 20%,transparent),transparent 72%),radial-gradient(44% 40% at 46% 0%,color-mix(in srgb,var(--g3) 11%,transparent),transparent 70%)}
+.atmo.hot::after{opacity:1}
+.pbtn{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px 0 12px;border-radius:calc(var(--radius) * .55);border:1px solid var(--line);background:rgba(8,12,24,.6);font:500 13px/1 var(--mono);color:var(--ink);cursor:pointer;white-space:nowrap}
+.pbtn:hover{border-color:color-mix(in srgb,var(--c1) 55%,transparent)}
+.pbtn svg{width:14px;height:14px;fill:var(--c1);display:none;flex:none}
+.pbtn[data-state="play"] .i-play,.pbtn[data-state="pause"] .i-pause,.pbtn[data-state="back"] .i-back{display:block}
+.pbtn[data-state="pause"]{border-color:color-mix(in srgb,var(--c1) 55%,transparent);background:color-mix(in srgb,var(--c1) 12%,transparent)}
+.zm-row{display:flex;align-items:center;gap:12px}
+.zm-row input[type=range]{flex:1;min-width:0}
+#rfplay{margin-right:auto}
 .grid{position:fixed;inset:0;pointer-events:none;background:linear-gradient(rgba(130,170,255,.05) 1px,transparent 1px) 0 0/56px 56px,linear-gradient(90deg,rgba(130,170,255,.05) 1px,transparent 1px) 0 0/56px 56px;-webkit-mask:radial-gradient(90% 80% at 55% 45%,#000 25%,transparent 85%);mask:radial-gradient(90% 80% at 55% 45%,#000 25%,transparent 85%)}
 #field{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(120% 95% at 50% 45%,transparent 58%,rgba(0,0,0,.6))}
@@ -71,6 +84,8 @@ button,input,textarea,output{font:inherit;color:inherit}
 </header>
 
 <style>
+.deck{transition:opacity .38s ease}
+.deck.jumping{opacity:0;transition-duration:.16s}
 .deck{position:fixed;inset:0;z-index:2;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;overscroll-behavior:contain}
 .deck::-webkit-scrollbar{display:none}
 .slide{flex:0 0 100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;content-visibility:auto;contain-intrinsic-size:auto 100vw auto 100vh;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:center;gap:clamp(28px,5vw,84px);padding:clamp(74px,11vh,108px) max(5vw,20px) clamp(96px,13vh,124px)}
@@ -130,10 +145,10 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
     <h2 class="rise">Let people turn the knobs.</h2>
     <p class="lede rise" style="--d:1">A slide file can only show a picture of a system. An HTML slide can hand the audience the system itself. These controls drive a real strange attractor on the right: <b data-k="n">30,000</b> points following its equations live. Nudge one number and order tips into chaos.</p>
     <div class="knobs panel rise" style="--d:2">
-      <div class="seg sys" role="group" aria-label="Equation"><button data-s="0" aria-pressed="false">Lorenz</button><button data-s="1" aria-pressed="true">Rössler</button><button data-s="2" aria-pressed="false">Thomas</button><button data-s="3" aria-pressed="false">Halvorsen</button></div>
-      <div class="rng"><label for="ap"><span id="apl">c · stretch</span> <output id="apo">5.7</output></label><input type="range" id="ap" min="0" max="1" step="0.001" value="0.529"></div>
+      <div class="seg sys" role="group" aria-label="Equation"><button data-s="0" aria-pressed="false">Lorenz</button><button data-s="1" aria-pressed="false">Rössler</button><button data-s="2" aria-pressed="true">Thomas</button><button data-s="3" aria-pressed="false">Halvorsen</button></div>
+      <div class="rng"><label for="ap"><span id="apl">b · friction</span> <output id="apo">0.208</output></label><input type="range" id="ap" min="0" max="1" step="0.001" value="0.509"></div>
       <div class="rng"><label for="as">Speed <output id="aso">1.0×</output></label><input type="range" id="as" min="0.2" max="2.5" step="0.05" value="1"></div>
-      <div class="krow"><code id="kname" aria-live="polite">Rössler · c = 5.7 · chaos</code><button class="btn ghost" id="kshuf">Shuffle</button></div>
+      <div class="krow"><code id="kname" aria-live="polite">Thomas · b = 0.208 · a strange loop</code><button class="btn ghost" id="kshuf">Shuffle</button></div>
     </div>
   </div>
 </section>
@@ -176,7 +191,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
     <p class="lede rise" style="--d:1">A slide file plays back motion someone drew in advance. This page works it out as you watch: <b data-k="n">30,000</b> stars with mass and momentum, answering whatever you do. Pick a behaviour, then move or press anywhere.</p>
     <div class="pg rise" style="--d:2">
       <p class="pg-l">When you move</p>
-      <div class="chips pmg" data-g="move" role="group" aria-label="When you move"><button data-v="0" aria-pressed="true">Stir</button><button data-v="1" aria-pressed="false">Plasma</button><button data-v="2" aria-pressed="false">Swarm</button><button data-v="3" aria-pressed="false">Black hole</button></div>
+      <div class="chips pmg" data-g="move" role="group" aria-label="When you move"><button data-v="0" aria-pressed="true">Stir</button><button data-v="1" aria-pressed="false">Ferrofluid</button><button data-v="2" aria-pressed="false">Murmuration</button><button data-v="3" aria-pressed="false">Black hole</button></div>
       <p class="pg-l">When you press</p>
       <div class="chips pmg" data-g="press" role="group" aria-label="When you press"><button data-v="0" aria-pressed="true">Grab</button><button data-v="1" aria-pressed="false">Charge</button><button data-v="2" aria-pressed="false">Pulse</button></div>
       <p class="tip" id="ptip" aria-live="polite"></p>
@@ -218,7 +233,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
   </div>
   <div class="panel rise" style="--d:2">
     <div class="rf-top">
-      <div class="seg" role="group" aria-label="Screen presets"><button data-w="390" aria-pressed="false">Phone</button><button data-w="834" aria-pressed="false">Tablet</button><button data-w="1440" aria-pressed="true">Laptop</button><button data-w="2560" aria-pressed="false">Wall</button></div>
+      <div class="seg" role="group" aria-label="Screen presets"><button data-w="390" aria-pressed="false">Phone</button><button data-w="834" aria-pressed="false">Tablet</button><button data-w="1440" aria-pressed="true">Laptop</button><button data-w="2560" aria-pressed="false">Wall</button></div><button class="pbtn" id="rfplay" type="button" data-state="play" aria-label="Play the screen sweep"><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.8v10.4L13 8z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3h2.8v10H4zM9.2 3H12v10H9.2z"/></svg><svg class="i-back" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.6v8.8L2.2 8zM14 3.6v8.8L8.2 8z"/></svg><span>Play</span></button>
       <p class="rf-read"><b id="rfw">1,440</b> px · <span id="rfc">4 columns</span></p>
     </div>
     <input type="range" id="rfr" min="360" max="2560" step="2" value="1440" aria-label="Screen width in pixels">
@@ -297,7 +312,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
   </div>
   <div class="panel rise" style="--d:2">
     <p class="ph"><b>Zoom in</b><span>click or scroll to zoom · <output id="zmo">1×</output></span></p>
-    <input type="range" id="zmr" min="0" max="1" step="0.001" value="0" aria-label="Zoom level">
+    <div class="zm-row"><button class="pbtn" id="zplay" type="button" data-state="play" aria-label="Play the zoom"><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.8v10.4L13 8z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3h2.8v10H4zM9.2 3H12v10H9.2z"/></svg><svg class="i-back" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.6v8.8L2.2 8zM14 3.6v8.8L8.2 8z"/></svg><span>Play</span></button><input type="range" id="zmr" min="0" max="1" step="0.001" value="0" aria-label="Zoom level"></div>
     <div class="zm-pair">
       <figure>
         <div class="zm-win"><svg class="zm-in" id="zv" viewBox="0 0 200 150" role="img" aria-label="Line chart of requests per second, rising to 1.24 thousand">
@@ -500,7 +515,8 @@ out vec4 oS;
 out vec4 oA;
 out vec4 oH;
 out vec4 oL;
-uniform float uN,uT,uS,uAsp,uWide,uDt,uInit,uAge,uFrame,uPtrOn,uDown,uGrabStart,uCharge,uArcP,uArcS;
+uniform float uN,uT,uSa,uSb,uSf,uAsp,uWide,uDt,uInit,uAge,uFrame,uPtrOn,uDown,uGrabStart,uCharge,uArcP,uArcS;
+uniform float uRfPh;
 uniform float uTrailLen,uTrailF,uBoom,uBang,uHA,uHB,uHP,uHD,uEnergy,uFocus,uKB,uRad,uZoom,uZpx,uSweep,uRfN;
 uniform int uMode,uPress,uSys,uASteps;
 uniform float uAP,uAH,uAS,uAV,uReseed;
@@ -513,7 +529,7 @@ uniform vec3 uBar;
 uniform sampler2D uTxt,uHd;
 uniform float uMagic,uWarp,uPour,uGrow;
 uniform vec2 uTilt;
-const float DIM[10]=float[10](.62,1.,.85,1.,.9,.9,.85,1.,.5,1.);
+const float DIM[10]=float[10](.62,1.,.85,1.,1.,.9,.85,1.,.5,1.);
 const vec2 PL[9]=vec2[9](vec2(14.,118.),vec2(36.,114.),vec2(58.,120.),vec2(80.,104.),vec2(102.,108.),vec2(124.,94.),vec2(146.,98.),vec2(168.,84.),vec2(186.,80.));
 float gCP,gSZ,gScr,gPin,gSpd,gKin;
 vec3 gAtt;
@@ -559,7 +575,7 @@ vec4 form(int k,float i,float u,vec4 r,float t){
       float W=floor(sqrt(ns*1.6)),H=floor(ns/W);
       vec2 g=vec2(mod(i,W),floor(i/W))/vec2(max(W-1.,1.),max(H-1.,1.))-.5,q=g*vec2(5.4,3.4);
       float e=1.+uEnergy*2.4;
-      float y=.12*sin(q.x*2.1+t*1.25)*cos(q.y*1.8-t*.8)+.07*e*sin(length(q-vec2(.8,.2))*4.4-t*2.8)*exp(-.18*length(q));
+      float y=.12*sin(q.x*2.1+t*.62)*cos(q.y*1.8-t*.4)+.07*e*sin(length(q-vec2(.8,.2))*4.4-t*1.3)*exp(-.18*length(q));
       float fx=1.-smoothstep(.36,.5,abs(g.x)),fz=1.-smoothstep(.34,.5,abs(g.y));
       return vec4(rX(.36)*vec3(q.x,y,q.y)*mix(.62,1.,uWide)+vec3(0.,-.95,-.2),fx*fz);
     }
@@ -601,16 +617,14 @@ vec4 form(int k,float i,float u,vec4 r,float t){
     for(int q=0;q<19;q++){if(r.x>uRfC[q/4][q%4])j=q+1;}
     vec4 R=uRf[j];float ty=uRfT[j/4][j%4];
     vec2 h=abs(vec2(R.z-R.x,R.y-R.w))*.5,c=vec2(R.x+R.z,R.y+R.w)*.5,q;
+    bool pk=r.w>.962;
     if(ty>.5)q=(r.yz*2.-1.)*h;
     else{
-      float L=4.*(h.x+h.y),d=r.y*L;
-      if(d<2.*h.x)q=vec2(d-h.x,h.y);
-      else if(d<2.*h.x+2.*h.y)q=vec2(h.x,h.y-(d-2.*h.x));
-      else if(d<4.*h.x+2.*h.y)q=vec2(h.x-(d-2.*h.x-2.*h.y),-h.y);
-      else q=vec2(-h.x,-h.y+(d-4.*h.x-2.*h.y));
-      q+=(r.zw-.5)*.005;
+      float rad=min(j==0?mix(.012,.085,uRfPh):.012,min(h.x,h.y)*.8);
+      q=rrect(fract(r.y+t*(pk?.11:.015)),h,rad)+(r.zw-.5)*.005;
     }
-    gScr=1.;gSZ=.8;if(ty>.5)gCP=r.w;
+    gScr=1.;gSZ=.85;if(ty>.5)gCP=r.w;
+    if(pk&&ty<=.5){gCP=2.;gSZ=1.5;}
     return vec4(c+q,0.,(ty>.5?.7:1.)*step(.5,uRfN));
   }
   if(k==6){
@@ -629,22 +643,29 @@ vec4 form(int k,float i,float u,vec4 r,float t){
   if(k==5){
     if(r.w>=.32){
       vec3 f=(vec3(hf(uint(i)*31u+5u),hf(uint(i)*47u+9u),hf(uint(i)*59u+3u))-.5)*vec3(7.,4.3,3.);
-      f.xy+=.07*vec2(sin(t*.31+r.x*TAU),cos(t*.27+r.y*TAU));
-      vec3 c0=vec3(uSrcC,0.);
-      f=c0+(f-c0)*(1.-exp(-uBoom*4.5));
+      f.xy+=.15*vec2(sin(t*.55+r.x*TAU),cos(t*.47+r.y*TAU));
+      vec3 c0=vec3(uSrcC,0.),d0=f-c0;
+      float tb=uBoom,g=1.-exp(-tb*6.5)*cos(tb*7.);
+      if(tb<=0.){float a=t*2.6+r.x*.4;d0.xy=mat2(cos(a),sin(a),-sin(a),cos(a))*d0.xy;}
+      f=c0+d0*(.035+.965*g);
+      if(r.w<.37){
+        float a=hf(uint(i)*83u+7u)*TAU,R=tb*5.5+(hf(uint(i)*89u+2u)-.5)*.06;
+        gCP=2.;gSZ=1.25;gKin=2.;
+        return vec4(c0+vec3(cos(a)*R*1.15,sin(a)*R*.8,0.),step(.001,tb)*max(0.,1.-tb*1.25)*.95);
+      }
       vec2 fw=f.xy*3.7/(3.7-f.z);
       float inP=step(uAvoid.x,fw.x)*step(fw.x,uAvoid.z)*step(uAvoid.w,fw.y)*step(fw.y,uAvoid.y);
       float pc=hf(uint(i)*71u+1u);
-      gCP=pc<.45?0.:(pc<.8?1.:2.);gSZ=.95;
-      return vec4(f,.62*(1.-.68*inP));
+      gCP=mix(2.,pc<.45?0.:(pc<.8?1.:2.),smoothstep(.05,.75,tb));gSZ=.95+.55*exp(-tb*4.);
+      return vec4(f,.62*(1.-.68*inP)*(1.+.7*exp(-tb*5.))*(.78+.22*sin(t*2.4+r.z*TAU)));
     }
     int v=int(r.x*4.999);
     float li=uSrcL[v/4][v%4],sc=uSrc.w;
     vec2 an=vec2(uSrc.x,uSrc.y-li*uSrc.z),q;
     float al=step(-.5,li);
     if(v<3){q=vec2(r.y*70.,(r.z-.5)*12.)*sc;gCP=float(v);}
-    else if(v==3){vec2 h=vec2(36.,10.)*sc;q=rrect(r.y,h,min(uRad*sc,h.y))+vec2(36.*sc,0.)+(r.zw-.5)*.004;}
-    else{float tt=t*2.2-r.y*.9;q=vec2(35.+33.*sin(tt),(r.z-.5)*5.*(1.-r.y))*sc;al*=1.-r.y*.8;gCP=2.;}
+    else if(v==3){vec2 h=vec2(26.,22.)*sc;q=rrect(r.y,h,min(uRad*sc,h.y))+vec2(26.*sc,-12.*sc)+(r.zw-.5)*.004;gCP=r.w;}
+    else{float tt=t*2.6-r.y*1.3;q=vec2(136.+56.*sin(tt),(r.z-.5)*6.*(1.-r.y))*sc;al*=1.-r.y*.85;gCP=2.;}
     q.y+=.0015*sin(t*3.+r.x*40.);
     gScr=1.;gSZ=.8;
     return vec4(an+q,0.,al);
@@ -700,7 +721,7 @@ void main(){
   float i=float(gl_VertexID),u=(i+.5)/uN;
   vec4 r=vec4(hf(id),hf(id+7919u),hf(id*3u+104729u),hf(id*7u+15485863u));
   float t=uT;
-  float sa=clamp(floor(uS),0.,9.),sb=min(sa+1.,9.),f=clamp(uS-sa,0.,1.);
+  float sa=clamp(uSa,0.,9.),sb=clamp(uSb,0.,9.),f=clamp(uSf,0.,1.);
   float st=clamp(f*1.7-r.w*.7,0.,1.);st=st*st*(3.-2.*st);
   int ka=int(sa),kb=int(sb);
   vec3 att0=aA.xyz;
@@ -742,25 +763,48 @@ void main(){
     fsz=.85;cpc=r.y>.93?2.:r.y;k=110.;ze=.75;
   }
   Fo+=vec2(uTilt.x,-uTilt.y)*3.5;
+  float sG=0.;vec2 sV=vec2(0.);
   if(uMode==0){
-    /* liquid stir: orbs in the brush are carried with the hand and part around it, instead of being kicked */
-    float q=max(0.,1.-d/.38),w=on*q*q*(3.-2.*q),sv=length(uPtrV);
-    vec2 nr=(pos-ps)/(d+1e-4);
-    Fo+=(uPtrV*.7+nr*sv*.45-vel)*w*5.;
-    dis=max(dis,min(1.,w*sv*.6));
-  }else if(uMode==1){
-    float R=.46,w=on*max(0.,1.-d/R);
-    Fo+=(ps-pos)*w*3.;heat=max(heat,w*w*.18);
-    if(mod(i,uArcS)<.5&&d<R&&d>R*.25&&on>.05){uint ii=uint(i/uArcS);float ph=uT*.9+hf(ii*131u+17u);
-      if(hf(ii*911u+uint(floor(ph))*7919u)<uArcP){float lf=sin(3.14159265*fract(ph));heat=max(heat,.9*lf);Fo+=(ps-pos)*14.*(1.-d/R)*lf;}}
-  }else if(uMode==2&&r.z<.12&&on>.01){
-    float v=r.y,fx=min(v*14.+1.-uTrailF,14.999);int j0=int(fx),j1=j0+1;
+    /* stir: a slow hand parts the orbs like water; a fast one hits them. The hit carries orbs along and
+       throws them sideways, most get a modest knock and a few take most of it, like spray */
+    float sv=length(uPtrV),hit=smoothstep(1.2,4.5,sv);
+    vec2 pa=ps-uPtrV*uDt,ba=ps-pa,cp=pa+ba*clamp(dot(pos-pa,ba)/max(dot(ba,ba),1e-8),0.,1.),rl=pos-cp;
+    float ds=length(rl),q=max(0.,1.-ds/mix(.17,.13,hit)),w=on*q*q*(3.-2.*q);
+    vec2 nr=rl/(ds+1e-4);
+    float m=pow(hf(id*101u+7u),6.);
+    vec2 fv=uPtrV*(.55-.35*hit)+nr*sv*(.4*(1.-hit)+hit*(.12+1.5*m));
+    float fm=length(fv);if(fm>7.)fv*=7./fm;
+    sG=w*(5.+20.*hit);sV=fv;
+    dis=max(dis,min(1.,w*sv*.6));heat=max(heat,w*hit*m*.9);
+  }else if(uMode==1&&r.z<.11&&on>.01){
+    /* ferrofluid: a tenth of the orbs gather at the pointer as a spiky blob of liquid metal */
+    float al2=r.y,mv=length(uPtrV),calm=1.-smoothstep(.2,2.5,mv);
+    vec2 p0;
+    if(al2<.28){
+      float a=hf(id*41u+3u)*TAU,rr=sqrt(al2/.28)*(.07+.008*sin(a*13.+t*2.));
+      p0=vec2(cos(a),sin(a))*rr-uPtrV*.006;
+    }else{
+      float sp=floor(r.x*26.),inner=mod(sp,2.),s=pow((al2-.28)/.72,.85);
+      float th=sp/26.*TAU+t*.16+.18*sin(t*.7+sp*1.9);
+      float L=(.1+.09*calm)*mix(1.,.5,inner)*(.85+.28*sin(t*2.1+sp*2.7))*(1.+.35*sin(t*9.+sp*2.3)*smoothstep(.4,3.,mv));
+      vec2 dr=vec2(cos(th),sin(th)),nm=vec2(-dr.y,dr.x);
+      p0=dr*(.06+L*s)+nm*.034*pow(1.-s,1.5)*(r.w*2.-1.)-uPtrV*.022*s*s;
+    }
+    tgt=mix(tgt,ps+p0,on);k=mix(k,95.,on);ze=mix(ze,.5,on);al=max(al,.95*on);fsz=.8;
+    cpo=mix(.2,2.,smoothstep(.62,1.,al2));heat=max(heat,on*smoothstep(.85,1.,al2)*.55);
+  }else if(uMode==2&&r.z<.2&&on>.01){
+    /* murmuration: the flock is a thin sheet of birds folded in 3D. Where it turns edge-on
+       the birds pile up into the dark bands real murmurations show */
+    float v=pow(r.y,2.)*.3,fx=min(v*14.+1.-uTrailF,14.999);int j0=int(fx),j1=j0+1;
     vec2 a0=(j0%2==0)?uTrail[j0/2].xy:uTrail[j0/2].zw,a1=(j1%2==0)?uTrail[j1/2].xy:uTrail[j1/2].zw;
-    vec2 tn=a1-a0;float tl=length(tn);vec2 nr=tl>1e-4?vec2(-tn.y,tn.x)/tl:vec2(0.,1.);
-    vec2 rib=mix(a0,a1,fract(fx))+nr*(.012+.06*v)*(r.x*2.-1.)*(.6+.4*sin(v*9.-t*5.));
-    float ang=v*TAU+t*.8;vec2 halo=ps+vec2(cos(ang),sin(ang))*(.11+.025*sin(t*2.+v*12.)+(r.x-.5)*.02);
-    tgt=mix(tgt,mix(halo,rib,smoothstep(.04,.18,uTrailLen)),on);
-    k=mix(k,70.,on);ze=mix(ze,.6,on);al=max(al,.9*on);fsz=1.1;cpo=2.-v*2.;
+    float th=hf(id*61u+1u)*TAU,rh=sqrt(hf(id*67u+2u))*(.85+.16*sin(3.*th+t*.8)+.1*sin(5.*th-t*1.3));
+    float u=rh*cos(th),w=rh*sin(th);
+    vec3 S=vec3(u*1.45,w*.8+.32*sin(u*2.2+t*1.1),.5*sin(w*2.5-t*.9)+.4*cos(u*1.7+t*.7));
+    float ya=t*.35,tl=.55*sin(t*.23);
+    S=vec3(S.x*cos(ya)+S.z*sin(ya),S.y,-S.x*sin(ya)+S.z*cos(ya));
+    S=vec3(S.x,S.y*cos(tl)-S.z*sin(tl),S.y*sin(tl)+S.z*cos(tl));
+    tgt=mix(tgt,mix(a0,a1,fract(fx))+S.xy*.28,on);k=mix(k,30.,on);ze=mix(ze,.6,on);al=max(al,.72*on);
+    fsz=.62+.2*(S.z+1.);cpo=1.15+S.z*.7;
   }else if(uMode==3){
     vec2 q=ps-pos;float dq=length(q)+1e-4;
     if(dq<.5){
@@ -796,8 +840,9 @@ void main(){
   k*=mix(.04,1.,smoothstep(r.w*1.2,r.w*1.2+.8,uAge));
   float c=2.*ze*sqrt(k);
   vel+=(k*(tgt-pos)-c*(vel-tv)+Fo)*uDt;
+  vel=mix(vel,sV,1.-exp(-sG*uDt));
   pos+=vel*uDt;
-  if(abs(uWarp)>.01&&mix(kA,kB,st)>.5){vel=clamp((tgt-aS.xy)/max(uDt,.004),vec2(-8.),vec2(8.));pos=tgt;}
+  if((abs(uWarp)>.01&&mix(kA,kB,st)>.5)||mix(kA,kB,st)>1.5){vel=clamp((tgt-aS.xy)/max(uDt,.004),vec2(-8.),vec2(8.));pos=tgt;}
   float sp=length(vel);
   heat=max(heat*exp(-uDt*2.2),dis*(.14+.7*smoothstep(.6,3.,sp)));
   if(!(abs(pos.x)<60.&&abs(pos.y)<60.&&sp<400.)){pos=tg;vel=vec2(0.);}
@@ -941,7 +986,15 @@ track.innerHTML=names.map((n,i)=>`<li><button aria-label="Slide ${i+1}: ${n}"><i
 const segs=$$('button',track),segI=segs.map(b=>b.firstElementChild);
 const W=()=>deck.clientWidth||1;
 function jump(x){deck.style.scrollBehavior='auto';deck.scrollLeft=x;deck.style.scrollBehavior='';}
-function go(i,instant){tgt=clamp(i,0,N-1);if(instant||rm.matches){jump(tgt*W());prog=false;}else{prog=true;deck.scrollTo({left:tgt*W(),behavior:'smooth'});}}
+/* what is on screen: a blend from slide VA to VB by VF. Normally it follows the scroll position;
+   a jump of more than one slide blends straight across instead of passing every slide on the way */
+let VA=0,VB=0,VF=0,JMP=null,jumpT=0;
+const vis=i=>(i===VA?1-VF:0)+(i===VB?VF:0);
+function go(i,instant){tgt=clamp(i,0,N-1);if(instant||rm.matches){JMP=null;jump(tgt*W());prog=false;return;}
+  const here=JMP?(VF>.5?JMP.b:JMP.a):Math.round(sS);
+  if(JMP||Math.abs(tgt-here)>1){if(tgt===here&&!JMP)return;JMP={a:here,b:tgt,t0:performance.now(),D:950};prog=true;deck.classList.add('jumping');clearTimeout(jumpT);
+    jumpT=setTimeout(()=>{jump(tgt*W());sT=tgt;deck.classList.remove('jumping');},170);}
+  else{prog=true;deck.scrollTo({left:tgt*W(),behavior:'smooth'});}}
 function step(d){go((prog?tgt:Math.round(deck.scrollLeft/W()))+d);}
 deck.addEventListener('scroll',()=>{sT=deck.scrollLeft/W();if(Math.abs(sT-cur)>.3)root.classList.add('moved');clearTimeout(settleT);settleT=setTimeout(()=>{prog=false;tgt=Math.round(deck.scrollLeft/W());},160);},{passive:true});
 segs.forEach((b,i)=>b.addEventListener('click',()=>go(i)));
@@ -1011,7 +1064,7 @@ addEventListener('pointermove',e=>{
   P.px=e.clientX;P.py=e.clientY;P.last=now;P.active=now;P.touch=e.pointerType==='touch';
   P.tx=e.clientX/innerWidth*2-1;P.ty=1-e.clientY/innerHeight*2;
 },{passive:true});
-const MOVE=['Stir','Plasma','Swarm','Black hole'],PRESS=['Grab','Charge','Pulse'],PM={move:0,press:0};
+const MOVE=['Stir','Ferrofluid','Murmuration','Black hole'],PRESS=['Grab','Charge','Pulse'],PM={move:0,press:0};
 const PR={down:false,mode:0,start:false,gx:0,gy:0,charge:0,burst:false,bx:0,by:0,bs:0};
 const EM={x:0,y:0,until:0},EMRATE=26,TRL=new Float32Array(32),T4=new Float32Array(32);let trlT=0,CHW=8.7;
 const NOPRESS='button,input,textarea,select,a,label,dialog,summary,.mk,.dock,p,h2,h3,li,dt,dd,th,td,figcaption,output,code,pre,.kpi,.ms-note,.ms-k';
@@ -1036,13 +1089,15 @@ function release(){
 addEventListener('pointerup',release);addEventListener('pointercancel',release);addEventListener('blur',release);
 function kickWorld(wx,wy,s){const a=innerWidth/innerHeight;PR.burst=true;PR.bx=wx*1.7/3.7/a;PR.by=wy*1.7/3.7;PR.bs=s;}
 function kickOnArrive(i,was){
+  {const at=$('.atmo');if(at)at.classList.toggle('hot',ids[i]==='source');}
+  if(ids[i]==='reflow'&&!rm.matches&&i!==was)setTimeout(()=>{if(ids[cur]==='reflow')rfStart();},1400);
   if(i===was||!fieldOK)return;
   if(ids[i]==='play')setTimeout(()=>{if(onPlay()){const a=innerWidth/innerHeight,w=clamp((a-.9)/.5,0,1);kickWorld(.98*w,-.62*(1-w),1.1);}},250);
-  if(ids[i]==='source')setTimeout(()=>{if(ids[cur]==='source')kickWorld(GEO.sc[0],GEO.sc[1],1.2);},300);
+  if(ids[i]==='source')setTimeout(()=>{if(ids[cur]==='source')kickWorld(GEO.sc[0],GEO.sc[1],2.2);},420);
 }
 
 /* ---------- the playground slide: pick how the orbs answer ---------- */
-const TIPM=['Stir: drag your pointer through the orbs like a finger through water.','Plasma: bring your pointer close and arcs of light reach for it.','Swarm: a flock peels off and follows your pointer. Stop, and it circles you.','Black hole: your pointer pulls the stars into orbit. Move away and they slingshot home.'];
+const TIPM=['Stir: drag your pointer through the orbs like a finger through water.','Ferrofluid: your pointer is a magnet. Orbs gather into spiky liquid metal that ripples as you move.','Murmuration: a flock lifts off and follows your pointer, folding and rolling like starlings.','Black hole: your pointer pulls the stars into orbit. Move away and they slingshot home.'];
 const TIPP=['Press and drag to pull out a tidal tail; let go and it snaps back.','Hold to gather a glowing core, then let go to burst it.','Click to send a shockwave.'];
 function setMode(g,v){
   PM[g]=v;
@@ -1063,7 +1118,7 @@ document.documentElement.addEventListener('pointerleave',()=>{P.active=-1e9;});
 
 /* ---------- the sculpture: 30,000 particles with momentum, simulated on the GPU ---------- */
 const cv=$('#field'),MAXP=30000,ARCS=15,ARCP=.0065,TRAIL=.05;
-let bloomOn=true;const PF=[];
+let bloomOn=true,FLASH=0;const PF=[];
 let gl=null,G={},fieldOK=false,cStr=['#3ef0ff','#8c6bff'],ping=0,needInit=true,initAt=0,trailOK=false,FB=null,FBT=null,fbW=0,fbH=0,dprUsed=1;
 const TXT=new Float32Array(256*128*4);
 const cx2=Object.assign(document.createElement('canvas'),{width:1,height:1}).getContext('2d',{willReadFrequently:true});
@@ -1073,10 +1128,11 @@ function readTheme(){
   const cs=getComputedStyle(root),prev=COLT.map(c=>c.slice());
   ['--c1','--c2','--c3'].forEach((n,i)=>{const v=cs.getPropertyValue(n).trim()||'#fff';COLT[i]=rgb(v);if(i<2)cStr[i]=v;});
   speed=clamp(parseFloat(cs.getPropertyValue('--speed'))||1,0,4);
+  {const at=$('.atmo');if(at)['--c1','--c2','--c3'].forEach((n,i)=>at.style.setProperty('--g'+(i+1),cs.getPropertyValue(n).trim()));}
   if(fieldOK&&frames>10&&!rm.matches&&COLT.some((c,i)=>c.some((v,j)=>Math.abs(v-prev[i][j])>.004))){for(let i=0;i<3;i++){OLDC[i]=COLS[i].slice();COLS[i]=COLT[i].slice();}CW.pend=true;}
 }
 const LT={};
-function latch(id,d){const k=ids.indexOf(id),now=performance.now();if(Math.abs(sS-k)>=.999){LT[id]=0;return 0;}if(ids[cur]===id&&!LT[id])LT[id]=now;return LT[id]?Math.max(0,(now-LT[id]-d)/1000):0;}
+function latch(id,d){const k=ids.indexOf(id),now=performance.now();if(vis(k)<.001){LT[id]=0;return 0;}if(ids[cur]===id&&!LT[id])LT[id]=now;return LT[id]?Math.max(0,(now-LT[id]-d)/1000):0;}
 const sinceIn=(id,d)=>ids[cur]===id?Math.max(0,(performance.now()-entered[cur]-d)/1000):0;
 const HEAD='#version 300 es\nprecision highp float;\nprecision highp int;\nprecision highp sampler2D;\n';
 function mkProg(vs,fs,vary){
@@ -1153,7 +1209,7 @@ function formUniforms(S,dt){
   u1(S,'uEnergy',energy);u1(S,'uFocus',focusCol);u1v(S,'uScore',scores);u1v(S,'uBX',BX);u3v(S,'uBar',BAR);
   u4v(S,'uLv',GEO.lv);u4v(S,'uFT',GEO.ft);u4v(S,'uPS',GEO.ps);u4v(S,'uRf',GEO.rf);u4v(S,'uRfC',GEO.rfc);u4v(S,'uRfT',GEO.rft);u1(S,'uRfN',GEO.rfn);
   u4v(S,'uZw',GEO.zw);u2(S,'uZo',GEO.zo[0],GEO.zo[1]);u1(S,'uZoom',GEO.zz);u1(S,'uZpx',GEO.zpx);u4v(S,'uSrc',GEO.src);u4v(S,'uSrcL',GEO.srcl);u1(S,'uRad',GEO.rad);
-  u1(S,'uBoom',sinceIn('source',300));u1(S,'uBang',sinceIn('play',250));u2(S,'uSrcC',GEO.sc[0],GEO.sc[1]);u4v(S,'uAvoid',GEO.av);u1(S,'uWarp',ids[cur]==='text'&&!rm.matches?zoomWarp(dt):0);u1(S,'uPour',rm.matches?99:latch('weight',150));u1(S,'uGrow',rm.matches?99:latch('compare',200));u4v(S,'uWt',GEO.wt);u1(S,'uKB',GEO.kb);u1(S,'uSweep',sweepX());
+  {const tb=latch('source',420);FLASH=tb>0&&!rm.matches?Math.exp(-tb*6):0;u1(S,'uBoom',tb);}u1(S,'uRfPh',clamp((900-(+rfr.value))/400,0,1));u1(S,'uBang',sinceIn('play',250));u2(S,'uSrcC',GEO.sc[0],GEO.sc[1]);u4v(S,'uAvoid',GEO.av);u1(S,'uWarp',ids[cur]==='text'&&!rm.matches?zoomWarp(dt):0);u1(S,'uPour',rm.matches?99:latch('weight',150));u1(S,'uGrow',rm.matches?99:latch('compare',200));u4v(S,'uWt',GEO.wt);u1(S,'uKB',GEO.kb);u1(S,'uSweep',sweepX());
 }
 function drawArcs(asp,on,h,dpr){
   const A=G.arc;gl.useProgram(A.p);
@@ -1168,7 +1224,7 @@ function drawField(dt){
   const asp=w/h,now=performance.now(),on=ptrOn*ptrOn*(3-2*ptrOn),st=Math.max(dt,.001);
   if(needInit)initAt=now;
   const S=G.sim;gl.useProgram(S.p);
-  u1(S,'uN',NP);u1(S,'uT',T);u1(S,'uS',clamp(sS,0,N-1));u1(S,'uAsp',asp);u1(S,'uWide',clamp((asp-.9)/.5,0,1));
+  u1(S,'uN',NP);u1(S,'uT',T);u1(S,'uSa',VA);u1(S,'uSb',VB);u1(S,'uSf',VF);u1(S,'uAsp',asp);u1(S,'uWide',clamp((asp-.9)/.5,0,1));
   u1(S,'uDt',st);u1(S,'uInit',needInit?1:0);u1(S,'uAge',(now-initAt)/1000);u1(S,'uFrame',frames%65536);
   modeUniforms(S,asp,on,now);formUniforms(S,st);
   gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,G.hd);ui(S,'uHd',2);u1(S,'uMagic',rm.matches||!HDOK?0:1);
@@ -1191,14 +1247,13 @@ function drawField(dt){
   if(CW.pend){CW.pend=false;CW.t0=now;const em=now<EM.until+400;CW.x=em?EM.x:GEO.sc[0]*1.7/3.7/asp;CW.y=em?EM.y:GEO.sc[1]*1.7/3.7;}
   {const cr=(now-CW.t0)/1000*3.2;u4(D,'uCW',CW.x*asp,CW.y,cr,cr<6?1:0);}
   gl.bindVertexArray(G.vDraw[ping]);gl.drawArrays(gl.POINTS,0,NP);
-  if(moveMode()===1&&on>.05)drawArcs(asp,on,h,dpr);
   if(tr){
     const qw=Math.max(1,w>>2),qh=Math.max(1,h>>2),B=G.blur;gl.disable(gl.BLEND);gl.bindVertexArray(G.vNone);
     if(bloomOn){gl.useProgram(B.p);u2(B,'uInv',1/qw,1/qh);
     gl.bindFramebuffer(gl.FRAMEBUFFER,G.bf[0]);gl.viewport(0,0,qw,qh);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,FBT);ui(B,'uSrc',1);u2(B,'uDir',1.5/qw,0);gl.drawArrays(gl.TRIANGLES,0,3);
     gl.bindFramebuffer(gl.FRAMEBUFFER,G.bf[1]);gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,G.bt[0]);ui(B,'uSrc',4);u2(B,'uDir',0,1.5/qh);gl.drawArrays(gl.TRIANGLES,0,3);}
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);gl.useProgram(G.blit.p);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,FBT);ui(G.blit,'uTex',1);
-    gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,G.bt[1]);ui(G.blit,'uBloom',4);u2(G.blit,'uInvF',1/w,1/h);u1(G.blit,'uBk',bloomOn?.85:0);gl.drawArrays(gl.TRIANGLES,0,3);gl.activeTexture(gl.TEXTURE0);
+    gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,G.bt[1]);ui(G.blit,'uBloom',4);u2(G.blit,'uInvF',1/w,1/h);u1(G.blit,'uBk',bloomOn?.85+.3*vis(5)+1.5*FLASH:0);gl.drawArrays(gl.TRIANGLES,0,3);gl.activeTexture(gl.TEXTURE0);
   }
   gl.bindVertexArray(null);
 }
@@ -1290,7 +1345,7 @@ function hdGeom(){
   if(gl&&G.hd){gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,G.hd);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,256,160,gl.RGBA,gl.FLOAT,HD);gl.activeTexture(gl.TEXTURE0);}
 }
 const sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
-function headlines(){const on=fieldOK&&HDOK&&!rm.matches;slides.forEach((s,i)=>{const v=on?1-sm(.02,.08,Math.abs(sS-i)):1;if(Math.abs(v-(s._hv??-1))>.01){s._hv=v;s.style.setProperty('--hv',v.toFixed(2));}});}
+function headlines(){const on=fieldOK&&HDOK&&!rm.matches;slides.forEach((s,i)=>{const v=on?1-sm(.02,.08,(1-vis(i))):1;if(Math.abs(v-(s._hv??-1))>.01){s._hv=v;s.style.setProperty('--hv',v.toFixed(2));}});}
 const TILT={x:0,y:0,tx:0,ty:0};let askedTilt=false;
 addEventListener('deviceorientation',e=>{if(e.gamma==null||e.beta==null)return;TILT.tx=clamp(e.gamma/35,-1,1);TILT.ty=clamp((e.beta-45)/35,-1,1);},{passive:true});
 addEventListener('touchend',()=>{if(askedTilt)return;askedTilt=true;const D=window.DeviceOrientationEvent;if(D&&typeof D.requestPermission==='function')D.requestPermission().catch(()=>{});},{passive:true});
@@ -1327,7 +1382,7 @@ function attr(){
 function setSys(i,s){AT.sys=i;apr.value=s??ADEF[i];const S=SYS[i],p=atP(i,+apr.value);AT.ps=p;AT.cs=S.c(p);AT.ss=S.s(p);AT.reseed=true;AT.warm=7;attr();}
 [apr,aspd].forEach(el=>el.addEventListener('input',attr));
 $$('.sys button').forEach(b=>b.addEventListener('click',()=>setSys(+b.dataset.s)));
-$('#kshuf').addEventListener('click',()=>{let i;do{i=Math.floor(Math.random()*4);}while(i===AT.sys);const[a,b]=[[.55,.95],[.5,1],[.45,.85],[.2,.8]][i];setSys(i,(a+Math.random()*(b-a)).toFixed(3));});
+$('#kshuf').addEventListener('click',()=>{let i;do{i=Math.floor(Math.random()*4);}while(i===AT.sys);const[a,b]=[[.55,.95],[.5,1],[.45,.85],[.2,.8]][i];aspd.value=(.5+Math.random()*1.7).toFixed(2);setSys(i,(a+Math.random()*(b-a)).toFixed(3));});
 
 /* ---------- 3 · live telemetry ---------- */
 const FT=new Float32Array(150),PS=new Float32Array(150);let fi=0,teleT=0;
@@ -1373,6 +1428,25 @@ function reflow(w){
 }
 rfr.addEventListener('input',()=>reflow(+rfr.value));
 presets.forEach(b=>b.addEventListener('click',()=>{rfr.value=b.dataset.w;reflow(+b.dataset.w);}));
+/* auto-play: sweep the screen through the presets on its own, until someone takes the controls */
+const rfplay=$('#rfplay'),RFK=[834,390,834,1440,2560,1440];let rfRun=0;
+function rfState(on){rfplay.dataset.state=on?'pause':'play';rfplay.querySelector('span').textContent=on?'Pause':'Play';rfplay.setAttribute('aria-label',on?'Pause the screen sweep':'Play the screen sweep');}
+function rfStop(){if(rfRun)cancelAnimationFrame(rfRun);rfRun=0;rfState(false);}
+function rfStart(){
+  if(rfRun)return;rfState(true);
+  let a=+rfr.value,ki=0,t0=performance.now();const MV=1500,HD=1300;
+  const f=now=>{
+    if(ids[cur]!=='reflow'){rfStop();return;}
+    let el=now-t0;if(el>MV+HD){a=RFK[ki];ki=(ki+1)%RFK.length;t0=now;el=0;}
+    const b=RFK[ki],p=rm.matches?1:Math.min(1,el/MV),e=p*p*(3-2*p),w=Math.round((a+(b-a)*e)/2)*2;
+    if(+rfr.value!==w){rfr.value=w;reflow(w);}
+    rfRun=requestAnimationFrame(f);
+  };
+  rfRun=requestAnimationFrame(f);
+}
+rfplay.addEventListener('click',()=>{rfRun?rfStop():rfStart();});
+rfr.addEventListener('input',rfStop);presets.forEach(b=>b.addEventListener('click',rfStop));
+
 
 /* ---------- 5 · zoom ---------- */
 /* zoom: the vector side stays sharp at any depth, the screenshot side turns to mush */
@@ -1436,6 +1510,7 @@ function zoomTo(z,ax,ay,k){
   ZCX=clamp(ax+(ZCX-ax)*q,h,1-h);ZCY=clamp(ay+(ZCY-ay)*q,h,1-h);ZZ=z;
   if(ZZ<1.0005)ZA=null;
   zmr.value=String(Math.log(ZZ)/Math.log(ZMAX));fill(zmr);zRender();
+  if(!zpRun)zpState(ZZ>ZMAX*.98?'back':'play');
 }
 function zoomAnim(z1,ax,ay){
   const id=++zAnimId,z0=ZZ,t0=performance.now(),D=460;z1=clamp(z1,1,ZMAX);
@@ -1467,11 +1542,33 @@ function zoomWarp(dt){
   return Math.abs(zWarp)<.004?0:zWarp;
 }
 fill(zmr);
+/* play: dive all the way into the hidden text on its own, so a presenter can keep talking */
+const zplay=$('#zplay');let zpRun=0;
+function zpState(s){zplay.dataset.state=s;const l={play:['Play','Play the zoom'],pause:['Pause','Pause the zoom'],back:['Zoom out','Zoom back out']}[s];zplay.querySelector('span').textContent=l[0];zplay.setAttribute('aria-label',l[1]);}
+function zpStop(){if(zpRun)cancelAnimationFrame(zpRun);zpRun=0;zpState(ZZ>ZMAX*.98?'back':'play');}
+function zpGo(to){
+  const v0=+zmr.value;if(Math.abs(to-v0)<.002){zpStop();return;}
+  if(to>v0)ZA=null;
+  const a=ZA||zSecret;zAnimId++;
+  if(rm.matches){const z=Math.pow(ZMAX,to);zoomTo(z,a[0],a[1],z>ZZ?1.35:1);zpStop();return;}
+  const D=to>v0?5200*(to-v0):1800*(v0-to),t0=performance.now();
+  if(zpRun)cancelAnimationFrame(zpRun);zpState('pause');
+  const f=now=>{
+    if(ids[cur]!=='text'){zpRun=0;zpStop();return;}
+    const p=Math.min(1,(now-t0)/Math.max(D,1)),e=p<.5?2*p*p:1-Math.pow(2-2*p,2)/2,z=Math.pow(ZMAX,v0+(to-v0)*e);
+    zoomTo(z,a[0],a[1],z>ZZ?1.35:1);
+    if(p<1)zpRun=requestAnimationFrame(f);else{zpRun=0;zpStop();}
+  };
+  zpRun=requestAnimationFrame(f);
+}
+zplay.addEventListener('click',()=>{if(zpRun){zpStop();return;}zpGo(ZZ>ZMAX*.98?0:1);});
+zmr.addEventListener('input',()=>{if(zpRun)zpStop();});
+$$('.zm-win').forEach(w=>{w.addEventListener('wheel',()=>{if(zpRun)zpStop();},{passive:true});w.addEventListener('pointerdown',()=>{if(zpRun)zpStop();});});
 
 
 /* ---------- 6 · theme as code ---------- */
 const THEMES={plasma:['#3ef0ff','#8c6bff','#c6ff3e','14px','1'],ember:['#ff8a3d','#ff3d6e','#ffd23d','4px','1.4'],acid:['#b6ff2e','#22e6a8','#ff4fd8','22px','1.8'],mono:['#f2f4f8','#8b8f9c','#ff3b47','2px','0.8']};
-const tpl=t=>`:root {\n  --c1: ${t[0]};  /* glow  */\n  --c2: ${t[1]};  /* depth */\n  --c3: ${t[2]};  /* spark */\n  --radius: ${t[3]};\n  --speed: ${t[4]};\n}`;
+const tpl=t=>`:root {\n  --c1: ${t[0]};  /* glow  */\n  --c2: ${t[1]};  /* depth */\n  --c3: ${t[2]};  /* spark */\n  --radius: ${t[3]};  /* corners */\n  --speed: ${t[4]};  /* tempo */\n}`;
 const ORIG=tpl(THEMES.plasma),ta=$('#edta'),hl=$('#edhl');
 const isColor=v=>CSS.supports('color',v);
 const RULES={c1:isColor,c2:isColor,c3:isColor,radius:v=>CSS.supports('border-radius',v)&&parseFloat(v)>=0&&parseFloat(v)<=40,speed:v=>/^\d*\.?\d+$/.test(v)&&+v<=4};
@@ -1574,7 +1671,8 @@ function frame(now){
   const ms=now-last,dt=Math.min(.1,ms/1000);last=now;frames++;
   fpsAcc+=ms;fpsN++;FT[fi]=ms;PS[fi]=P.speed;fi=(fi+1)%FT.length;
   const red=rm.matches;
-  sS+=(sT-sS)*(1-Math.exp(-dt*(red?40:6)));
+  if(JMP){const p=clamp((now-JMP.t0)/JMP.D,0,1);VA=JMP.a;VB=JMP.b;VF=p<.5?4*p*p*p:1-Math.pow(2-2*p,3)/2;sS=sT;if(p>=1)JMP=null;}
+  else{sS+=(sT-sS)*(1-Math.exp(-dt*(red?40:6)));const a=clamp(Math.floor(sS),0,N-1);VA=a;VB=Math.min(a+1,N-1);VF=clamp(sS-a,0,1);}
   const want=now-P.active<(P.touch?700:4000)?1:0;
   ptrOn+=(want-ptrOn)*(1-Math.exp(-dt*(want>ptrOn?4.5:1.3)));
   if(ptrOn<.01){P.sx=P.tx;P.sy=P.ty;P.ltx=P.tx;P.lty=P.ty;for(let k=0;k<32;k+=2){TRL[k]=P.tx;TRL[k+1]=P.ty;}}
@@ -1589,8 +1687,8 @@ function frame(now){
   {const S=SYS[AT.sys],kk=1-Math.exp(-dt*3);AT.ps+=(AT.p-AT.ps)*kk;const c=S.c(AT.ps),sc=S.s(AT.ps);for(let j=0;j<3;j++)AT.cs[j]+=(c[j]-AT.cs[j])*kk;AT.ss+=(sc-AT.ss)*kk;}
   for(let i=0;i<3;i++)for(let j=0;j<3;j++)COLS[i][j]+=(COLT[i][j]-COLS[i][j])*(1-Math.exp(-dt*4));
   T+=dt*speed*(red?.2:1);
-  if(fieldOK){if(Math.abs(sS-2)<1.6)series(dt);drawField(dt);}
-  for(let i=0;i<N;i++){const f=clamp(1-Math.abs(sS-i),0,1);const v=f.toFixed(3);if(segI[i]._f!==v){segI[i]._f=v;segI[i].style.setProperty('--f',v);}}
+  if(fieldOK){if(Math.abs(sS-2)<1.6||vis(2)>0)series(dt);drawField(dt);}
+  for(let i=0;i<N;i++){const v=vis(i).toFixed(3);if(segI[i]._f!==v){segI[i]._f=v;segI[i].style.setProperty('--f',v);}}
   if(ids[cur]==='live')tele(now);
   ret.style.transform=`translate3d(${P.px}px,${P.py}px,0)`;
   if(frames%4===0)retxy.textContent=coordText();
@@ -1602,7 +1700,7 @@ function frame(now){
 function start(data){
   if(data&&typeof data.css==='string'&&data.css!==ORIG)ta.value=data.css;else ta.value=ORIG;
   if(matchMedia('(pointer: coarse)').matches||(navigator.hardwareConcurrency||8)<=4)NP=16000;
-  setSys(1);zoom();applyCSS();setMode('move',0);
+  setSys(2);zoom();applyCSS();setMode('move',0);
   fieldOK=initField();
   root.classList.toggle('field-on',fieldOK);
   if(!fieldOK)cv.hidden=true;
