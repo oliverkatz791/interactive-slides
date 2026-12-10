@@ -43,7 +43,7 @@ button,input,textarea,output{font:inherit;color:inherit}
 @property --g1{syntax:"<color>";inherits:true;initial-value:#3ef0ff}
 @property --g2{syntax:"<color>";inherits:true;initial-value:#8c6bff}
 @property --g3{syntax:"<color>";inherits:true;initial-value:#c6ff3e}
-.atmo{position:fixed;inset:0;pointer-events:none;transition:--g1 1.4s ease,--g2 1.4s ease,--g3 1.4s ease;background:radial-gradient(55% 55% at 70% 44%,color-mix(in srgb,var(--g1) 6%,transparent),transparent 70%),radial-gradient(46% 46% at 8% 92%,color-mix(in srgb,var(--g2) 7%,transparent),transparent 70%),radial-gradient(36% 36% at 96% 4%,color-mix(in srgb,var(--g3) 3%,transparent),transparent 70%)}
+.atmo{position:fixed;inset:0;pointer-events:none;transition:--g1 1.4s steps(8),--g2 1.4s steps(8),--g3 1.4s steps(8);background:radial-gradient(55% 55% at 70% 44%,color-mix(in srgb,var(--g1) 6%,transparent),transparent 70%),radial-gradient(46% 46% at 8% 92%,color-mix(in srgb,var(--g2) 7%,transparent),transparent 70%),radial-gradient(36% 36% at 96% 4%,color-mix(in srgb,var(--g3) 3%,transparent),transparent 70%)}
 .atmo::after{content:"";position:absolute;inset:0;opacity:0;transition:opacity .9s ease;background:radial-gradient(62% 62% at 74% 50%,color-mix(in srgb,var(--g1) 6%,transparent),transparent 72%),radial-gradient(52% 52% at 16% 74%,color-mix(in srgb,var(--g2) 7%,transparent),transparent 72%),radial-gradient(44% 40% at 46% 0%,color-mix(in srgb,var(--g3) 4%,transparent),transparent 70%)}
 .atmo.hot::after{opacity:1}
 .pbtn{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px 0 12px;border-radius:calc(var(--radius) * .55);border:1px solid var(--line);background:color-mix(in srgb,var(--pnl) 60%,transparent);font:500 13px/1 var(--mono);color:var(--ink);cursor:pointer;white-space:nowrap}
@@ -1468,7 +1468,7 @@ document.documentElement.addEventListener('pointerleave',()=>{P.active=-1e9;});
 
 /* ---------- the sculpture: 30,000 particles with momentum, simulated on the GPU ---------- */
 const cv=$('#field'),MAXP=30000,ARCS=15,ARCP=.0065,TRAIL=.05;
-let bloomOn=true,FLASH=0,DTA=1/60;const PF=[],QL={lever:0,undo:null,was:0,done:false};
+let bloomOn=true,FLASH=0,DTA=1/60;const PF=[],QL={lever:0,undo:null,was:0,done:false,hold:0};
 let gl=null,G={},fieldOK=false,cStr=['#3ef0ff','#8c6bff'],ping=0,needInit=true,initAt=0,trailOK=false,FB=null,FBT=null,fbW=0,fbH=0,dprUsed=1;
 const TXT=new Float32Array(256*128*4);
 const cx2=Object.assign(document.createElement('canvas'),{width:1,height:1}).getContext('2d',{willReadFrequently:true});
@@ -2004,7 +2004,7 @@ function applyCSS(){
   for(let i=0;i<Math.max(a.length,b.length);i++)if(a[i]!==b[i]){if(a[i]!==undefined)out.push(`<span class="del">- ${esc(a[i])}</span>`);if(b[i]!==undefined)out.push(`<span class="add">+ ${esc(b[i])}</span>`);}
   $('#eddiff').innerHTML=out.join('\n')||'Edit a value above and the diff appears here.';
   $('#edn').textContent=out.length?`${out.filter(l=>l.startsWith('<span class="add"')).length} line${out.length>2?'s':''} changed`:'no changes';
-  readTheme();geomFor('source');rasterDone=false;drawRaster();
+  readTheme();geomFor('source');rasterDone=false;drawRaster();PF.length=0;QL.hold=performance.now()+2500;
   SNOWT=ta.value===tpl(THEMES.christmas)&&!rm.matches?1:0;$$('#source .chips button').forEach(b=>b.setAttribute('aria-pressed',tpl(THEMES[b.dataset.th])===ta.value?'true':'false'));
 }
 ta.addEventListener('input',()=>{applyCSS();$$('#source .chips button').forEach(b=>b.setAttribute('aria-pressed',tpl(THEMES[b.dataset.th])===ta.value?'true':'false'));});
@@ -2108,7 +2108,7 @@ function frame(now){
   /* auto quality. When frames run slow, show fewer orbs, and keep the change only if the next second and a half
      really is faster. If it is not, the slowness is not the orbs' doing (browsers cap animation at 30 fps in
      low-power mode and in embedded frames), so they come back and the next lever (glow, then trails) is tried */
-  if(fieldOK&&frames>150&&perfChecks<8&&ms<250&&!QL.done){PF.push(ms);if(PF.length>=90){const s=PF.sort((a,b)=>a-b),m=s.slice(0,81),avg=m.reduce((a,b)=>a+b,0)/m.length;PF.length=0;
+  if(fieldOK&&frames>150&&perfChecks<8&&ms<250&&!QL.done&&now>QL.hold){PF.push(ms);if(PF.length>=90){const s=PF.sort((a,b)=>a-b),m=s.slice(0,81),avg=m.reduce((a,b)=>a+b,0)/m.length;PF.length=0;
     if(QL.undo){if(avg<QL.was*.88)QL.undo=null;else{QL.undo();QL.undo=null;QL.lever++;}}
     else if(avg>22||(avg>17.5&&avg>s[18]*1.25)){QL.was=avg;
       if(QL.lever===0&&NP>8000){const n=NP;NP=Math.round(NP*.6);QL.undo=()=>{NP=n;};}
