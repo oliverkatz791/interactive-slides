@@ -56,6 +56,7 @@ button,input,textarea,output{font:inherit;color:inherit}
 .zm-row{display:flex;align-items:center;gap:12px}
 .zm-row input[type=range]{flex:1;min-width:0}
 #rfplay{margin-right:auto}
+#rfplay span{min-width:5ch;text-align:left}
 #field{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(120% 95% at 50% 45%,transparent 58%,rgba(0,0,0,.6))}
 .hud{position:fixed;z-index:5;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px max(5vw,20px);pointer-events:none}
@@ -189,7 +190,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 .code textarea{resize:none;border:0;outline:0;background:transparent;color:transparent;-webkit-text-fill-color:transparent;caret-color:var(--c1)}
 .code textarea:focus-visible{box-shadow:inset 0 0 0 1px var(--c1)}
 .code textarea::selection{background:color-mix(in srgb,var(--c1) 30%,transparent)}
-@media (pointer:coarse){.code pre,.code textarea{font-size:16px}}
+@media (pointer:coarse){.code{height:clamp(262px,31vh,272px)}.code pre,.code textarea{font-size:16px}}
 .t-p{color:var(--c1)}.t-c{color:var(--dim)}.t-s{color:var(--c2)}.t-x{color:var(--c3);text-decoration:underline wavy}
 .sw{border-bottom:2px solid}
 .diff{margin:0;padding:12px 16px;min-height:70px;max-height:128px;overflow:auto;font:400 13.5px/1.6 var(--mono);border-radius:calc(var(--radius) * .6);background:rgba(0,0,0,.28);border:1px solid var(--line);color:var(--dim);white-space:pre}
@@ -559,7 +560,7 @@ html{-webkit-tap-highlight-color:transparent}
   .f2 .kv dd{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .f2 #source .chips{gap:6px;margin-top:12px}
   .f2 #source .chips button{min-height:44px;padding:6px 2px 5px;gap:5px}
-  .f2 .code{height:236px}
+  .f2 .code{height:240px}
   .f2 .code pre,.f2 .code textarea{line-height:1.5;padding:10px 12px}
   .f2 .ed .ph{margin-top:10px}
   .f2 .diff{height:58px;padding:8px 12px}
@@ -592,7 +593,7 @@ html{-webkit-tap-highlight-color:transparent}
   .f3 .diff{flex:1 1 0;height:auto;min-height:0;max-height:92px;margin-top:8px;padding-block:6px}
   .fs .diff{display:none}
   /* the editor at four fifths: the type stays 16px underneath, so phones do not zoom in when it is tapped */
-  .f3 .code{width:125%;transform:scale(.8);transform-origin:0 0;margin-bottom:-47.2px}
+  .f3 .code{width:125%;transform:scale(.8);transform-origin:0 0;margin-bottom:-48px}
   .f3 #reflow .stage{min-height:160px}
   .f3 .rf-top .seg button,.f3 #rfplay{min-height:32px;padding-inline:9px;font-size:12px}
   .f3 .big{font-size:44px}
