@@ -14,9 +14,9 @@
 <meta property="og:image" content="https://oliverkatz791.github.io/interactive-slides/preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The title slide: the words Interactive slides drawn in glowing particles on a dark background.">
+<meta property="og:image:alt" content="The title slide: a white slide that says Interactive slides, its right edge breaking up into small coloured squares.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="claude:search" content="An interactive ten-slide presentation, built as one web page, arguing that HTML beats PowerPoint, Keynote, Google Slides and PDF. Each slide demonstrates its point live: a 30,000-particle sculpture you steer with sliders, real readings from your own device, a layout that reflows as you change the screen width, crisp vector text, a theme you edit as code, and a comparison matrix. Dark background with glowing cyan and violet geometry. Also: web slideshow, HTML presentation demo, reveal-style deck.">
+<meta name="claude:search" content="An interactive ten-slide presentation, built as one web page, arguing that HTML beats PowerPoint, Keynote, Google Slides and PDF. Each slide demonstrates its point live: a 30,000-particle sculpture you steer with sliders, real readings from your own device, a layout that reflows as you change the screen width, crisp vector text, a theme you edit as code, and a comparison matrix. It opens on a plain white slide that crumbles into moving squares; the rest is dark with glowing cyan and violet geometry. Also: web slideshow, HTML presentation demo, reveal-style deck.">
 <script>document.documentElement.classList.add('js')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,7 +24,9 @@
 <style>
 /* VOICE   occasion: a keynote-style showcase for people who make presentations
    IDEA    an instrument panel: every slide is a working readout of its own argument
-   PICTURE 30,000 particles with momentum that become each slide's content: its title, graphs, layouts and data
+   PICTURE a plain white slide that comes apart into 30,000 particles with momentum, which become each slide's
+           content: its graphs, layouts and data
+   WORDS   one sentence to a slide; nothing decorates every slide
    COLOUR  near-black blue ground, plasma cyan, ultraviolet, one acid-lime spark; all editable live on slide 6
    TYPE    Oxanium for titles, IBM Plex Sans for text, JetBrains Mono for readouts and code
    LAYOUT  text left, instrument right, sculpture behind; one slide per screen on a native sideways scroller; phones stack */
@@ -54,33 +56,20 @@ button,input,textarea,output{font:inherit;color:inherit}
 .zm-row{display:flex;align-items:center;gap:12px}
 .zm-row input[type=range]{flex:1;min-width:0}
 #rfplay{margin-right:auto}
-.grid{position:fixed;inset:0;pointer-events:none;background:linear-gradient(color-mix(in srgb,var(--tint) 5%,transparent) 1px,transparent 1px) 0 0/56px 56px,linear-gradient(90deg,color-mix(in srgb,var(--tint) 5%,transparent) 1px,transparent 1px) 0 0/56px 56px;-webkit-mask:radial-gradient(90% 80% at 55% 45%,#000 25%,transparent 85%);mask:radial-gradient(90% 80% at 55% 45%,#000 25%,transparent 85%)}
 #field{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(120% 95% at 50% 45%,transparent 58%,rgba(0,0,0,.6))}
-.ret{display:none;position:fixed;z-index:6;left:0;top:0;pointer-events:none;will-change:transform}
-@media (pointer:fine){.ret{display:block}}
-.ret i{position:absolute;left:-13px;top:-13px;width:26px;height:26px;border:1px solid color-mix(in srgb,var(--c1) 70%,transparent);border-radius:50%;transition:transform .25s}
-.ret i::before,.ret i::after{content:"";position:absolute;background:var(--c1)}
-.ret i::before{left:50%;top:-6px;width:1px;height:36px;margin-left:-.5px;-webkit-mask:linear-gradient(#000 0 6px,transparent 6px 30px,#000 30px);mask:linear-gradient(#000 0 6px,transparent 6px 30px,#000 30px)}
-.ret i::after{top:50%;left:-6px;height:1px;width:36px;margin-top:-.5px;-webkit-mask:linear-gradient(90deg,#000 0 6px,transparent 6px 30px,#000 30px);mask:linear-gradient(90deg,#000 0 6px,transparent 6px 30px,#000 30px)}
-.ret.down i{transform:scale(.7)}
-.ret span{position:absolute;left:20px;top:14px;font:400 11px/1 var(--mono);color:var(--dim);white-space:nowrap}
 .hud{position:fixed;z-index:5;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px max(5vw,20px);pointer-events:none}
 .hud p{margin:0}
 .brand{display:flex;gap:10px;align-items:center;font:600 16px/1 var(--disp);letter-spacing:.02em}
 .brand svg{width:22px;height:22px;fill:none;stroke:var(--c1);stroke-width:1.6;filter:drop-shadow(0 0 6px var(--c1))}
 .meta{display:flex;gap:18px;font:400 13px/1 var(--mono);color:var(--dim);white-space:nowrap}
-.meta b{color:var(--c1);font-weight:600}
-@media (max-width:640px){.meta .opt{display:none}}
 </style>
 <div class="atmo" aria-hidden="true"></div>
-<div class="grid" aria-hidden="true"></div>
 <canvas id="field" aria-hidden="true"></canvas>
 <div class="vig" aria-hidden="true"></div>
-<div class="ret" id="ret" aria-hidden="true"><i></i><span id="retxy"></span></div>
 <header class="hud">
   <p class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l8.5 4.9v9.2L12 21.5l-8.5-4.9V7.4z"/><path d="M12 7.5l4.2 7.2H7.8z"/></svg>Interactive slides</p>
-  <p class="meta" aria-hidden="true"><span><b id="hfps">60</b> fps</span><span class="opt"><b id="hn">30k</b> points</span><span id="hc">1 / 10</span></p>
+  <p class="meta" aria-hidden="true"><span id="hc">1 / 10</span></p>
 </header>
 
 <style>
@@ -92,12 +81,11 @@ button,input,textarea,output{font:inherit;color:inherit}
 .copy{max-width:600px}
 .slide h1,.slide h2{margin:0 0 20px;font:700 clamp(36px,4.4vw,74px)/1.03 var(--disp);letter-spacing:-.012em;text-wrap:balance}
 .lede{margin:0;font-size:clamp(17px,1.2vw,20px);color:var(--mute);max-width:33em}
-.lede b,.live b{color:var(--ink);font-weight:600}
+.lede b{color:var(--ink);font-weight:600}
 .fine{margin:12px 0 0;font:400 13px/1.45 var(--text);color:var(--dim)}
 .js .rise{opacity:0;transform:translate3d(0,22px,0);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--d,0) * 90ms)}
 .js .in .rise{opacity:1;transform:none}
 .panel{position:relative;background:linear-gradient(180deg,color-mix(in srgb,var(--pnl) 93%,transparent),color-mix(in srgb,var(--pnd) 87%,transparent));border:1px solid var(--line);border-radius:var(--radius);padding:clamp(16px,1.8vw,26px);box-shadow:0 30px 80px -40px rgba(0,0,0,.9);transition:border-radius .4s}
-.panel::before{content:"";position:absolute;inset:-1px;pointer-events:none;opacity:.9;background:linear-gradient(var(--c1),var(--c1)) 0 0/16px 1px no-repeat,linear-gradient(var(--c1),var(--c1)) 0 0/1px 16px no-repeat,linear-gradient(var(--c1),var(--c1)) 100% 0/16px 1px no-repeat,linear-gradient(var(--c1),var(--c1)) 100% 0/1px 16px no-repeat,linear-gradient(var(--c1),var(--c1)) 0 100%/16px 1px no-repeat,linear-gradient(var(--c1),var(--c1)) 0 100%/1px 16px no-repeat,linear-gradient(var(--c1),var(--c1)) 100% 100%/16px 1px no-repeat,linear-gradient(var(--c1),var(--c1)) 100% 100%/1px 16px no-repeat}
 .ph{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 14px;font:400 13px/1.3 var(--mono);color:var(--dim)}
 .ph b{color:var(--ink);font-weight:600}
 .btn{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 18px;border-radius:calc(var(--radius) * .7);border:1px solid color-mix(in srgb,var(--c1) 55%,transparent);background:color-mix(in srgb,var(--c1) 11%,transparent);font:500 15px/1 var(--text);cursor:pointer;transition:background .2s,box-shadow .2s,border-radius .4s}
@@ -120,18 +108,12 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 <main class="deck" id="deck" aria-roledescription="carousel" aria-label="Why HTML presentations win">
 
 <style>
-.live{display:flex;gap:10px;align-items:baseline;margin:26px 0 0;font:400 14px/1.6 var(--mono);color:var(--mute)}
-.pulse{flex:none;width:8px;height:8px;border-radius:50%;background:var(--c3);box-shadow:0 0 10px var(--c3);animation:blink 1.6s ease-in-out infinite;align-self:center}
-@keyframes blink{50%{opacity:.25}}
 .tip{margin:20px 0 0;font-size:15px;color:var(--dim)}
 </style>
 <section class="slide" id="start" aria-roledescription="slide" aria-label="1 of 10: Interactive slides"><div class="fitw">
   <div class="copy">
-    <h1>Interactive slides.</h1>
-    <p class="lede rise" style="--d:1">A presentation can be a picture of an idea, or the idea itself, running. This deck makes the case for HTML by doing what a slide file can’t.</p>
-    <p class="live rise" style="--d:2"><span class="pulse" aria-hidden="true"></span><span>Drawing <b data-k="n">30,000</b> particles at <b data-k="fps">60</b> fps on this <b data-k="vp">1440 × 900</b> screen. Nothing to install.</span></p>
-    <div class="acts rise" style="--d:3"><button class="btn" data-go="1">Start <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><button class="btn ghost" data-fs>Full screen</button></div>
-    <p class="tip rise" style="--d:4" id="tip">Stir the title with your pointer. Press and drag to stretch it.</p>
+    <h1>Interactive<br>slides</h1>
+    <button class="btn" data-go="1">Start <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </div>
 </div></section>
 
@@ -141,16 +123,15 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 .sl{display:flex;justify-content:space-between;font:400 13px/1.2 var(--mono);color:var(--mute)}
 .sl b{color:var(--c1);font-weight:600}
 .spark canvas{width:100%;height:clamp(64px,10vh,96px);display:block;border-bottom:1px solid var(--line)}
-.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 18px;margin:16px 0 0}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;margin:16px 0 0}
 .kv div{display:grid;gap:2px}
 .kv dt{font:400 12.5px/1.2 var(--mono);color:var(--dim)}
 .kv dd{margin:0;font:600 15px/1.3 var(--mono);color:var(--ink);overflow-wrap:anywhere}
-@media (max-width:520px){.kv{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <section class="slide" id="live" aria-roledescription="slide" aria-label="2 of 10: Live, not frozen"><div class="fitw">
   <div class="copy">
     <h2 class="rise">Live, not frozen.</h2>
-    <p class="lede rise" style="--d:1"><span class="x2">A chart in a PDF is a photograph of the past. </span><span class="xl">A web slide can read the world while you talk: an API, a sensor, a database. </span>This one is reading the device in front of you, and the orbs draw what it reads.<span class="xl"> Move your pointer fast: the lower line climbs and the surface below ripples.</span></p>
+    <p class="lede rise" style="--d:1">This slide reads your device as you watch, and nothing leaves the page.</p>
   </div>
   <div class="panel tele rise" style="--d:2">
     <p class="ph"><b>This device, right now</b><span id="clock">--:--:--</span></p>
@@ -158,13 +139,8 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
     <div class="spark"><div class="sl"><span>Pointer speed</span><b id="psv">—</b></div><canvas id="psc"></canvas></div>
     <dl class="kv">
       <div><dt>Viewport</dt><dd id="t-vp">—</dd></div>
-      <div><dt>Pixel ratio</dt><dd id="t-dpr">—</dd></div>
-      <div><dt>CPU threads</dt><dd id="t-cpu">—</dd></div>
-      <div><dt>Language</dt><dd id="t-lang">—</dd></div>
-      <div><dt>Colour scheme</dt><dd id="t-cs">—</dd></div>
       <div><dt>On this slide</dt><dd id="t-on">—</dd></div>
     </dl>
-    <p class="fine">Read from your browser just now. Nothing leaves this page.</p>
   </div>
 </div></section>
 
@@ -176,13 +152,13 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 <section class="slide" id="instrument" aria-roledescription="slide" aria-label="3 of 10: Let people turn the knobs"><div class="fitw">
   <div class="copy">
     <h2 class="rise">Let people turn the knobs.</h2>
-    <p class="lede rise" style="--d:1"><span class="xl">A slide file can only show a picture of a system. An HTML slide can hand the audience the system itself. </span><span class="x2">These controls drive a real strange attractor: <b data-k="n">30,000</b> points following its equations live. </span>Nudge one number and order tips into chaos.</p>
+    <p class="lede rise" style="--d:1">Nudge one number and order tips into chaos.</p>
     <div class="pstage" id="stg-a" aria-hidden="true"></div>
     <div class="knobs panel rise" style="--d:2">
       <div class="seg sys" role="group" aria-label="System"><button data-s="0" aria-pressed="false">Lorenz</button><button data-s="1" aria-pressed="false">Aizawa</button><button data-s="2" aria-pressed="true">Thomas</button><button data-s="3" aria-pressed="false">Halvorsen</button><button data-s="4" aria-pressed="false">Burke–Shaw</button></div>
-      <div class="rng"><label for="ap"><span id="apl">b · friction</span> <output id="apo">0.208</output></label><input type="range" id="ap" min="0" max="1" step="0.001" value="0.509"></div>
+      <div class="rng"><label for="ap"><span id="apl">Friction</span> <output id="apo">0.208</output></label><input type="range" id="ap" min="0" max="1" step="0.001" value="0.509"></div>
       <div class="rng"><label for="as">Speed <output id="aso">1.0×</output></label><input type="range" id="as" min="0.2" max="2.5" step="0.05" value="1"></div>
-      <div class="krow"><code id="kname" aria-live="polite">Thomas · b = 0.208 · a strange loop</code><button class="btn ghost" id="kshuf">Shuffle</button></div>
+      <div class="krow"><code id="kname" aria-live="polite">Thomas: a strange loop</code><button class="btn ghost" id="kshuf">Shuffle</button></div>
     </div>
   </div>
 </div></section>
@@ -190,7 +166,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 <section class="slide" id="play" aria-roledescription="slide" aria-label="4 of 10: Not an animation"><div class="fitw">
   <div class="copy">
     <h2 class="rise">Not an animation. A simulation.</h2>
-    <p class="lede rise" style="--d:1"><span class="x2">A slide file plays back motion someone drew in advance. </span>This page works it out as you watch: <b data-k="n">30,000</b> stars with mass and momentum, answering whatever you do.<span class="xl"> Pick a behaviour, then move or press anywhere.</span></p>
+    <p class="lede rise" style="--d:1"><b data-k="n">30,000</b> stars, worked out live, answer whatever you do.</p>
     <div class="pstage" id="stg-g" aria-hidden="true"></div>
     <div class="pg rise" style="--d:2">
       <p class="pg-l">When you move</p>
@@ -221,7 +197,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 <section class="slide" id="source" aria-roledescription="slide" aria-label="5 of 10: Change one line, every slide follows"><div class="fitw">
   <div class="copy">
     <h2 class="rise">Change one line. Every slide follows.</h2>
-    <p class="lede rise" style="--d:1"><span class="x2"><span class="xl">A deck made of text can be diffed, reviewed, versioned and generated like code. </span>The colours, corners and tempo<span class="xl"> of this whole presentation</span> live in seven variables. Edit them, or pick a preset, and everything re-themes<span class="xl">, sculpture included</span>.</span></p>
+    <p class="lede rise" style="--d:1">Pick a theme or edit a value, and all ten slides change with it.</p>
     <div class="chips rise" style="--d:2" role="group" aria-label="Theme presets"><button data-th="plasma" aria-pressed="true" style="--d:#04060b"><i class="sw3" style="--a:#3ef0ff;--b:#8c6bff;--c:#c6ff3e;--e:#ffffff" aria-hidden="true"></i>Plasma</button><button data-th="ember" aria-pressed="false" style="--d:#0b0604"><i class="sw3" style="--a:#ff8a3d;--b:#ff3d6e;--c:#ffd23d;--e:#fff5e6" aria-hidden="true"></i>Ember</button><button data-th="acid" aria-pressed="false" style="--d:#030a09"><i class="sw3" style="--a:#b6ff2e;--b:#22e6a8;--c:#ff4fd8;--e:#ffffff" aria-hidden="true"></i>Acid</button><button data-th="sakura" aria-pressed="false" style="--d:#0b0710"><i class="sw3" style="--a:#ffa8d2;--b:#8fd8ff;--c:#fff0f7;--e:#c9b6ff" aria-hidden="true"></i>Sakura</button><button data-th="nebula" aria-pressed="false" style="--d:#08040f"><i class="sw3" style="--a:#ff5ce1;--b:#7b4dff;--c:#ffb347;--e:#7ff0ff" aria-hidden="true"></i>Nebula</button><button data-th="royal" aria-pressed="false" style="--d:#07050f"><i class="sw3" style="--a:#ffcf5c;--b:#9a5cff;--c:#fff4d6;--e:#46e6a6" aria-hidden="true"></i>Royal</button><button data-th="crimson" aria-pressed="false" style="--d:#0c0407"><i class="sw3" style="--a:#ff3b4e;--b:#2de2e6;--c:#ffe3e8;--e:#ffd166" aria-hidden="true"></i>Crimson</button><button data-th="christmas" aria-pressed="false" style="--d:#050f0a"><i class="sw3" style="--a:#ff3b47;--b:#3fd17a;--c:#ffcf5a;--e:#ffffff" aria-hidden="true"></i>Christmas</button></div>
   </div>
   <div class="panel ed rise" style="--d:2">
@@ -262,12 +238,12 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 <section class="slide" id="reflow" aria-roledescription="slide" aria-label="6 of 10: One file, every screen"><div class="fitw">
   <div class="copy">
     <h2 class="rise">One file, every screen.</h2>
-    <p class="lede rise" style="--d:1"><span class="x2">Slide files are fixed rectangles: a phone gets a postage stamp, an ultra-wide gets black bars. </span>HTML reflows to whatever it lands on.<span class="xl"> Change the screen width and watch one layout rearrange itself.</span></p>
+    <p class="lede rise" style="--d:1">One layout rearranges itself for whatever screen it lands on.</p>
   </div>
   <div class="panel rise" style="--d:2">
     <div class="rf-top">
       <div class="seg" role="group" aria-label="Screen presets"><button data-w="390" aria-pressed="false">Phone</button><button data-w="834" aria-pressed="false">Tablet</button><button data-w="1440" aria-pressed="true">Laptop</button><button data-w="2560" aria-pressed="false">Wall</button></div><button class="pbtn" id="rfplay" type="button" data-state="play" aria-label="Play the screen sweep"><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.8v10.4L13 8z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3h2.8v10H4zM9.2 3H12v10H9.2z"/></svg><svg class="i-back" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.6v8.8L2.2 8zM14 3.6v8.8L8.2 8z"/></svg><span>Play</span></button>
-      <p class="rf-read"><b id="rfw">1,440</b> px · <span id="rfc">4 columns</span></p>
+      <p class="rf-read"><b id="rfw">1,440</b> px, <span id="rfc">4 columns</span></p>
     </div>
     <input type="range" id="rfr" min="360" max="2560" step="2" value="1440" aria-label="Screen width in pixels">
     <div class="stage" id="rfs">
@@ -287,7 +263,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
         </div>
       </div>
     </div>
-    <p class="fine">Sample figures. The rearranging is done by four CSS container queries, no script.</p>
+    <p class="fine">Sample figures.</p>
   </div>
 </div></section>
 
@@ -311,10 +287,10 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 <section class="slide" id="text" aria-roledescription="slide" aria-label="7 of 10: Text that stays text"><div class="fitw">
   <div class="copy">
     <h2 class="rise">Text that stays text.</h2>
-    <p class="lede rise" style="--d:1" id="textlede">Every word here is real text. Select it, search it with Ctrl F, translate it, enlarge it, or have it read aloud.<span class="x2"> A pasted screenshot of a chart can do none of that<span class="xl">, and it turns to mush the moment anyone zooms</span>.</span></p>
+    <p class="lede rise" style="--d:1">Select it, search it, translate it or zoom in, and it stays sharp.</p>
   </div>
   <div class="panel rise" style="--d:2">
-    <p class="ph"><b>Zoom in</b><span>click or scroll to zoom · <output id="zmo">1×</output></span></p>
+    <p class="ph"><b>Zoom in</b><span>click or scroll to zoom <output id="zmo">1×</output></span></p>
     <div class="zm-row"><button class="pbtn" id="zplay" type="button" data-state="play" aria-label="Play the zoom"><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.8v10.4L13 8z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3h2.8v10H4zM9.2 3H12v10H9.2z"/></svg><svg class="i-back" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.6v8.8L2.2 8zM14 3.6v8.8L8.2 8z"/></svg><span>Play</span></button><input type="range" id="zmr" min="0" max="1" step="0.001" value="0" aria-label="Zoom level"></div>
     <div class="zm-pair">
       <figure>
@@ -332,14 +308,14 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
         <figcaption><b>Pasted screenshot:</b> frozen at export</figcaption>
       </figure>
     </div>
-    <p class="fine">Sample chart. Drag the zoom all the way: something is hidden inside the 2.</p>
+    <p class="fine">Something is hidden inside the 2.</p>
   </div>
 </div></section>
 
 <style>
 .big{margin:0;font:700 clamp(54px,6vw,96px)/1 var(--disp);color:var(--c1);text-shadow:0 0 34px color-mix(in srgb,var(--c1) 45%,transparent)}
 .big small{font:500 clamp(18px,1.6vw,24px)/1 var(--mono);color:var(--mute);text-shadow:none;margin-left:8px}
-.gzl{margin:10px 0 22px;font:400 14px/1.4 var(--mono);color:var(--mute)}
+.gzl{min-height:1.4em;margin:10px 0 22px;font:400 14px/1.4 var(--mono);color:var(--mute)}
 .gzl b{color:var(--ink)}
 .bars{display:grid;gap:12px;margin-bottom:24px}
 .bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;font:400 14px/1.3 var(--text);color:var(--mute)}
@@ -354,18 +330,18 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 <section class="slide" id="weight" aria-roledescription="slide" aria-label="8 of 10: Light enough to send, built to last"><div class="fitw">
   <div class="copy">
     <h2 class="rise">Light enough to send. Built to last.</h2>
-    <p class="lede rise" style="--d:1"><span class="xl">No installer, no licence key, no “this file needs a newer version”. </span>Every slide, style and line of code here is one file of text.<span class="x2"> And open standards don’t expire: the first web page, published in 1991, still opens in today’s browsers.</span></p>
+    <p class="lede rise" style="--d:1">The whole presentation is one file of text.</p>
   </div>
   <div class="panel rise" style="--d:2">
-    <p class="ph"><b>This entire deck</b><span>slides, styles, shaders and code</span></p>
+    <p class="ph"><b>This entire deck</b></p>
     <p class="big"><span id="kb">—</span><small>KB</small></p>
-    <p class="gzl" id="gzl">Measured from this page as it loaded.</p>
+    <p class="gzl" id="gzl"></p>
     <div class="bars">
       <div class="bar"><span>This deck</span><b id="kb2">—</b><i id="kbbar" style="--w:2%"></i><s class="tray" id="tr1"></s></div>
-      <div class="bar ref"><span>One 12-megapixel phone photo</span><b>about 3,000 KB</b><i style="--w:100%"></i><s class="tray" id="tr2"></s></div>
+      <div class="bar ref"><span>A 12-megapixel photo</span><b>about 3,000 KB</b><i style="--w:100%"></i><s class="tray" id="tr2"></s></div>
     </div>
     <p class="fine onekb">Each orb is one kilobyte.</p>
-    <p class="ph opens"><b>Opens on</b><span>anything with a modern browser</span></p>
+    <p class="ph opens"><b>Opens on</b></p>
     <ul class="devs">
       <li><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="13" y="5" width="14" height="30" rx="3"/><path d="M18 31h4"/></svg>Phone</li>
       <li><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="8" y="6" width="24" height="28" rx="3"/><path d="M18 30h4"/></svg>Tablet</li>
@@ -412,19 +388,18 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 <section class="slide wide" id="compare" aria-roledescription="slide" aria-label="9 of 10: Head to head"><div class="fitw">
   <div class="copy">
     <h2 class="rise">Head to head.</h2>
-    <p class="lede rise" style="--d:1"><span class="x2">How the formats compare on what matters when an audience is watching. </span>Hover or tap any mark for the reasoning.<span class="xl"> The bars glowing behind this table are drawn from its scores.</span></p>
+    <p class="lede rise" style="--d:1">What each format can do in front of an audience.</p>
   </div>
   <div class="panel rise" style="--d:2">
     <div class="mx-scroll"><table class="mx-t" id="mxt"></table></div>
-    <div class="mx-foot"><p class="mx-note" id="mxn" aria-live="polite">Pick a mark to see why it scored the way it did.</p><p class="legend"><span><i class="m f"></i>yes</span><span><i class="m p"></i>partly</span><span><i class="m n"></i>no</span></p></div>
-    <p class="fine">Standard features of each tool as of 2026. Add-ins and plug-ins can stretch any of them.</p>
+    <div class="mx-foot"><p class="mx-note" id="mxn" aria-live="polite">Pick a mark to see why.</p><p class="legend"><span><i class="m f"></i>yes</span><span><i class="m p"></i>partly</span><span><i class="m n"></i>no</span></p></div>
+    <p class="fine">Standard features as of 2026, without add-ins.</p>
   </div>
 </div></section>
 
 <style>
 .slide.end{grid-template-columns:minmax(0,1fr);align-content:end;align-content:safe end;justify-items:center;text-align:center}
 .end .copy{max-width:760px;display:grid;justify-items:center}
-.end .live{justify-content:center}
 #srcd{width:min(1100px,94vw);height:min(86vh,900px);padding:0;border:1px solid var(--line);border-radius:var(--radius);background:var(--pnd);color:var(--ink);overflow:hidden}
 #srcd::backdrop{background:color-mix(in srgb,var(--pnd) 80%,transparent)}
 .sd-head{display:flex;align-items:center;gap:14px;padding:10px 12px 10px 18px;border-bottom:1px solid var(--line);font:500 14px/1.2 var(--mono)}
@@ -442,8 +417,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
   <div class="copy">
     <div class="pstage" id="stg-s" aria-hidden="true"></div>
     <h2 class="rise">Ship your next deck as a link.</h2>
-    <p class="lede rise" style="--d:1">Everything you just touched, from the sculpture to the live readings, the reflow and the re-theme, is one HTML file you can read, fork and send.</p>
-    <p class="live rise" style="--d:2"><span><b id="ln">—</b> lines · <b id="kb3">—</b> KB · 10 slides · 1 file</span></p>
+    <p class="lede rise" style="--d:1">Everything you just touched is one file: <b id="ln">—</b> lines, <b id="kb3">—</b> KB.</p>
     <div class="acts rise" style="--d:3"><button class="btn" id="viewsrc">View the source</button><button class="btn ghost" data-go="0">Back to the start</button></div>
   </div>
 </div></section>
@@ -463,11 +437,19 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 @media (max-width:460px){.track button{width:30px}.track i{width:18px}#fs{display:none}}
 </style>
 <style>
+/* the front page: a plain white slide that is coming apart. The h1 is that slide, so the page still opens on
+   its title without WebGL; with it, the slab (see "the front page" in the script) is drawn in its place */
 #start{grid-template-columns:minmax(0,1fr)}
-#start .copy{max-width:none}
-#start h1{font-size:clamp(46px,10.6vw,200px);line-height:.95;margin-bottom:28px;letter-spacing:-.02em}
-#start .lede,#start .live,#start .acts,#start .tip{max-width:620px}
-.field-on #start h1{color:transparent}
+#start .copy{max-width:none;display:grid;justify-items:center;gap:32px}
+#start h1{--w:min(70vw,calc((100vh - max(230px,30vh))*16/9));width:var(--w);height:calc(var(--w)*9/16);margin:0;padding:calc(var(--w)*.06) calc(var(--w)*.07);display:grid;align-content:end;justify-content:start;background:#fff;color:#0a0a0d;font:600 calc(var(--w)*.118)/1 var(--text);letter-spacing:-.045em;transform:translateX(-5vw)}
+.field-on #start h1{background:none;color:transparent}
+.at-start .brand{opacity:0}
+.brand{transition:opacity .4s}
+@media (max-width:860px){#start .copy{flex:1;align-content:center}}
+@media (max-aspect-ratio:4/5){
+  #start h1{--w:min(82vw,calc((100vh - 270px)/1.25));height:calc(var(--w)*1.25);font-size:calc(var(--w)*.172);transform:translateX(-2vw)}
+}
+@media (max-height:480px){#start .copy{gap:16px}}
 .field-on .panel{background:linear-gradient(180deg,color-mix(in srgb,var(--pnl) 66%,transparent),color-mix(in srgb,var(--pnd) 50%,transparent))}
 .field-on .knobs.panel{background:linear-gradient(180deg,color-mix(in srgb,var(--pnl) 93%,transparent),color-mix(in srgb,var(--pnd) 87%,transparent))}
 .field-on .scr{background:color-mix(in srgb,var(--pnl) 42%,transparent)}
@@ -475,12 +457,12 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 .tray{grid-column:1/-1;display:block;height:30px;text-decoration:none}
 .bar.ref .tray{height:66px}
 .onekb{margin:-12px 0 18px}
-html:not(.field-on) .tray,html:not(.field-on) .onekb,html:not(.field-on) #tip,html:not(.field-on) .pg{display:none}
+html:not(.field-on) .tray,html:not(.field-on) .onekb,html:not(.field-on) .pg{display:none}
 .pg{display:grid;gap:10px;margin-top:26px;max-width:560px}
 .pg-l{margin:8px 0 0;font:400 13px/1 var(--mono);color:var(--dim)}
 .pg .chips{margin-top:0}
 .field-on .slide .hl{opacity:var(--hv,1);transform:none!important;transition:none!important}
-#ptip{margin:10px 0 0;min-height:4.8em}
+#ptip{margin:10px 0 0;min-height:3.2em}
 .diff{height:128px;max-height:none}
 .mx-note{min-height:3.2em}
 .knobs .seg{margin-bottom:4px}
@@ -515,8 +497,8 @@ html{-webkit-tap-highlight-color:transparent}
    One column, and each slide's content is a column that fills the height between the header and the
    dock. One part of every slide (its stage, graph, preview or tray) takes whatever height is left over.
    When a slide is still too tall the script adds f1, f2, f3 and f4 in turn until it fits:
-   f1 tightens type and spacing, f2 drops the asides (.xl) and packs the controls, f3 tightens again and
-   drops secondary detail, f4 keeps the essentials only (.x2 goes). If even that is too tall, the slide
+   f1 tightens type and spacing, f2 drops the small notes and packs the controls, f3 tightens again and
+   drops secondary detail, f4 keeps the essentials only. If even that is too tall, the slide
    shrinks as one piece (.fs). On wide screens the wrapper is not there at all */
 .fitw{display:contents}
 .deck.fitting .slide{content-visibility:visible}
@@ -545,7 +527,6 @@ html{-webkit-tap-highlight-color:transparent}
   .f1 .lede{font-size:15.5px;line-height:1.45}
   .f1 .panel{padding:12px}
   .f1 .ph{margin-bottom:8px}
-  .f1 .live{margin-top:16px;font-size:13px}
   .f1 .acts{margin-top:18px}
   .f1 .tip{margin-top:14px;font-size:14px}
   .f1 .knobs,.f1 .pg{margin-top:12px}
@@ -555,7 +536,7 @@ html{-webkit-tap-highlight-color:transparent}
   .f1 .mx-foot{margin-top:8px;gap:6px 16px}
   .f1 .mx-note{font-size:14.5px;line-height:1.4;min-height:4.2em;flex:1 1 100%}
 
-  .f2 .xl,.f2 .fine:not(.onekb),.f2 #tip{display:none}
+  .f2 .fine:not(.onekb){display:none}
   .f2 .pstage{min-height:190px}
   .f2 .knobs{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 14px}
   .f2 .knobs .seg,.f2 .krow{grid-column:1/-1}
@@ -570,7 +551,7 @@ html{-webkit-tap-highlight-color:transparent}
   .f2 .pg-l{margin-top:2px;font-size:12px}
   .f2 #ptip{margin-top:2px;font-size:13.5px;line-height:1.45;min-height:4.35em}
   .f2 #live .spark{margin-bottom:8px}
-  .f2 .kv{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px;margin-top:6px}
+  .f2 .kv{gap:8px 12px;margin-top:6px}
   .f2 .kv dt{font-size:11.5px}
   .f2 .kv dd{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .f2 #source .chips{gap:6px;margin-top:12px}
@@ -601,7 +582,6 @@ html{-webkit-tap-highlight-color:transparent}
   .f3 .pg-l{display:none}
   .f3 #ptip{font-size:13px}
   .f3 #live .spark canvas{min-height:52px}
-  .f3 .kv div:nth-child(n+4){display:none}
   .f3 #source .chips button{min-height:40px}
   /* the diff keeps whatever height is left under the editor, and bows out when that is too little to read */
   .f3 .ed{flex:1 0 auto;display:flex;flex-direction:column}
@@ -620,7 +600,7 @@ html{-webkit-tap-highlight-color:transparent}
   .f3 .mx-t tfoot td,.f3 .mx-t tfoot th{padding-top:7px;font-size:13px}
   .f3 .mx-note{font-size:13px}
 
-  .f4 .x2,.f4 .gzl,.f4 .onekb,.f4 .legend{display:none}
+  .f4 .gzl,.f4 .onekb,.f4 .legend{display:none}
   .f4 .pstage{min-height:140px}
   .f4 #live .spark canvas{min-height:44px}
   .f4 #reflow .stage{min-height:136px}
@@ -665,18 +645,16 @@ out vec4 oH;
 out vec4 oL;
 uniform float uN,uT,uSa,uSb,uSf,uAsp,uWide,uDt,uInit,uAge,uFrame,uPtrOn,uDown,uGrabStart,uCharge,uArcP,uArcS;
 uniform float uRfPh;
-uniform float uTrailLen,uTrailF,uBoom,uBang,uHA,uHB,uHP,uHD,uEnergy,uFocus,uKB,uRad,uZoom,uZpx,uSweep,uRfN;
+uniform float uTrailLen,uTrailF,uBoom,uBang,uHA,uHB,uHP,uHD,uEnergy,uKB,uRad,uZoom,uZpx,uRfN,uRoom;
 uniform int uMode,uPress,uSys,uASteps;
 uniform float uAP,uAH,uAS,uAV,uReseed;
 uniform vec3 uAC,uAR,uSC;
 uniform vec2 uPtr,uPar,uPtrV,uGrab,uZo,uSrcC;
 uniform vec4 uBurst,uWave,uEmit,uSrc,uAvoid;
 uniform vec4 uTrail[8],uLv[2],uFT[12],uPS[12],uRf[20],uRfC[5],uRfT[5],uZw[2],uSrcL[2],uWt[2];
-uniform float uScore[5],uBX[5];
-uniform vec3 uBar;
-uniform sampler2D uTxt,uHd;
-uniform float uMagic,uWarp,uPour,uGrow,uSnow,uCapN,uCapT,uPan,uPanV,uSnap,uNova,uBlast;
-uniform vec4 uCap[4],uStg[3],uPL,uTxR;
+uniform sampler2D uHd;
+uniform float uMagic,uWarp,uPour,uSnow,uCapN,uCapT,uPan,uPanV,uSnap,uNova,uBlast;
+uniform vec4 uCap[4],uStg[3],uPL,uSlab,uTable;
 uniform vec2 uTilt;
 const float DIM[10]=float[10](.62,.85,1.,1.,.9,1.,.85,1.,.5,1.);
 const vec2 PL[9]=vec2[9](vec2(14.,118.),vec2(36.,114.),vec2(58.,120.),vec2(80.,104.),vec2(102.,108.),vec2(124.,94.),vec2(146.,98.),vec2(168.,84.),vec2(186.,80.));
@@ -719,13 +697,9 @@ vec4 form(int k,float i,float u,vec4 r,float t){
   /* gKey: where this orb comes in its slide's drawing order (left to right, along a stroke), or -1 for none */
   gKey=-1.;gGone=0.;
   if(k==0){
-    int j=int(i)%32768;
-    vec4 tx=texelFetch(uTxt,ivec2(j%256,j/256),0);
-    float sw=exp(-sq((tx.x-uSweep)*1.8));
-    gScr=1.;gSZ=.7+.22*tx.z;gKey=clamp((tx.x-uTxR.x)/max(uTxR.y-uTxR.x,.01),0.,1.);
-    if(r.z>.993)gCP=2.;
-    vec2 jt=.0035*vec2(sin(t*1.3+r.x*TAU),cos(t*1.1+r.y*TAU));
-    return vec4(tx.xy+jt,0.,(.45+.55*tx.z+.9*sw)*tx.w);
+    /* unseen, spread over the front page's slab: when it breaks up, the next slide's orbs come out of it */
+    gScr=1.;
+    return vec4(mix(uSlab.xy,uSlab.zw,r.yz),0.,0.);
   }
   if(k==1){
     float ns=floor(uN*.68);
@@ -876,7 +850,7 @@ vec4 form(int k,float i,float u,vec4 r,float t){
     float al=step(-.5,li);
     if(v<4){q=vec2(r.y*70.,(r.z-.5)*12.)*sc;gCP=float(v);}
     else if(v==4){vec2 h=vec2(26.,22.)*sc;q=rrect(r.y,h,min(uRad*sc,h.y))+vec2(26.*sc,-12.*sc)+(r.zw-.5)*.004;gCP=r.w;}
-    else{float tt=t*2.6-r.y*1.3;q=vec2(136.+56.*sin(tt),(r.z-.5)*6.*(1.-r.y))*sc;al*=1.-r.y*.85;gCP=2.;}
+    else{float tt=t*2.6-r.y*1.3;q=vec2((uRoom+80.)*.5+(uRoom-80.)*.5*sin(tt),(r.z-.5)*6.*(1.-r.y))*sc;al*=1.-r.y*.85;gCP=2.;}
     q.y+=.0015*sin(t*3.+r.x*40.);
     gScr=1.;gSZ=.8;
     /* the swatches wait in the core with everything else, are thrown out by the blast, and then rain
@@ -900,19 +874,12 @@ vec4 form(int k,float i,float u,vec4 r,float t){
     return vec4(q,0.,(dk?1.:(ph?.8:0.))*sh);
   }
   if(k==8){
-    float c=floor(r.x*5.);
-    int ci=int(min(c,4.));
-    float g=smoothstep(c*.12,c*.12+.9,uGrow),h=max(uScore[ci],.02)*uBar.y*max(g,.002),w=uBar.z,sa=1.;
-    vec3 p;
-    if(r.y>.955){p=vec3((r.z*2.-1.)*w*1.2,h+.02+r.w*.35*(1.-g),(fract(r.z*13.7)*2.-1.)*w*1.2);sa=(1.-g)*1.6;gCP=2.;}
-    else if(r.y<.74){
-      float e=floor(r.z*8.),s=r.w;
-      if(e<4.)p=vec3((e<.5||e>2.5)?-w:w,s*h,e<1.5?-w:w);
-      else{float a=(s*2.-1.)*w;p=e<4.5?vec3(a,h,-w):e<5.5?vec3(w,h,a):e<6.5?vec3(-a,h,w):vec3(-w,h,-a);}
-    }else p=vec3((r.z*2.-1.)*w,r.w*h,(fract(r.z*7.31)*2.-1.)*w);
-    p=rY(.55+.12*sin(t*.3+c))*p+vec3(uBX[ci],uBar.x,0.);
-    float foc=uFocus<-.5?1.:(abs(c-uFocus)<.5?1.4:.4);gKey=(c+r.w)/5.;
-    return vec4(p,foc*(r.y>.955?sa:(r.y<.74?1.:.3)));
+    /* quiet dust round the table, never over it */
+    vec3 f=(vec3(hf(uint(i)*31u+5u),hf(uint(i)*47u+9u),hf(uint(i)*59u+3u))-.5)*vec3(7.,4.3,3.);
+    f.xy+=.15*vec2(sin(t*.55+r.x*TAU),cos(t*.47+r.y*TAU));
+    vec2 fw=f.xy*3.7/(3.7-f.z);
+    float inT=step(uTable.x,fw.x)*step(fw.x,uTable.z)*step(uTable.w,fw.y)*step(fw.y,uTable.y);
+    return vec4(f,.7*(1.-inT)*(.78+.22*sin(t*2.4+r.z*TAU)));
   }
   float sI=floor(r.x*5.);
   vec2 a,b;
@@ -962,10 +929,7 @@ void main(){
   float scr=mix(sA,sB,st);
   p=mix(rY(uPar.x*.24*uPtrOn)*rX(-uPar.y*.15*uPtrOn)*p,p,scr)+mix(PA.xyz,PB.xyz,st);
   /* the path between each pair of neighbours */
-  if(tr==1){                                                      /* the title switches off like an old screen: letter by letter it
-                                                                     collapses into one bright line, which sweeps across and opens out into the traces */
-    float yl=mix(.5*(uTxR.z+uTxR.w),.5*(uLv[0].y+uLv[1].w),st);p.y=mix(p.y,yl,.93*arc*arc);}
-  else if(tr==2||tr==3){                                          /* the readout is drawn up in a vortex; the attractor winds itself into the galaxy's core */
+  if(tr==2||tr==3){                                          /* the readout is drawn up in a vortex; the attractor winds itself into the galaxy's core */
     vec2 c=PB.xy,d=p.xy-c;float a=(tr==2?2.2:-3.)*arc*(.5+.5*r.z);p.xy=c+mat2(cos(a),sin(a),-sin(a),cos(a))*d;}
   else if(tr==6){p.z+=.6*arc*(.35+.65*r.x);al*=1.-.6*arc;}        /* the screen flies apart towards the camera and thins out as it passes */
   else if(tr==7){p.y-=goB*3.4*st*st;p.x+=goB*(r.x-.5)*.7*st;}     /* whatever weighs nothing on the next slide falls away */
@@ -1280,6 +1244,53 @@ void main(){vec2 uv=gl_FragCoord.xy*uInvF;
   vec3 c=texelFetch(uTex,ivec2(gl_FragCoord.xy),0).rgb+texture(uBloom,uv).rgb*uBk+texture(uHalo,uv).rgb*uHk;
   c=min(c+(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.,vec3(1.));c=max(c,vec3(0.));o=vec4(c,max(c.r,max(c.g,c.b)));}
 </script>
+<script type="x-shader/x-glsl" id="gloose">
+uniform vec2 uGrid,uPtr,uRes;
+uniform vec4 uBox;
+uniform float uT,uOn,uGo,uFade,uKeep,uDpr;
+uniform vec3 uC1,uC2,uC3;
+uniform sampler2D uInk;
+float h2(vec2 p){return hf(uint(p.x+64.)*1973u+uint(p.y+64.)*9277u);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+1.),f.x),f.y);}
+/* how loose a cell is: 0 or less is still part of the slide. uKeep holds the lower right, where the title
+   reaches the edge on a phone, a little longer */
+float loose(vec2 c){
+  vec2 u=(c+.5)/uGrid;float n=vn(vec2(u.x*5.,u.y*6.)+vec2(40.-mod(uT*.12,40.),mod(uT*.05,40.)))-.5,g=h2(c)-.5;
+  float a=(u.x-(1.-u.y)*uKeep+n*.34+g*.07-.86)/.3;
+  a=max(a,uOn*(1.-length((u-.5)*uBox.zw+uBox.xy-uPtr)/(min(uBox.z,uBox.w)*.17))*.55+g*.25*uOn-.04);
+  return max(a,uGo*2.2-u.x*.5-h2(c+7.)*.5-.02);
+}
+</script>
+<script type="x-shader/x-vertex" id="vslab">
+out vec2 vU;
+void main(){vU=vec2(gl_VertexID&1,gl_VertexID>>1);gl_Position=vec4(((vU-.5)*uBox.zw+uBox.xy)/uRes*2.,0.,1.);}
+</script>
+<script type="x-shader/x-fragment" id="fslab">
+in vec2 vU;
+out vec4 o;
+void main(){if(loose(floor(vU*uGrid))>0.)discard;o=vec4(texture(uInk,vec2(vU.x,1.-vU.y)).rgb,1.)*uFade;}
+</script>
+<script type="x-shader/x-vertex" id="vbits">
+out vec4 vCol;
+void main(){
+  vec2 c=vec2(gl_VertexID%int(uGrid.x),gl_VertexID/int(uGrid.x));float a=loose(c);
+  if(a<=0.){gl_Position=vec4(9.,9.,9.,1.);gl_PointSize=1.;vCol=vec4(0.);return;}
+  float r=h2(c+3.),age=fract(uT*(.05+.04*r)+h2(c+11.)),s=min(a,1.6)*age;
+  vec2 u=(c+.5)/uGrid;float an=(vn(u*4.+vec2(mod(uT*.1,40.),s*1.6))-.35)*3.4;
+  vec2 go=vec2(cos(an),sin(an)*.8)+vec2(1.,.16);
+  vec2 p=(u-.5)*uBox.zw+go*pow(s,1.2)*uBox.z*.5*(1.+uGo*1.2)+uBox.xy;
+  gl_Position=vec4(p/uRes*2.,0.,1.);
+  gl_PointSize=uBox.z/uGrid.x*mix(1.02,.3+.5*r,smoothstep(0.,.5,s))*uDpr;
+  float pk=h2(c+19.);vec3 col=pk<.4?uC1:pk<.72?uC2:pk<.84?uC3:vec3(1.);
+  float al=smoothstep(0.,.04,age)*smoothstep(1.,.55,age)*uFade;
+  vCol=vec4(mix(texture(uInk,vec2(u.x,1.-u.y)).rgb,col,smoothstep(.02,.3,s)),1.)*al;
+}
+</script>
+<script type="x-shader/x-fragment" id="fbits">
+in vec4 vCol;
+out vec4 o;
+void main(){o=vCol;}
+</script>
 <script type="x-shader/x-fragment" id="fdown">
 /* 4x downsample that averages every source texel under the target texel, so small moving orbs
    never pop in and out of the glow */
@@ -1312,12 +1323,12 @@ const names=slides.map(s=>s.getAttribute('aria-label').replace(/^\d+ of \d+: /,'
 const fill=el=>el.style.setProperty('--p',((el.value-el.min)/(el.max-el.min)*100)+'%');
 
 /* ---------- state shared with the sculpture ---------- */
-let cur=0,tgt=0,prog=false,settleT=0,sT=0,sS=0,T=0,NP=30000,speed=1,focusCol=-1,energy=0,ptrOn=0;
+let cur=0,tgt=0,prog=false,settleT=0,sT=0,sS=0,T=0,NP=30000,speed=1,energy=0,ptrOn=0;
 const P={tx:0,ty:0,sx:0,sy:0,qx:0,qy:0,ltx:0,lty:0,px:-99,py:-99,last:0,active:-1e9,inst:0,speed:0,touch:false};
 const PV={x:0,y:0},WAVE={x:0,y:0,t0:-1e9,s:0};
 const K={a:3,b:2,p:.25,d:.3},KS={a:3,b:2,p:.25,d:.3};
 const COLS=[[.24,.94,1],[.55,.42,1],[.78,1,.24],[1,1,1]],COLT=COLS.map(c=>c.slice());
-let scores=[1,1,1,1,1],BX=[-1.24,-.62,0,.62,1.24],BAR=[-.85,1.75,.21];
+let scores=[1,1,1,1,1];
 const entered=new Array(N).fill(performance.now());
 
 /* ---------- navigation: a native sideways scroller ---------- */
@@ -1395,20 +1406,18 @@ function activate(i){
   slides.forEach((s,k)=>{s.inert=k!==i;s.setAttribute('aria-hidden',k!==i?'true':'false');});
   segs.forEach((b,k)=>b.setAttribute('aria-current',k===i?'step':'false'));
   $('#prev').disabled=i===0;$('#next').disabled=i===N-1;
-  $('#hc').textContent=`${i+1} / ${N}`;
+  $('#hc').textContent=`${i+1} / ${N}`;root.classList.toggle('at-start',i===0);
   $('#liveann').textContent=`Slide ${i+1} of ${N}: ${names[i]}`;
   try{history.replaceState(null,'','#'+ids[i]);}catch(e){}
   if(ids[i]==='live')sizeSparks();
   if(ids[i]==='reflow')reflow(+$('#rfr').value);
-  if(ids[i]==='compare')focusCol=-1;
   if(ids[i]!=='start')geomFor(ids[i]);
   kickOnArrive(i,was);
 }
 let hashNav=false;addEventListener('hashchange',()=>{const i=ids.indexOf(location.hash.slice(1));if(i>=0&&i!==cur){jump(cur*W());hashNav=true;go(i);hashNav=false;}});
 addEventListener('resize',()=>{fitSlides();jump(cur*W());sizeSparks();reflow(+$('#rfr').value);drawRaster();const n=performance.now(),wh=innerWidth+'x'+innerHeight;if(n-geoNow>120){geoNow=n;geoWH=wh;allGeom();}SNAPT=n+260;clearTimeout(geoT);geoT=setTimeout(()=>{const w2=innerWidth+'x'+innerHeight;if(w2!==geoWH){geoWH=w2;allGeom();SNAPT=performance.now()+220;}},140);});
 
-/* ---------- pointer, clicks and the reticle ---------- */
-const ret=$('#ret'),retxy=$('#retxy');
+/* ---------- pointer and clicks ---------- */
 addEventListener('pointermove',e=>{
   const now=performance.now(),dtp=Math.max(8,now-P.last);
   if(P.px>-90)P.inst=Math.min(9000,Math.hypot(e.clientX-P.px,e.clientY-P.py)/dtp*1000);
@@ -1423,7 +1432,6 @@ const ndc=(x,y)=>[x/innerWidth*2-1,1-y/innerHeight*2];
 const onPlay=()=>ids[cur]==='play',moveMode=()=>onPlay()?PM.move:0,pressMode=()=>onPlay()?PM.press:0;
 function waveVec(asp){const a=(performance.now()-WAVE.t0)/1000;return new Float32Array([WAVE.x*asp,WAVE.y,a,a>=0&&a<2.4?WAVE.s:0]);}
 addEventListener('pointerdown',e=>{
-  ret.classList.add('down');
   if(e.button!==0||e.target.closest(NOPRESS))return;
   const[x,y]=ndc(e.clientX,e.clientY),pm=pressMode();P.tx=P.sx=x;P.ty=P.sy=y;P.active=performance.now();
   if(e.pointerType==='touch'||pm===2){WAVE.x=x;WAVE.y=y;WAVE.t0=performance.now();WAVE.s=1;return;}
@@ -1431,7 +1439,6 @@ addEventListener('pointerdown',e=>{
   PR.down=true;PR.mode=pm;PR.gx=x;PR.gy=y;PR.start=pm===0;PR.charge=0;
 });
 function release(){
-  ret.classList.remove('down');
   if(!PR.down)return;
   PR.down=false;
   if(PR.mode===1&&PR.charge>.04){PR.burst=true;PR.bx=P.sx;PR.by=P.sy;PR.bs=PR.charge;WAVE.x=P.sx;WAVE.y=P.sy;WAVE.t0=performance.now();WAVE.s=.4+.6*PR.charge;}
@@ -1447,12 +1454,12 @@ function kickOnArrive(i,was){
 }
 
 /* ---------- the playground slide: pick how the orbs answer ---------- */
-const TIPM=['Stir: drag your pointer through the orbs like a finger through water.','Ferrofluid: your pointer is a magnet. Orbs gather into spiky liquid metal that ripples as you move.','Murmuration: a flock lifts off and follows your pointer, folding and rolling like starlings.','Black hole: your pointer pulls the stars into orbit. Move away and they slingshot home.'];
-const TIPP=['Press and drag to pull out a tidal tail; let go and it snaps back.','Hold to gather a glowing core, then let go to burst it.','Click to send a shockwave.'];
+const TIPM=['Move to stir the stars like water','Move to gather them into liquid metal','Move to lead the flock','Move to pull them into orbit'];
+const TIPP=['drag to pull out a tail','hold and let go for a burst','click to send a shockwave'];
 function setMode(g,v){
   PM[g]=v;
   $$(`.pmg[data-g="${g}"] button`).forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===v?'true':'false'));
-  $('#ptip').textContent=`${TIPM[PM.move]} ${TIPP[PM.press]}`;if(typeof cur==='number'&&slides[cur])refit();
+  $('#ptip').textContent=`${TIPM[PM.move]}, ${TIPP[PM.press]}.`;if(typeof cur==='number'&&slides[cur])refit();
 }
 $$('.pmg').forEach(gr=>gr.addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b)setMode(gr.dataset.g,+b.dataset.v);}));
 
@@ -1463,14 +1470,12 @@ function emitRange(el){const r=el.getBoundingClientRect(),f=(el.value-el.min)/((
 function emitCaret(){const r=ta.getBoundingClientRect(),M=SRCM,ln=ta.value.slice(0,ta.selectionStart).split('\n'),li=ln.length-1;emitAt(r.left+(M.pl+ln[li].length*CHW-ta.scrollLeft)*M.k,r.top+(M.pt+(li+.5)*M.lh-ta.scrollTop)*M.k);}
 deck.addEventListener('input',e=>{const t=e.target;if(t.type==='range'&&t.closest('#instrument'))emitRange(t);else if(t.id==='edta')emitCaret();});
 deck.addEventListener('click',e=>{const b=e.target.closest('#instrument .seg button,#kshuf');if(b)emitEl(b);});
-const coordText=()=>`${P.sx>=0?' ':'-'}${Math.abs(P.sx).toFixed(2)}  ${P.sy>=0?' ':'-'}${Math.abs(P.sy).toFixed(2)}`;
 document.documentElement.addEventListener('pointerleave',()=>{P.active=-1e9;});
 
 /* ---------- the sculpture: 30,000 particles with momentum, simulated on the GPU ---------- */
 const cv=$('#field'),MAXP=30000,ARCS=15,ARCP=.0065,TRAIL=.05;
 let bloomOn=true,FLASH=0,DTA=1/60;const PF=[],QL={lever:0,undo:null,was:0,done:false,hold:0};
 let gl=null,G={},fieldOK=false,cStr=['#3ef0ff','#8c6bff'],ping=0,needInit=true,initAt=0,trailOK=false,FB=null,FBT=null,fbW=0,fbH=0,dprUsed=1;
-const TXT=new Float32Array(256*128*4);
 const cx2=Object.assign(document.createElement('canvas'),{width:1,height:1}).getContext('2d',{willReadFrequently:true});
 function rgb(v){cx2.clearRect(0,0,1,1);cx2.fillStyle='#000';cx2.fillStyle=v;cx2.fillRect(0,0,1,1);const d=cx2.getImageData(0,0,1,1).data;return[d[0]/255,d[1]/255,d[2]/255];}
 const OLDC=COLS.map(c=>c.slice()),CW={x:0,y:0,t0:-1e9,pend:false};
@@ -1520,8 +1525,8 @@ function novaStep(){
   return NOVA.t0?Math.max(1e-4,(now-NOVA.t0)/1000):0;
 }
 const HEAD='#version 300 es\nprecision highp float;\nprecision highp int;\nprecision highp sampler2D;\n';
-function mkProg(vs,fs,vary){
-  const lib=$('#glib').textContent,sh=(type,id)=>{const s=gl.createShader(type);gl.shaderSource(s,HEAD+lib+$(id).textContent);gl.compileShader(s);return s;};
+function mkProg(vs,fs,vary,more){
+  const lib=$('#glib').textContent+(more?$(more).textContent:''),sh=(type,id)=>{const s=gl.createShader(type);gl.shaderSource(s,HEAD+lib+$(id).textContent);gl.compileShader(s);return s;};
   const v=sh(gl.VERTEX_SHADER,vs),f=sh(gl.FRAGMENT_SHADER,fs),p=gl.createProgram();
   gl.attachShader(p,v);gl.attachShader(p,f);
   if(vary)gl.transformFeedbackVaryings(p,vary,gl.SEPARATE_ATTRIBS);
@@ -1539,15 +1544,15 @@ function initField(){
   try{
     G.sim=mkProg('#vsim','#fnop',['oS','oH','oL','oA']);G.draw=mkProg('#vdraw','#fsh');
     G.arc=mkProg('#varc','#farc');G.fade=mkProg('#vfs','#ffade');G.blit=mkProg('#vfs','#fblit');G.blur=mkProg('#vfs','#fblur');G.down=mkProg('#vfs','#fdown');
+    G.slab=mkProg('#vslab','#fslab',null,'#gloose');G.bits=mkProg('#vbits','#fbits',null,'#gloose');
   }catch(e){return false;}
   G.S=[mkBuf(),mkBuf()];G.H=[mkBuf(),mkBuf()];G.A=[mkBuf(),mkBuf()];G.L=mkBuf();
   G.vSim=[0,1].map(k=>mkVao([[0,G.S[k]],[1,G.H[k]],[3,G.A[k]]]));
   G.vDraw=[0,1].map(k=>mkVao([[0,G.S[k]],[1,G.H[k]],[2,G.L]]));
   G.vArc=[0,1].map(k=>mkVao([[0,G.S[k],16*ARCS,1],[2,G.L,16*ARCS,1]]));
   G.vLine=gl.createVertexArray();G.vNone=gl.createVertexArray();G.tf=gl.createTransformFeedback();
-  G.tx=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,G.tx);
-  for(const[p,v]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,p,v);
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,256,128,0,gl.RGBA,gl.FLOAT,TXT);
+  G.ink=gl.createTexture();gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,G.ink);SLAB.fresh=!!SLAB.ink;
+  for(const[p,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,p,v);
   G.hd=gl.createTexture();gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,G.hd);
   for(const[p,v]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,p,v);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,256,160,0,gl.RGBA,gl.FLOAT,HD);
@@ -1593,10 +1598,10 @@ function formUniforms(S,dt){
   const SY=SYS[AT.sys];ui(S,'uSys',AT.sys);u1(S,'uAP',AT.ps);SNOW+=(SNOWT-SNOW)*(1-Math.exp(-(dt||.016)*.8));u1(S,'uSnow',SNOW<.002?0:SNOW);
   if(SNOWT>0||SNOW>.002){if(capSlide!==cur){capSlide=cur;CAPT=0;}CAPT+=dt||.016;snowCaps();}else{CAPT=0;capSlide=-1;}u4v(S,'uCap',CAPS);u4v(S,'uStg',GEO.stg);u1(S,'uCapN',CAPN);u1(S,'uCapT',CAPT);
   {const v=(sS-PANS)/Math.max(dt||.016,.001);PANS=sS;PANV+=((Math.abs(v)<8?v:0)-PANV)*.5;u1(S,'uPan',sS);u1(S,'uPanV',PANV);}u1(S,'uAS',AT.ss);u1(S,'uAV',SY.v);u3v(S,'uAC',AT.cs);const lz=AT.sys===0;u3v(S,'uSC',lz?[0,0,.8*AT.ps]:AT.cs);u3v(S,'uAR',lz?[3,3,1.4*AT.ps]:AT.cs.map(()=>.8/AT.ss));{/* the step size stays put and faster speeds take more steps, so no system is pushed off its attractor */const adv=3*AT.spd*clamp(dt*60,.25,2),ns=AT.warm>0?60:Math.min(24,Math.max(1,Math.round(adv)));u1(S,'uAH',SY.h*(AT.warm>0?1:adv/Math.max(ns,1)));ui(S,'uASteps',ns);}if(AT.warm>0)AT.warm--;u1(S,'uReseed',AT.reseed?1:0);AT.reseed=false;
-  u1(S,'uEnergy',energy);u1(S,'uFocus',focusCol);u1v(S,'uScore',scores);u1v(S,'uBX',BX);u3v(S,'uBar',BAR);
+  u1(S,'uEnergy',energy);
   u4v(S,'uLv',GEO.lv);u4v(S,'uFT',GEO.ft);u4v(S,'uPS',GEO.ps);u4v(S,'uRf',GEO.rf);u4v(S,'uRfC',GEO.rfc);u4v(S,'uRfT',GEO.rft);u1(S,'uRfN',GEO.rfn);
-  u4v(S,'uZw',GEO.zw);u2(S,'uZo',GEO.zo[0],GEO.zo[1]);u1(S,'uZoom',GEO.zz);u1(S,'uZpx',GEO.zpx);u4v(S,'uSrc',GEO.src);u4v(S,'uSrcL',GEO.srcl);u1(S,'uRad',GEO.rad);
-  {const tb=novaStep();FLASH=tb>0&&!rm.matches?Math.exp(-tb*6):0;u1(S,'uBoom',tb);u1(S,'uNova',NOVA.v);u1(S,'uBlast',NOVA.bl?sm(0,.2,tb):0);}u1(S,'uRfPh',clamp((900-(+rfr.value))/400,0,1));u1(S,'uBang',ids[cur]==='play'?sinceIn('play',250):NOVA.v>0&&!NOVA.t0?9:0);u2(S,'uSrcC',NOVA.c[0],NOVA.c[1]);u4(S,'uTxR',GEO.tx0,GEO.tx1,GEO.ty0,GEO.ty1);u4v(S,'uAvoid',GEO.av);u1(S,'uWarp',ids[cur]==='text'&&!rm.matches?zoomWarp(dt):0);u1(S,'uPour',rm.matches?99:latch('weight',150));u1(S,'uGrow',rm.matches?99:latch('compare',200));u4v(S,'uWt',GEO.wt);u1(S,'uKB',GEO.kb);u1(S,'uSweep',sweepX());
+  u4v(S,'uZw',GEO.zw);u2(S,'uZo',GEO.zo[0],GEO.zo[1]);u1(S,'uZoom',GEO.zz);u1(S,'uZpx',GEO.zpx);u4v(S,'uSrc',GEO.src);u4v(S,'uSrcL',GEO.srcl);u1(S,'uRad',GEO.rad);u1(S,'uRoom',GEO.room);
+  {const tb=novaStep();FLASH=tb>0&&!rm.matches?Math.exp(-tb*6):0;u1(S,'uBoom',tb);u1(S,'uNova',NOVA.v);u1(S,'uBlast',NOVA.bl?sm(0,.2,tb):0);}u1(S,'uRfPh',clamp((900-(+rfr.value))/400,0,1));u1(S,'uBang',ids[cur]==='play'?sinceIn('play',250):NOVA.v>0&&!NOVA.t0?9:0);u2(S,'uSrcC',NOVA.c[0],NOVA.c[1]);u4v(S,'uSlab',GEO.slab);u4v(S,'uTable',GEO.table);u4v(S,'uAvoid',GEO.av);u1(S,'uWarp',ids[cur]==='text'&&!rm.matches?zoomWarp(dt):0);u1(S,'uPour',rm.matches?99:latch('weight',150));u4v(S,'uWt',GEO.wt);u1(S,'uKB',GEO.kb);
 }
 function drawArcs(asp,on,h,dpr){
   const A=G.arc;gl.useProgram(A.p);
@@ -1615,7 +1620,7 @@ function drawField(dt){
   u4v(S,'uPL',PL);u1(S,'uSnap',performance.now()<SNAPT?1:0);u1(S,'uDt',st);u1(S,'uInit',needInit?1:0);u1(S,'uAge',(now-initAt)/1000);u1(S,'uFrame',frames%65536);
   modeUniforms(S,asp,on,now);formUniforms(S,st);
   gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,G.hd);ui(S,'uHd',2);u1(S,'uMagic',rm.matches||!HDOK?0:1);
-  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,G.tx);ui(S,'uTxt',0);
+  gl.activeTexture(gl.TEXTURE0);
   gl.bindBuffer(gl.ARRAY_BUFFER,null);gl.bindVertexArray(G.vSim[ping]);
   gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK,G.tf);
   gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER,0,G.S[1-ping]);gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER,1,G.H[1-ping]);gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER,2,G.L);gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER,3,G.A[1-ping]);
@@ -1655,40 +1660,51 @@ function drawField(dt){
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);gl.useProgram(G.blit.p);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,FBT);ui(G.blit,'uTex',1);
     gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,G.bt[0]);ui(G.blit,'uBloom',4);gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,G.bt[2]);ui(G.blit,'uHalo',5);u1(G.blit,'uHk',bloomOn?.62+.15*vis(SRCI):0);u2(G.blit,'uInvF',1/w,1/h);u1(G.blit,'uBk',bloomOn?.68+.1*vis(SRCI)+1.4*FLASH:0);gl.drawArrays(gl.TRIANGLES,0,3);gl.activeTexture(gl.TEXTURE0);
   }
+  drawSlab(on,dpr);
   gl.bindVertexArray(null);
 }
 
 /* ---------- geometry: where each slide's content sits, in sculpture units ---------- */
 const WK=3.7/1.7;
-const GEO={lv:new Float32Array(8),ft:new Float32Array(48),ps:new Float32Array(48),rf:new Float32Array(80),rfc:new Float32Array(20).fill(1),rft:new Float32Array(20),rfn:0,zw:new Float32Array(8),zo:[.2,.3],sc:[0,0],av:new Float32Array(4),zpx:300,src:new Float32Array(4),srcl:new Float32Array(8).fill(-1),rad:14,wt:new Float32Array(8),stg:new Float32Array(12),kb:90,tx0:-1,tx1:1,ty0:0,ty1:1};
+const GEO={lv:new Float32Array(8),ft:new Float32Array(48),ps:new Float32Array(48),rf:new Float32Array(80),rfc:new Float32Array(20).fill(1),rft:new Float32Array(20),rfn:0,zw:new Float32Array(8),zo:[.2,.3],sc:[0,0],av:new Float32Array(4),zpx:300,src:new Float32Array(4),srcl:new Float32Array(8).fill(-1),rad:14,room:192,wt:new Float32Array(8),stg:new Float32Array(12),kb:90,slab:new Float32Array(4),table:new Float32Array(4)};
 let geoT=0,geoQ=false;
 function riseDY(el){const a=el.closest('.rise');if(!a)return 0;const t=getComputedStyle(a).transform;if(!t||t==='none')return 0;try{return new DOMMatrixReadOnly(t).m42;}catch(e){return 0;}}
 function conv(sl){
   const sr=sl.getBoundingClientRect(),vw=innerWidth,vh=innerHeight,fx=x=>((x-sr.left)/vw*2-1)*WK*vw/vh,fy=y=>(1-(y-sr.top)/vh*2)*WK;
   return{fx,fy,s:WK*2/vh,rect(el){const r=el.getBoundingClientRect(),dy=riseDY(el);return[fx(r.left),fy(r.top-dy),fx(r.right),fy(r.bottom-dy)];}};
 }
-function titleGeom(){
-  const h1=$('#start h1'),C=conv($('#start')),cs=getComputedStyle(h1),hr=h1.getBoundingClientRect();
-  if(!hr.width||!h1.firstChild)return;
-  const fk=h1.offsetWidth?hr.width/h1.offsetWidth:1;
-  const sc=Math.min(2,Math.max(.6,Math.sqrt(7e5/(hr.width*hr.height)))),W=Math.ceil(hr.width*sc)+4,H=Math.ceil(hr.height*sc)+4;
-  const x=Object.assign(document.createElement('canvas'),{width:W,height:H}).getContext('2d',{willReadFrequently:true});
-  x.scale(sc,sc);x.font=`${cs.fontWeight} ${parseFloat(cs.fontSize)*fk}px ${cs.fontFamily}`;x.fillStyle='#fff';x.textBaseline='alphabetic';
+/* ---------- the front page: a flat white slide that comes apart ----------
+   A slab stands where the h1 is. It is cut into square cells, and both programs below ask the same function
+   which cells are loose: the slab leaves those out, and each flies off as a square of its own, turning from
+   the slide's colours into the theme's. The right edge is always crumbling, the pointer loosens what it
+   touches, and leaving the slide (SLAB.go) blows all of it apart */
+const SLAB={w:0,h:0,x:0,y:0,cols:1,rows:1,tall:false,ink:null,fresh:false};
+function slabGeom(){
+  const h1=$('#start h1'),C=conv($('#start')),r=h1.getBoundingClientRect(),sr=$('#start').getBoundingClientRect();
+  if(!r.width)return;
+  GEO.slab.set(C.rect(h1));
+  const w=r.width,h=r.height,cell=Math.max(3.4,w/230),d=Math.min(devicePixelRatio||1,2),cs=getComputedStyle(h1),fk=w/h1.offsetWidth,fs=parseFloat(cs.fontSize)*fk;
+  Object.assign(SLAB,{w,h,x:r.left-sr.left+w/2,y:r.top-sr.top+h/2,cols:Math.round(w/cell),rows:Math.round(h/cell),tall:h>w,fresh:true});
+  const c=SLAB.ink=Object.assign(document.createElement('canvas'),{width:Math.round(w*d),height:Math.round(h*d)}),x=c.getContext('2d');
+  x.scale(d,d);x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle='#0a0a0d';x.font=`${cs.fontWeight} ${fs}px ${cs.fontFamily}`;
   try{x.letterSpacing=(parseFloat(cs.letterSpacing)*fk||0)+'px';}catch(e){}
-  const asc=x.measureText('Slides').fontBoundingBoxAscent||parseFloat(cs.fontSize)*fk*.86;
-  const tn=h1.firstChild,rg=document.createRange(),txt=tn.textContent;let s=0;
-  for(const w of txt.split(/(\s+)/)){if(w.trim()){rg.setStart(tn,s);rg.setEnd(tn,s+w.length);const b=rg.getClientRects()[0];if(b)x.fillText(w,b.left-hr.left,b.top-hr.top+asc);}s+=w.length;}
-  const d=x.getImageData(0,0,W,H).data,pts=[],A=(i,j)=>i<0||j<0||i>=W||j>=H?0:d[(j*W+i)*4+3];
-  for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(d[(j*W+i)*4+3]>127)pts.push(i,j);
-  const n=pts.length/2;if(!n)return;
-  const e=Math.max(1,Math.round(2.2*sc));let mn=1e9,mx=-1e9,my0=1e9,my1=-1e9;
-  for(let i=0;i<32768;i++){
-    const k=(Math.random()*n|0)*2,px=pts[k],py=pts[k+1],edge=(A(px-e,py)<128||A(px+e,py)<128||A(px,py-e)<128||A(px,py+e)<128)?1:0;
-    const X=C.fx(hr.left+(px+Math.random())/sc),Y=C.fy(hr.top+(py+Math.random())/sc);
-    TXT.set([X,Y,edge,1],i*4);if(X<mn)mn=X;if(X>mx)mx=X;if(Y<my0)my0=Y;if(Y>my1)my1=Y;
+  const m=x.measureText('Hg'),rg=document.createRange();
+  for(const n of h1.childNodes)if(n.nodeType===3){rg.selectNodeContents(n);const b=rg.getBoundingClientRect();x.fillText(n.textContent.trim(),b.left-r.left,b.top-r.top+(b.height-m.fontBoundingBoxAscent-m.fontBoundingBoxDescent)/2+m.fontBoundingBoxAscent);}
+}
+function drawSlab(on,dpr){
+  const v=vis(0);if(v<.001||!SLAB.ink)return;
+  const still=rm.matches,go=still?0:sm(.02,.8,1-v);
+  gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,G.ink);
+  if(SLAB.fresh){SLAB.fresh=false;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,SLAB.ink);}
+  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.bindVertexArray(G.vNone);
+  for(const p of[G.slab,G.bits]){
+    gl.useProgram(p.p);ui(p,'uInk',6);u2(p,'uRes',innerWidth,innerHeight);u4(p,'uBox',SLAB.x-innerWidth/2,innerHeight/2-SLAB.y,SLAB.w,SLAB.h);
+    u2(p,'uGrid',SLAB.cols,SLAB.rows);u1(p,'uT',still?4:T);u1(p,'uGo',go);u1(p,'uFade',still?v:1-sm(.55,.95,1-v));u1(p,'uKeep',SLAB.tall?.12:0);
+    u1(p,'uOn',still||cur?0:on);u2(p,'uPtr',P.sx*innerWidth/2,P.sy*innerHeight/2);u1(p,'uDpr',dpr);
+    u3v(p,'uC1',COLS[0]);u3v(p,'uC2',COLS[1]);u3v(p,'uC3',COLS[2]);
+    if(p===G.slab)gl.drawArrays(gl.TRIANGLE_STRIP,0,4);else gl.drawArrays(gl.POINTS,0,SLAB.cols*SLAB.rows);
   }
-  GEO.tx0=mn;GEO.tx1=mx;GEO.ty0=my0;GEO.ty1=my1;
-  if(gl&&G.tx){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,G.tx);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,256,128,gl.RGBA,gl.FLOAT,TXT);}
+  gl.activeTexture(gl.TEXTURE0);
 }
 function liveGeom(){const C=conv($('#live'));GEO.lv.set(C.rect($('#ftc')),0);GEO.lv.set(C.rect($('#psc')),4);}
 function rfGeom(){
@@ -1713,6 +1729,8 @@ function srcGeom(){
     GEO.srcl[j]=li>=0&&y>r.top+2&&y<r.bottom-2?li:-1;if(li>=0)end=Math.max(end,cx3.measureText(lines[li]).width);});
   const x=Math.min(r.left+(pl-ta.scrollLeft+end+26)*k,r.right-86*k);
   GEO.src.set([C.fx(x),C.fy(r.top-dy+(pt+lh*.5-ta.scrollTop)*k),lh*k*C.s,C.s*k]);
+  /* how far the tempo swatch may swing before it would leave the editor */
+  GEO.room=clamp((r.right-x)/k-10,96,192);
   GEO.rad=parseFloat(getComputedStyle(root).getPropertyValue('--radius'))||0;
   const tr=C.rect(ta);GEO.sc=[(tr[0]+tr[2])/2,(tr[1]+tr[3])/2];GEO.av.set(C.rect(ta.closest('.panel')));
 }
@@ -1759,7 +1777,7 @@ addEventListener('deviceorientation',e=>{if(e.gamma==null||e.beta==null)return;T
 addEventListener('touchend',()=>{if(askedTilt)return;askedTilt=true;const D=window.DeviceOrientationEvent;if(D&&typeof D.requestPermission==='function')D.requestPermission().catch(()=>{});},{passive:true});
 /* on phones the attractor and the galaxy sit in a stage of their own: centre and size in sculpture units, or nothing */
 function stageGeom(){[['instrument','#stg-a'],['play','#stg-g'],['ship','#stg-s']].forEach(([id,sel],j)=>{const el=$(sel);let v=[0,0,0,0];if(el&&el.getBoundingClientRect().height>40){const q=conv($('#'+id)).rect(el);v=[(q[0]+q[2])/2,(q[1]+q[3])/2,Math.abs(q[2]-q[0]),Math.abs(q[1]-q[3])];}GEO.stg.set(v,j*4);});}
-const GEOF={start:titleGeom,live:liveGeom,reflow:rfGeom,text:zmGeom,source:srcGeom,weight:wtGeom,compare:()=>barGeom(),instrument:stageGeom,play:stageGeom,ship:stageGeom};
+const GEOF={start:slabGeom,live:liveGeom,reflow:rfGeom,text:zmGeom,source:srcGeom,weight:wtGeom,compare:()=>GEO.table.set(conv($('#compare')).rect($('#compare .panel'))),instrument:stageGeom,play:stageGeom,ship:stageGeom};
 function geomFor(id){if(!fieldOK||!GEOF[id])return;try{GEOF[id]();}catch(e){console.warn(id,e);}}
 function allGeom(){ids.forEach(geomFor);if(fieldOK)try{hdGeom();}catch(e){console.warn(e);}}
 function series(dt){
@@ -1771,15 +1789,14 @@ function series(dt){
   }
 }
 slides.forEach(s=>s.addEventListener('scroll',()=>{if(geoQ)return;geoQ=true;requestAnimationFrame(()=>{geoQ=false;geomFor(ids[cur]);});},{passive:true}));
-function sweepX(){const ph=(T%6)/2.6;return ph<1?GEO.tx0-.35+(GEO.tx1-GEO.tx0+.7)*ph:-99;}
 
 /* ---------- 3 · strange attractors, integrated live on the GPU ---------- */
 const SYS=[
- {n:'Lorenz',sym:'ρ',lab:'ρ · heating',lo:.5,hi:50,h:.004,v:1/90,dp:1,sh:[.55,.95],c:p=>[0,0,Math.max(p-3,0)],s:p=>1/Math.max(.8*p,6),t:p=>p<1?'everything stops at the origin':p<24.7?'settles into a steady spiral':'chaos: the butterfly'},
- {n:'Aizawa',sym:'e',lab:'e · coupling',lo:.55,hi:.23,h:.012,v:1/6,dp:3,sh:[.55,1],c:()=>[0,0,.55],s:()=>1/2.05,t:p=>p>.45?'a single twisted loop':p>.27?'the loop frays into chaos':'a sphere pierced by a tube'},
- {n:'Thomas',sym:'b',lab:'b · friction',lo:.32,hi:.1,h:.05,v:1/1.6,dp:3,sh:[.45,.85],c:()=>[0,0,0],s:()=>1/4.2,t:p=>p>.3?'settles into a cycle':p>.18?'a strange loop':'labyrinth chaos'},
- {n:'Halvorsen',sym:'a',lab:'a · damping',lo:2.2,hi:1.27,h:.004,v:1/40,dp:2,sh:[.2,.8],c:()=>[-3,-3,-3],s:()=>1/11,t:p=>p>2?'thin and orderly':'three-fold chaos'},
- {n:'Burke–Shaw',sym:'v',lab:'v · drive',lo:3.6,hi:4.45,h:.006,v:1/11,wm:18,dp:2,sh:[.4,1],c:()=>[0,0,0],s:()=>1/2.6,t:p=>p<3.8?'a three-bladed loop':p<4?'the blades split apart':'chaos in three blades'}];
+ {n:'Lorenz',lab:'Heating',lo:.5,hi:50,h:.004,v:1/90,dp:1,sh:[.55,.95],c:p=>[0,0,Math.max(p-3,0)],s:p=>1/Math.max(.8*p,6),t:p=>p<1?'everything stops at the origin':p<24.7?'settles into a steady spiral':'chaos: the butterfly'},
+ {n:'Aizawa',lab:'Coupling',lo:.55,hi:.23,h:.012,v:1/6,dp:3,sh:[.55,1],c:()=>[0,0,.55],s:()=>1/2.05,t:p=>p>.45?'a single twisted loop':p>.27?'the loop frays into chaos':'a sphere pierced by a tube'},
+ {n:'Thomas',lab:'Friction',lo:.32,hi:.1,h:.05,v:1/1.6,dp:3,sh:[.45,.85],c:()=>[0,0,0],s:()=>1/4.2,t:p=>p>.3?'settles into a cycle':p>.18?'a strange loop':'labyrinth chaos'},
+ {n:'Halvorsen',lab:'Damping',lo:2.2,hi:1.27,h:.004,v:1/40,dp:2,sh:[.2,.8],c:()=>[-3,-3,-3],s:()=>1/11,t:p=>p>2?'thin and orderly':'three-fold chaos'},
+ {n:'Burke–Shaw',lab:'Drive',lo:3.6,hi:4.45,h:.006,v:1/11,wm:18,dp:2,sh:[.4,1],c:()=>[0,0,0],s:()=>1/2.6,t:p=>p<3.8?'a three-bladed loop':p<4?'the blades split apart':'chaos in three blades'}];
 const ADEF=[.556,.9375,.509,.333,.79],AT={sys:0,s:.556,spd:1,reseed:true,warm:8,p:28,ps:28,cs:[0,0,25],ss:1/22.4};
 const apr=$('#ap'),aspd=$('#as'),atP=(i,s)=>SYS[i].lo+(SYS[i].hi-SYS[i].lo)*s;
 function attr(){
@@ -1787,7 +1804,7 @@ function attr(){
   const S=SYS[AT.sys],v=AT.p.toFixed(S.dp);
   $('#apl').textContent=S.lab;$('#apo').value=v;$('#aso').value=AT.spd.toFixed(1)+'×';
   [apr,aspd].forEach(fill);
-  $('#kname').textContent=`${S.n} · ${S.sym} = ${v} · ${S.t(AT.p)}`;
+  $('#kname').textContent=`${S.n}: ${S.t(AT.p)}`;
   $$('.sys button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===AT.sys?'true':'false'));
 }
 function setSys(i,s){AT.sys=i;apr.value=s??ADEF[i];const S=SYS[i],p=atP(i,+apr.value);AT.ps=p;AT.cs=S.c(p);AT.ss=S.s(p);AT.reseed=true;AT.warm=S.wm||7;attr();}
@@ -1811,14 +1828,10 @@ function tele(now){
   if(!fieldOK){spark(ftc,FT,40,cStr[0]);spark(psc,PS,4000,cStr[1]);}
   if(now-teleT<200)return;teleT=now;
   const avg=FT.reduce((a,b)=>a+b,0)/FT.length,d=new Date();
-  $('#ftv').textContent=`${avg.toFixed(1)} ms · ${Math.round(1000/Math.max(avg,1))} fps`;
+  $('#ftv').textContent=`${avg.toFixed(1)} ms, ${Math.round(1000/Math.max(avg,1))} fps`;
   $('#psv').textContent=`${fmt(P.speed)} px/s`;
   $('#clock').textContent=`${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())}.${Math.floor(d.getMilliseconds()/100)}`;
   $('#t-vp').textContent=`${innerWidth} × ${innerHeight}`;
-  $('#t-dpr').textContent=`${+(devicePixelRatio||1).toFixed(2)}×`;
-  $('#t-cpu').textContent=navigator.hardwareConcurrency||'hidden';
-  $('#t-lang').textContent=navigator.language||'—';
-  $('#t-cs').textContent=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
   $('#t-on').textContent=`${((now-entered[cur])/1000).toFixed(1)} s`;
 }
 
@@ -1979,7 +1992,9 @@ $$('.zm-win').forEach(w=>{w.addEventListener('wheel',()=>{if(zpRun)zpStop();},{p
 
 /* ---------- 6 · theme as code ---------- */
 const THEMES={plasma:['#3ef0ff','#8c6bff','#c6ff3e','14px','1','#04060b','#ffffff'],ember:['#ff8a3d','#ff3d6e','#ffd23d','4px','1.4','#0b0604','#fff5e6'],acid:['#b6ff2e','#22e6a8','#ff4fd8','22px','1.8','#030a09','#ffffff'],sakura:['#ffa8d2','#8fd8ff','#fff0f7','20px','0.8','#0b0710','#c9b6ff'],nebula:['#ff5ce1','#7b4dff','#ffb347','10px','1.2','#08040f','#7ff0ff'],royal:['#ffcf5c','#9a5cff','#fff4d6','6px','1','#07050f','#46e6a6'],crimson:['#ff3b4e','#2de2e6','#ffe3e8','2px','1.3','#0c0407','#ffd166'],christmas:['#ff3b47','#3fd17a','#ffcf5a','12px','0.9','#050f0a','#ffffff']};
-const tpl=t=>`:root {\n  --c1: ${t[0]};  /* glow  */\n  --c2: ${t[1]};  /* depth */\n  --c3: ${t[2]};  /* spark */\n  --c4: ${t[6]};  /* shine */\n  --bg: ${t[5]};  /* base  */\n  --radius: ${t[3]};  /* corners */\n  --speed: ${t[4]};  /* tempo */\n}`;
+/* on a phone there is no room for the comments beside the swatches, so the code goes without them */
+const note=matchMedia('(max-width:520px)').matches?()=>'':t=>`  /* ${t} */`;
+const tpl=t=>`:root {\n  --c1: ${t[0]};${note('glow ')}\n  --c2: ${t[1]};${note('depth')}\n  --c3: ${t[2]};${note('spark')}\n  --c4: ${t[6]};${note('shine')}\n  --bg: ${t[5]};${note('base ')}\n  --radius: ${t[3]};${note('corners')}\n  --speed: ${t[4]};${note('tempo')}\n}`;
 const ORIG=tpl(THEMES.plasma),ta=$('#edta'),hl=$('#edhl');
 const isColor=v=>CSS.supports('color',v);
 const RULES={c1:isColor,c2:isColor,c3:isColor,c4:isColor,bg:isColor,radius:v=>CSS.supports('border-radius',v)&&parseFloat(v)>=0&&parseFloat(v)<=40,speed:v=>/^\d*\.?\d+$/.test(v)&&+v<=4};
@@ -2002,7 +2017,7 @@ function applyCSS(){
   hl.scrollTop=ta.scrollTop;hl.scrollLeft=ta.scrollLeft;
   const a=ORIG.split('\n'),b=txt.split('\n'),out=[];
   for(let i=0;i<Math.max(a.length,b.length);i++)if(a[i]!==b[i]){if(a[i]!==undefined)out.push(`<span class="del">- ${esc(a[i])}</span>`);if(b[i]!==undefined)out.push(`<span class="add">+ ${esc(b[i])}</span>`);}
-  $('#eddiff').innerHTML=out.join('\n')||'Edit a value above and the diff appears here.';
+  $('#eddiff').innerHTML=out.join('\n')||'Your changes appear here.';
   $('#edn').textContent=out.length?`${out.filter(l=>l.startsWith('<span class="add"')).length} line${out.length>2?'s':''} changed`:'no changes';
   readTheme();geomFor('source');rasterDone=false;drawRaster();PF.length=0;QL.hold=performance.now()+2500;
   SNOWT=ta.value===tpl(THEMES.christmas)&&!rm.matches?1:0;$$('#source .chips button').forEach(b=>b.setAttribute('aria-pressed',tpl(THEMES[b.dataset.th])===ta.value?'true':'false'));
@@ -2015,7 +2030,7 @@ $$('#source .chips button').forEach(b=>b.addEventListener('click',()=>{ta.value=
 const bytes=new TextEncoder().encode(SRC).length,kb=bytes/1024,lines=SRC.split('\n').length;
 $('#kb').textContent=fmt(kb);$('#kb2').textContent=fmt(kb)+' KB';$('#kb3').textContent=fmt(kb);$('#ln').textContent=fmt(lines);
 $('#kbbar').style.setProperty('--w',Math.max(.8,kb/3000*100)+'%');
-(async()=>{try{const s=new Blob([SRC]).stream().pipeThrough(new CompressionStream('gzip'));const n=(await new Response(s).arrayBuffer()).byteLength;$('#gzl').innerHTML=`<b>${fmt(n/1024)} KB</b> when compressed for sending.<span class="xl"> Measured from this page as it loaded.</span>`;refit();}catch(e){}})();
+(async()=>{try{const s=new Blob([SRC]).stream().pipeThrough(new CompressionStream('gzip'));const n=(await new Response(s).arrayBuffer()).byteLength;$('#gzl').innerHTML=`<b>${fmt(n/1024)} KB</b> when compressed for sending.`;refit();}catch(e){}})();
 
 /* ---------- 8 · comparison matrix ---------- */
 const COLN=['HTML','PowerPoint','Keynote','Google Slides','PDF'],COLS2=['HTML','PPT','Key','Slides','PDF'];
@@ -2024,7 +2039,7 @@ const ROWS=[
  ['Real interactivity: code, inputs, simulations',[2,1,1,0,0],['Any JavaScript, any input, any simulation, running inside the slide.','Triggers, links and zoom; VBA macros only in the desktop app.','Links and builds, but no scripting during a show.','Links and embedded video; nothing runs inside a slide.','Static pages; form fields and links work in some readers.']],
  ['Live data while you present',[2,1,0,1,0],['Fetch from any API or socket and redraw as the numbers change.','Charts linked to Excel refresh on demand; live feeds need add-ins.','Charts hold the numbers you typed in.','Charts linked to Google Sheets refresh with a click.','Fixed at the moment of export.']],
  ['Reflows to any screen size',[2,0,0,0,0],['CSS lays the slide out for the screen it lands on: phone, laptop or wall.','One fixed slide size; other screens are scaled or letterboxed.','One fixed slide size; other screens are scaled or letterboxed.','One fixed slide size; other screens are scaled or letterboxed.','Fixed page size; phones pinch and pan.']],
- ['Custom motion and 3D',[2,1,1,1,0],['CSS, canvas and WebGL: any motion you can code, like the bars behind this table.','A menu of preset effects plus Morph and 3D models.','Magic Move and a menu of builds.','A handful of transitions and animations.','Static.']],
+ ['Custom motion and 3D',[2,1,1,1,0],['CSS, canvas and WebGL: any motion you can code, like the opening slide of this deck.','A menu of preset effects plus Morph and 3D models.','Magic Move and a menu of builds.','A handful of transitions and animations.','Static.']],
  ['Opens with nothing to install',[2,1,1,2,2],['Any modern browser, on any device.','Needs the app, or a web viewer that may ask for an account.','Apple devices, or Keynote for iCloud in a browser with an Apple Account.','Opens in a browser; the link’s sharing settings decide who sees it.','Every browser and phone opens PDFs.']],
  ['Plain-text source you can diff and review',[2,0,0,1,0],['Line-by-line diffs, code review and version control, like any code.','A zipped package; changes can’t be reviewed line by line.','A binary package.','Version history you can restore, but no text diff to review.','Output only; the source lives somewhere else.']],
  ['Searchable, accessible text',[2,2,1,1,1],['Semantic text for search, translation, screen readers and zoom that reflows.','Alt text, reading order and a built-in accessibility checker.','Image descriptions and VoiceOver support, with fewer checks.','Alt text and screen reader support; slides don’t reflow.','Accessible when properly tagged, which many exports aren’t.']],
@@ -2035,24 +2050,13 @@ scores=COLN.map((_,c)=>ROWS.reduce((s,r)=>s+r[1][c],0)/(ROWS.length*2));
 const mxt=$('#mxt');
 mxt.innerHTML=`<thead><tr><th scope="col">Criterion</th>${COLN.map((n,c)=>`<th scope="col" class="${c?'':'hc'}" data-c="${c}"><span class="lg">${n}</span><span class="sh">${COLS2[c]}</span></th>`).join('')}</tr></thead><tbody>${ROWS.map((r,ri)=>`<tr><th scope="row"><span class="lg">${r[0]}</span><span class="sh">${SHORT[ri]}</span></th>${r[1].map((v,c)=>`<td class="${c?'':'hc'}"><button class="mk" data-r="${ri}" data-c="${c}" aria-label="${COLN[c]}, ${r[0]}: ${WORD[v]}. ${r[2][c]}"><i class="m ${MK[v]}"></i></button></td>`).join('')}</tr>`).join('')}</tbody><tfoot><tr><th scope="row">Score</th>${scores.map((s,c)=>`<td class="${c?'':'hc'}">${Math.round(s*ROWS.length*2)}/${ROWS.length*2}</td>`).join('')}</tr></tfoot>`;
 const mxn=$('#mxn');
-function barGeom(){
-  const ths=$$('thead th[data-c]',mxt),th0=$('thead',mxt),tf=$('tfoot',mxt);
-  if(!ths.length||!th0||!tf)return;
-  const C=conv($('#compare'));
-  BX=ths.map(th=>{const r=C.rect(th);return(r[0]+r[2])/2;});
-  const y0=C.rect(tf)[1],y1=C.rect(th0)[3];
-  BAR=[y0,Math.max(.2,y1-y0),Math.max(.05,Math.min(.3,Math.abs(BX[1]-BX[0])*.2))];
-}
 function pick(b){
   const r=ROWS[+b.dataset.r],c=+b.dataset.c,v=r[1][c];
   $$('.mk.sel',mxt).forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
-  mxn.innerHTML=`<b>${COLN[c]}</b><span class="xl"> · ${r[0].toLowerCase()}</span> · ${WORD[v]}. ${r[2][c]}`;refit();
-  focusCol=c;
+  mxn.innerHTML=`<b>${COLN[c]}: ${WORD[v]}.</b> ${r[2][c]}`;refit();
 }
 mxt.addEventListener('click',e=>{const b=e.target.closest('.mk');if(b)pick(b);});
 mxt.addEventListener('focusin',e=>{const b=e.target.closest('.mk');if(b)pick(b);});
-mxt.addEventListener('pointerover',e=>{const c=e.target.closest('[data-c]');if(c)focusCol=+c.dataset.c;});
-mxt.addEventListener('pointerleave',()=>{const s=$('.mk.sel',mxt);focusCol=s?+s.dataset.c:-1;});
 
 /* ---------- 9 · view the source ---------- */
 const srcd=$('#srcd');let srcBuilt=false;
@@ -2061,7 +2065,7 @@ $('#viewsrc').addEventListener('click',()=>{
     srcBuilt=true;
     $('.sd-g',srcd).textContent=Array.from({length:lines},(_,i)=>i+1).join('\n');
     $('.sd-c',srcd).innerHTML=esc(SRC).replace(/(&lt;!--[\s\S]*?--&gt;)|(&lt;\/?[a-zA-Z][\w-]*)|("[^"\n]*")/g,(m,c,t,s)=>c?`<i class="k-c">${c}</i>`:t?`<i class="k-t">${t}</i>`:`<i class="k-s">${s}</i>`);
-    $('#sdmeta').textContent=`${fmt(lines)} lines · ${fmt(kb)} KB`;
+    $('#sdmeta').textContent=`${fmt(lines)} lines, ${fmt(kb)} KB`;
   }
   srcd.showModal();
 });
@@ -2069,19 +2073,16 @@ $('#sdx').addEventListener('click',()=>srcd.close());
 srcd.addEventListener('click',e=>{if(e.target===srcd)srcd.close();});
 
 /* ---------- the frame loop ---------- */
-let last=performance.now(),fpsAcc=0,fpsN=0,hudT=0,perfN=0,perfSum=0,perfChecks=0,frames=0;
-const fpsEls=$$('[data-k="fps"]'),nEls=$$('[data-k="n"]'),vpEls=$$('[data-k="vp"]');
+let last=performance.now(),hudT=0,perfN=0,perfSum=0,perfChecks=0,frames=0;
+const nEls=$$('[data-k="n"]');
 function hud(now){
   if(now-hudT<500)return;hudT=now;
-  const fps=Math.round(1000/Math.max(1,fpsAcc/Math.max(1,fpsN)));fpsAcc=fpsN=0;
-  $('#hfps').textContent=fps;fpsEls.forEach(e=>e.textContent=fps);
-  const n=fmt(Math.round(NP/1000)*1000);nEls.forEach(e=>e.textContent=n);$('#hn').textContent=Math.round(NP/1000)+'k';
-  vpEls.forEach(e=>e.textContent=`${innerWidth} × ${innerHeight}`);
+  const n=fmt(Math.round(NP/1000)*1000);nEls.forEach(e=>e.textContent=n);
 }
 function frame(now){
   requestAnimationFrame(frame);
   const ms=now-last,dt=Math.min(.1,ms/1000);last=now;frames++;
-  fpsAcc+=ms;fpsN++;FT[fi]=ms;PS[fi]=P.speed;fi=(fi+1)%FT.length;
+  FT[fi]=ms;PS[fi]=P.speed;fi=(fi+1)%FT.length;
   const red=rm.matches;
   if(JMP){const p=clamp((now-JMP.t0)/JMP.D,0,1);VA=JMP.a;VB=JMP.b;VF=p<.5?4*p*p*p:1-Math.pow(2-2*p,3)/2;sS=sT;if(p>=1){JMP=null;prog=false;if(Math.abs(deck.scrollLeft-tgt*W())>1)jump(tgt*W());}}
   else{sS+=(sT-sS)*(1-Math.exp(-dt*(red?40:6)));const a=clamp(Math.floor(sS),0,N-1);VA=a;VB=Math.min(a+1,N-1);VF=clamp(sS-a,0,1);}
@@ -2102,8 +2103,6 @@ function frame(now){
   if(fieldOK){{const li=ids.indexOf('live');if(Math.abs(sS-li)<1.6||vis(li)>0)series(dt);}drawField(dt);}
   for(let i=0;i<N;i++){const v=vis(i).toFixed(3);if(segI[i]._f!==v){segI[i]._f=v;segI[i].style.setProperty('--f',v);}}
   if(ids[cur]==='live')tele(now);
-  ret.style.transform=`translate3d(${P.px}px,${P.py}px,0)`;
-  if(frames%4===0)retxy.textContent=coordText();
   hud(now);
   /* auto quality. When frames run slow, show fewer orbs, and keep the change only if the next second and a half
      really is faster. If it is not, the slowness is not the orbs' doing (browsers cap animation at 30 fps in
