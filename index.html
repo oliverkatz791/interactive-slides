@@ -1279,9 +1279,6 @@ float loose(vec2 c){
 /* where the pointer has pushed a cell, from its own place, in pixels (see stirSlab) */
 vec2 stir(vec2 c){return texelFetch(uLStir,ivec2(clamp(c,vec2(0.),uLGrid-1.)),0).xy;}
 bool still(vec2 c){vec2 d=stir(c);return dot(d,d)<.16;}
-/* how far a cell has left its place. The slide stays whole and white behind it, and only the title's ink goes
-   along, so the pointer never tears a dark hole */
-float gap(vec2 c){return smoothstep(.2,3.2,length(stir(c))*uLGrid.x/uLBox.z);}
 /* a cell out of its place, loose or pushed: where it is (pixels from the middle of the screen), how far it has turned from a
    square into an orb, and how visible it is */
 struct Bit{vec2 p;float orb,al;};
@@ -1290,7 +1287,7 @@ Bit bitOf(vec2 c,float a){
   vec2 u=(c+.5)/uLGrid;float an=(vn(u*4.+vec2(mod(uLT*.1,40.),s*1.6))-.35)*3.4;
   vec2 d=vec2(cos(an)+1.,sin(an)*.8+.16);d=mix(d,vec2(.3-d.y,d.x)*.8,uLUp);
   Bit b;vec2 push=stir(c);
-  if(a<=0.){float l=length(push)/uLBox.z*mix(1.,.5,uLUp);b.p=(u-.5)*uLBox.zw+uLBox.xy+push;b.orb=smoothstep(.002,.03,l*(.6+.8*q));b.al=1.;return b;}
+  if(a<=0.){float l=length(push)/uLBox.z*mix(1.,.5,uLUp);b.p=(u-.5)*uLBox.zw+uLBox.xy+push;b.orb=smoothstep(.004,.06,l*(.8+.4*q));b.al=1.;return b;}
   b.p=(u-.5)*uLBox.zw+d*pow(s,1.15)*uLBox.z*mix(.68,.62,uLGo)+uLBox.xy;
   b.orb=max(smoothstep(.015,.13,s),smoothstep(.15,.55,uLGo+.3*(q-.5)));
   b.p+=push*(1.-b.orb);
@@ -1309,7 +1306,7 @@ in vec2 vU;
 uniform sampler2D uInk;
 uniform float uFade;
 out vec4 o;
-void main(){vec2 c=floor(vU*uLGrid);if(loose(c)>0.)discard;o=vec4(mix(texture(uInk,vec2(vU.x,1.-vU.y)).rgb,vec3(1.),gap(c)),1.)*uFade;}
+void main(){vec2 c=floor(vU*uLGrid);if(loose(c)>0.||!still(c))discard;o=vec4(texture(uInk,vec2(vU.x,1.-vU.y)).rgb,1.)*uFade;}
 </script>
 <script type="x-shader/x-vertex" id="vbits">
 uniform sampler2D uInk;
@@ -1326,15 +1323,15 @@ void main(){
      over the slide stays a solid dot until it is clear of it */
   vec2 at=(b.p-uLBox.xy)/uLBox.zw+.5;
   vec2 ac=floor(at*uLGrid);
-  bool over=at.x>0.&&at.x<1.&&at.y>0.&&at.y<1.&&loose(ac)<=0.;
-  float al=b.al*uFade*(over?1.:1.-smoothstep(.35,1.,b.orb));
+  bool over=at.x>0.&&at.x<1.&&at.y>0.&&at.y<1.&&loose(ac)<=0.&&still(ac);
+  float al=b.al*uFade*(over?1.:1.-smoothstep(a>0.?.35:.75,1.,b.orb));
   if(al<.004)return;
   vec2 u=(c+.5)/uLGrid;float k=hue(c);vR=smoothstep(0.,.6,b.orb);
   gl_Position=vec4(b.p/uLRes*2.,0.,1.);
-  gl_PointSize=uLBox.z/uLGrid.x*mix(1.02,.55+.4*h2(c+3.),b.orb)*uDpr;
+  /* pushed squares overlap a little, so small shifts leave no cracks in the sheet */
+  gl_PointSize=uLBox.z/uLGrid.x*mix(a>0.?1.02:1.3,.55+.4*h2(c+3.),b.orb)*uDpr;
   vec3 ink=texture(uInk,vec2(u.x,1.-u.y)).rgb;
-  /* stirred, the letters stay dark and the white takes the deck's two main colours, which show on white */
-  vec3 lit=a>0.?(k<.5?uC1:k<1.5?uC2:k<2.5?uC3:uC4):mix(ink,fract(k*.5)<.25?uC1:uC2,ink.r);
+  vec3 lit=k<.5?uC1:k<1.5?uC2:k<2.5?uC3:uC4;
   vCol=vec4(mix(ink,lit,smoothstep(.1,.7,b.orb)),1.)*al;
 }
 </script>
@@ -1756,7 +1753,7 @@ function slabGeom(){
   for(const n of h1.childNodes)if(n.nodeType===3){rg.selectNodeContents(n);const b=rg.getBoundingClientRect();x.fillText(n.textContent.trim(),b.left-r.left,b.top-r.top+(b.height-m.fontBoundingBoxAscent-m.fontBoundingBoxDescent)/2+m.fontBoundingBoxAscent);}
 }
 /* the pointer on the slab does what it does to the orbs on every other slide: this is "stir" from the particle
-   shader, with the same numbers, for the cells. A slow hand parts them like water, a fast one scatters them, a
+   shader, for the cells, with a gentler push to the sides so the sheet thins out instead of splitting. A slow hand parts them like water, a fast one scatters them, a
    press grabs them, and each swings home on its spring. Lengths are in half screen heights, y up. A cell that
    is home and untouched costs next to nothing */
 const STIR={cols:0,rows:0,out:null,x:null,y:null,vx:null,vy:null,dis:null,gw:null,m:null,down:false,awake:true,sx:0,sy:0,on:0};
@@ -1777,13 +1774,15 @@ function stirSlab(asp,on,dt){
   if(!H.awake&&!down&&!wave&&(on<.01||sv<.01))return;
   const gx=PR.gx*asp,gy=PR.gy,hit=sm(1.2,4.5,sv),reach=.17-.04*hit;
   const bax=sx-pax,bay=sy-pay,bb=Math.max(bax*bax+bay*bay,1e-8);
+  /* long strides meet end to end: only their sides push, or every joint would be pushed twice */
+  const cap=1-sm(.03,.12,Math.sqrt(bb));
   const x0=(SLAB.x-innerWidth/2-SLAB.w/2)/px,y0=(px-SLAB.y-SLAB.h/2)/px,cw=SLAB.w/cols/px,ch=SLAB.h/rows/px;
   const calm=Math.exp(-dt*.45),ease=Math.exp(-dt*.7);let awake=false;
   for(let j=0,i=0;j<rows;j++)for(let q=0;q<cols;q++,i++){
     const hx=x0+(q+.5)*cw,hy=y0+(j+.5)*ch;let x=H.x[i],y=H.y[i],dis=H.dis[i]*calm,gw=H.gw[i],fx=0,fy=0,sG=0,sVx=0,sVy=0;
     const X=hx+x,Y=hy+y,t=clamp(((X-pax)*bax+(Y-pay)*bay)/bb,0,1),rx=X-pax-bax*t,ry=Y-pay-bay*t,ds=Math.sqrt(rx*rx+ry*ry);
     if(on>.01&&ds<reach&&sv>.01){
-      const Q=1-ds/reach,w=on*Q*Q*(3-2*Q),side=sv*(.4*(1-hit)+hit*(.07+.55*H.m[i]))/(ds+1e-4),fw=.45-.33*hit;
+      const Q=1-ds/reach,w=on*Q*Q*(3-2*Q)*(t>0&&t<1?1:cap),side=sv*(.4*(1-hit)+hit*(.16+.2*H.m[i]))/(ds+.03),fw=.45-.33*hit;
       sVx=vx*fw+rx*side;sVy=vy*fw+ry*side;const f=Math.hypot(sVx,sVy);if(f>2.6){sVx*=2.6/f;sVy*=2.6/f;}
       sG=w*(5+16*hit);dis=Math.max(dis,Math.min(1,w*sv*.6));
     }
