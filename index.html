@@ -709,7 +709,7 @@ vec4 form(int k,float i,float u,vec4 r,float t){
     uint m=(uint(i)*7919u)%uint(n);
     vec2 c=vec2(m%uint(uLGrid.x),m/uint(uLGrid.x));float a=loose(c);
     gCP=hue(c);
-    if(a<=0.&&still(c))return vec4(mix(uSlab.xy,uSlab.zw,(c+.5)/uLGrid*vec2(1.,-1.)+vec2(0.,1.)),0.,0.);
+    if(a<=0.)return vec4(mix(uSlab.xy,uSlab.zw,(c+.5)/uLGrid*vec2(1.,-1.)+vec2(0.,1.)),0.,0.);
     Bit b=bitOf(c,a);
     /* what has left the slide is stirred here, like any orb */
     if(a>0.)gKin=0.;
@@ -1264,7 +1264,7 @@ void main(){vec2 uv=gl_FragCoord.xy*uInvF;
 <script type="x-shader/x-glsl" id="gloose">
 /* the front page's slab, shared by the slab itself, its loose squares and the orbs they turn into */
 uniform vec2 uLGrid,uLRes;
-uniform sampler2D uLStir;
+uniform highp sampler2D uLSilk;
 uniform vec4 uLBox;
 uniform float uLT,uLGo,uLUp;
 float h2(vec2 p){return hf(uint(p.x+64.)*1973u+uint(p.y+64.)*9277u);}
@@ -1276,21 +1276,19 @@ float loose(vec2 c){
   float a=(mix(u.x,.24*u.x+.88*u.y,uLUp)+n*.34+g*.07-.86)/.3;
   return max(a,uLGo*2.2-mix(u.x,1.-u.y,uLUp)*.5-h2(c+7.)*.5-.02);
 }
-/* where the pointer has pushed a cell, from its own place, in pixels (see stirSlab) */
-vec2 stir(vec2 c){return texelFetch(uLStir,ivec2(clamp(c,vec2(0.),uLGrid-1.)),0).xy;}
-bool still(vec2 c){vec2 d=stir(c);return dot(d,d)<.16;}
-/* a cell out of its place, loose or pushed: where it is (pixels from the middle of the screen), how far it has turned from a
+/* how far the pointer has bent the sheet at a cell, in pixels (see silkStep) */
+vec2 bend(vec2 c){return textureLod(uLSilk,(c+.5)/uLGrid,0.).xy*uLRes.y*.5;}
+/* a loose cell in flight: where it is (pixels from the middle of the screen), how far it has turned from a
    square into an orb, and how visible it is */
 struct Bit{vec2 p;float orb,al;};
 Bit bitOf(vec2 c,float a){
   float q=h2(c+3.),age=fract(uLT*(.05+.04*q)+h2(c+11.)),s=min(a,1.6)*mix(age,.25+.75*age,uLGo);
   vec2 u=(c+.5)/uLGrid;float an=(vn(u*4.+vec2(mod(uLT*.1,40.),s*1.6))-.35)*3.4;
   vec2 d=vec2(cos(an)+1.,sin(an)*.8+.16);d=mix(d,vec2(.3-d.y,d.x)*.8,uLUp);
-  Bit b;vec2 push=stir(c);
-  if(a<=0.){float l=length(push)/uLBox.z*mix(1.,.5,uLUp);b.p=(u-.5)*uLBox.zw+uLBox.xy+push;b.orb=smoothstep(.004,.06,l*(.8+.4*q));b.al=1.;return b;}
+  Bit b;
   b.p=(u-.5)*uLBox.zw+d*pow(s,1.15)*uLBox.z*mix(.68,.62,uLGo)+uLBox.xy;
   b.orb=max(smoothstep(.015,.13,s),smoothstep(.15,.55,uLGo+.3*(q-.5)));
-  b.p+=push*(1.-b.orb);
+  b.p+=bend(c)*(1.-b.orb);
   b.al=smoothstep(0.,.04,age)*smoothstep(1.,mix(.68,.93,uLGo),age);
   return b;
 }
@@ -1299,14 +1297,37 @@ float hue(vec2 c){float k=h2(c+19.);return k<.4?0.:k<.72?1.:k<.84?2.:3.;}
 </script>
 <script type="x-shader/x-vertex" id="vslab">
 out vec2 vU;
-void main(){vU=vec2(gl_VertexID&1,gl_VertexID>>1);gl_Position=vec4(((vU-.5)*uLBox.zw+uLBox.xy)/uLRes*2.,0.,1.);}
+/* a margin round the slide leaves its edges room to bend */
+void main(){vU=vec2(gl_VertexID&1,gl_VertexID>>1)*1.4-.2;gl_Position=vec4(((vU-.5)*uLBox.zw+uLBox.xy)/uLRes*2.,0.,1.);}
 </script>
 <script type="x-shader/x-fragment" id="fslab">
 in vec2 vU;
 uniform sampler2D uInk;
 uniform float uFade;
 out vec4 o;
-void main(){vec2 c=floor(vU*uLGrid);if(loose(c)>0.||!still(c))discard;o=vec4(texture(uInk,vec2(vU.x,1.-vU.y)).rgb,1.)*uFade;}
+uniform vec3 uC1;
+/* smooth (bicubic) read of the sheet, so the light on it shows no facets */
+vec3 silk(vec2 u){
+  vec2 z=vec2(textureSize(uLSilk,0)),p=u*z-.5,i=floor(p),f=p-i;
+  vec2 w0=(1.-f)*(1.-f)*(1.-f)/6.,w1=2./3.-.5*f*f*(2.-f),w3=f*f*f/6.,w2=1.-w0-w1-w3,g0=w0+w1,g1=w2+w3;
+  vec2 a=(i-.5+w1/g0)/z,b=(i+1.5+w3/g1)/z;
+  return ((textureLod(uLSilk,a,0.)*g0.x+textureLod(uLSilk,vec2(b.x,a.y),0.)*g1.x)*g0.y
+    +(textureLod(uLSilk,vec2(a.x,b.y),0.)*g0.x+textureLod(uLSilk,b,0.)*g1.x)*g1.y).xyz;
+}
+void main(){
+  /* which point of the flat slide has been bent to this pixel */
+  vec2 hs=uLBox.zw/(uLRes.y*.5),u=vU;
+  for(int k=0;k<3;k++)u=vU-silk(u).xy/hs;
+  vec2 ed=min(u,1.-u)/fwidth(u)+.5;float al=clamp(min(ed.x,ed.y),0.,1.);
+  if(al<=0.||loose(clamp(floor(u*uLGrid),vec2(0.),uLGrid-1.))>0.)discard;
+  /* light from the upper left: folds turned away from it take a cool shade, those facing it a hint of the theme */
+  vec2 e=vec2(.012)/hs;
+  vec2 gr=vec2(silk(u+vec2(e.x,0.)).z-silk(u-vec2(e.x,0.)).z,silk(u+vec2(0.,e.y)).z-silk(u-vec2(0.,e.y)).z)/.024;
+  float k=dot(gr,vec2(-.6,.8));
+  vec3 lit=mix(vec3(1.),vec3(.6,.66,.8),.75*(1.-exp(-1.1*max(k,0.))));
+  lit=mix(lit,mix(vec3(1.),uC1,.35),.35*(1.-exp(-1.1*max(-k,0.))));
+  o=vec4(texture(uInk,vec2(u.x,1.-u.y)).rgb*lit,1.)*al*uFade;
+}
 </script>
 <script type="x-shader/x-vertex" id="vbits">
 uniform sampler2D uInk;
@@ -1317,22 +1338,18 @@ out float vR;
 void main(){
   vec2 c=vec2(gl_VertexID%int(uLGrid.x),gl_VertexID/int(uLGrid.x));float a=loose(c);
   gl_Position=vec4(9.,9.,9.,1.);gl_PointSize=1.;vCol=vec4(0.);vR=0.;
-  if(a<=0.&&still(c))return;
+  if(a<=0.)return;
   Bit b=bitOf(c,a);
   /* a square rounds off and goes out as its orb lights up. Light does not show on white, so one that is
      over the slide stays a solid dot until it is clear of it */
   vec2 at=(b.p-uLBox.xy)/uLBox.zw+.5;
-  vec2 ac=floor(at*uLGrid);
-  bool over=at.x>0.&&at.x<1.&&at.y>0.&&at.y<1.&&loose(ac)<=0.&&still(ac);
-  float al=b.al*uFade*(over?1.:1.-smoothstep(a>0.?.35:.75,1.,b.orb));
+  bool over=at.x>0.&&at.x<1.&&at.y>0.&&at.y<1.&&loose(floor(at*uLGrid))<=0.;
+  float al=b.al*uFade*(over?1.:1.-smoothstep(.35,1.,b.orb));
   if(al<.004)return;
   vec2 u=(c+.5)/uLGrid;float k=hue(c);vR=smoothstep(0.,.6,b.orb);
   gl_Position=vec4(b.p/uLRes*2.,0.,1.);
-  /* pushed squares overlap a little, so small shifts leave no cracks in the sheet */
-  gl_PointSize=uLBox.z/uLGrid.x*mix(a>0.?1.02:1.3,.55+.4*h2(c+3.),b.orb)*uDpr;
-  vec3 ink=texture(uInk,vec2(u.x,1.-u.y)).rgb;
-  vec3 lit=k<.5?uC1:k<1.5?uC2:k<2.5?uC3:uC4;
-  vCol=vec4(mix(ink,lit,smoothstep(.1,.7,b.orb)),1.)*al;
+  gl_PointSize=uLBox.z/uLGrid.x*mix(1.02,.55+.4*h2(c+3.),b.orb)*uDpr;
+  vCol=vec4(mix(texture(uInk,vec2(u.x,1.-u.y)).rgb,k<.5?uC1:k<1.5?uC2:k<2.5?uC3:uC4,smoothstep(.1,.7,b.orb)),1.)*al;
 }
 </script>
 <script type="x-shader/x-fragment" id="fbits">
@@ -1610,8 +1627,8 @@ function initField(){
   G.vLine=gl.createVertexArray();G.vNone=gl.createVertexArray();G.tf=gl.createTransformFeedback();
   G.ink=gl.createTexture();gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,G.ink);SLAB.fresh=!!SLAB.ink;
   for(const[p,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,p,v);
-  G.stir=gl.createTexture();gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,G.stir);gl.texImage2D(gl.TEXTURE_2D,0,gl.RG32F,1,1,0,gl.RG,gl.FLOAT,new Float32Array(2));
-  for(const p of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.NEAREST);
+  G.silk=gl.createTexture();SILK.nx=0;gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,G.silk);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,1,1,0,gl.RGBA,gl.FLOAT,new Float32Array(4));
+  for(const p of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.LINEAR);
   for(const p of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);
   G.hd=gl.createTexture();gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,G.hd);
   for(const[p,v]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,p,v);
@@ -1678,7 +1695,7 @@ function drawField(dt){
   const S=G.sim;gl.useProgram(S.p);
   u1(S,'uN',NP);u1(S,'uT',T);u1(S,'uSa',VA);u1(S,'uSb',VB);u1(S,'uSf',VF);u1(S,'uAsp',asp);u1(S,'uWide',clamp((asp-.9)/.5,0,1));
   u4v(S,'uPL',PL);u1(S,'uSnap',performance.now()<SNAPT?1:0);u1(S,'uDt',st);u1(S,'uInit',needInit?1:0);u1(S,'uAge',(now-initAt)/1000);u1(S,'uFrame',frames%65536);
-  modeUniforms(S,asp,on,now);formUniforms(S,st);stirSlab(asp,on,st);slabUniforms(S);
+  modeUniforms(S,asp,on,now);formUniforms(S,st);silkStep(asp,on,st);slabUniforms(S);
   gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,G.hd);ui(S,'uHd',2);u1(S,'uMagic',rm.matches||!HDOK?0:1);
   gl.activeTexture(gl.TEXTURE0);
   gl.bindBuffer(gl.ARRAY_BUFFER,null);gl.bindVertexArray(G.vSim[ping]);
@@ -1738,7 +1755,7 @@ function conv(sl){
    which cells are loose: the slab leaves those out, and each flies off as a square of its own that rounds
    off and lights up as one of the deck's orbs (the first slide in "form", in the particle shader). The right edge is always crumbling (the top
    one on an upright screen, where the free room is above), the pointer
-   stirs the cells (stirSlab), and leaving the slide (SLAB.go) blows all of it apart */
+   bends the sheet like silk (silkStep), and leaving the slide (SLAB.go) blows all of it apart */
 const SLAB={w:0,h:0,x:0,y:0,cols:1,rows:1,tall:false,ink:null,fresh:false};
 function slabGeom(){
   const h1=$('#start h1'),C=conv($('#start')),r=h1.getBoundingClientRect(),sr=$('#start').getBoundingClientRect();
@@ -1752,63 +1769,58 @@ function slabGeom(){
   const m=x.measureText('Hg'),rg=document.createRange();
   for(const n of h1.childNodes)if(n.nodeType===3){rg.selectNodeContents(n);const b=rg.getBoundingClientRect();x.fillText(n.textContent.trim(),b.left-r.left,b.top-r.top+(b.height-m.fontBoundingBoxAscent-m.fontBoundingBoxDescent)/2+m.fontBoundingBoxAscent);}
 }
-/* the pointer on the slab does what it does to the orbs on every other slide: this is "stir" from the particle
-   shader, for the cells, with a gentler push to the sides so the sheet thins out instead of splitting. A slow hand parts them like water, a fast one scatters them, a
-   press grabs them, and each swings home on its spring. Lengths are in half screen heights, y up. A cell that
-   is home and untouched costs next to nothing */
-const STIR={cols:0,rows:0,out:null,x:null,y:null,vx:null,vy:null,dis:null,gw:null,m:null,down:false,awake:true,sx:0,sy:0,on:0};
-function stirSlab(asp,on,dt){
-  const H=STIR,{cols,rows}=SLAB,n=cols*rows,px=innerHeight/2;
-  if(H.cols!==cols||H.rows!==rows){
-    Object.assign(H,{cols,rows,out:new Float32Array(n*2),awake:true});
-    for(const k of['x','y','vx','vy','dis','gw'])H[k]=new Float32Array(n);
-    H.m=Float32Array.from({length:n},()=>Math.pow(Math.random(),6));
-    gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,G.stir);gl.texImage2D(gl.TEXTURE_2D,0,gl.RG32F,cols,rows,0,gl.RG,gl.FLOAT,H.out);gl.activeTexture(gl.TEXTURE0);
+/* the slab under the pointer is a sheet of silk: a coarse net of points, each on a spring to its own place and
+   tied to its neighbours. The pointer drags the sheet along (x, y) and presses a dent into it (h) that runs off
+   as soft folds; a press holds on to it, a touch sends a ring through it. The shaders read the net as a texture,
+   move the slide by it and light its folds, so nothing tears. Lengths are in half screen heights, y up */
+const SILK={nx:0,ny:0,x:null,y:null,h:null,vx:null,vy:null,vh:null,grip:null,out:null,sx:0,sy:0,on:0,down:false,awake:true};
+function silkStep(asp,on,dt){
+  if(!SLAB.w)return;
+  const S=SILK,px=innerHeight/2,nx=clamp(Math.round(SLAB.w/px/.026),12,140),ny=clamp(Math.round(SLAB.h/px/.026),12,140),n=nx*ny;
+  if(S.nx!==nx||S.ny!==ny){
+    Object.assign(S,{nx,ny,out:new Float32Array(n*4),awake:true});
+    for(const k of['x','y','h','vx','vy','vh','grip'])S[k]=new Float32Array(n);
+    gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,G.silk);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,nx,ny,0,gl.RGBA,gl.FLOAT,S.out);gl.activeTexture(gl.TEXTURE0);
   }
   if(rm.matches||VA>0)on=0;
-  const down=on>0&&PR.down&&PR.mode===0,grab=down&&!H.down;H.down=down;
-  const wv=waveVec(asp),wave=wv[3]>0&&VA===0,ex=Math.exp(-wv[2]*1.3)*wv[3],wr=wv[2]*1.35;
-  const vx=PV.x,vy=PV.y,sv=Math.hypot(vx,vy);
   /* all the way the pointer has come since the last frame, so a fast swipe leaves no gaps */
-  const sx=P.sx*asp,sy=P.sy,pax=H.on<.05?sx:H.sx,pay=H.on<.05?sy:H.sy;H.sx=sx;H.sy=sy;H.on=on;
-  if(!H.awake&&!down&&!wave&&(on<.01||sv<.01))return;
-  const gx=PR.gx*asp,gy=PR.gy,hit=sm(1.2,4.5,sv),reach=.17-.04*hit;
-  const bax=sx-pax,bay=sy-pay,bb=Math.max(bax*bax+bay*bay,1e-8);
-  /* long strides meet end to end: only their sides push, or every joint would be pushed twice */
-  const cap=1-sm(.03,.12,Math.sqrt(bb));
-  const x0=(SLAB.x-innerWidth/2-SLAB.w/2)/px,y0=(px-SLAB.y-SLAB.h/2)/px,cw=SLAB.w/cols/px,ch=SLAB.h/rows/px;
-  const calm=Math.exp(-dt*.45),ease=Math.exp(-dt*.7);let awake=false;
-  for(let j=0,i=0;j<rows;j++)for(let q=0;q<cols;q++,i++){
-    const hx=x0+(q+.5)*cw,hy=y0+(j+.5)*ch;let x=H.x[i],y=H.y[i],dis=H.dis[i]*calm,gw=H.gw[i],fx=0,fy=0,sG=0,sVx=0,sVy=0;
-    const X=hx+x,Y=hy+y,t=clamp(((X-pax)*bax+(Y-pay)*bay)/bb,0,1),rx=X-pax-bax*t,ry=Y-pay-bay*t,ds=Math.sqrt(rx*rx+ry*ry);
-    if(on>.01&&ds<reach&&sv>.01){
-      const Q=1-ds/reach,w=on*Q*Q*(3-2*Q)*(t>0&&t<1?1:cap),side=sv*(.4*(1-hit)+hit*(.16+.2*H.m[i]))/(ds+.03),fw=.45-.33*hit;
-      sVx=vx*fw+rx*side;sVy=vy*fw+ry*side;const f=Math.hypot(sVx,sVy);if(f>2.6){sVx*=2.6/f;sVy*=2.6/f;}
-      sG=w*(5+16*hit);dis=Math.max(dis,Math.min(1,w*sv*.6));
+  const sx=P.sx*asp,sy=P.sy,ax=S.on>.05?S.sx:sx,ay=S.on>.05?S.sy:sy;S.sx=sx;S.sy=sy;S.on=on;
+  const down=on>0&&PR.down&&PR.mode===0,grab=down&&!S.down;S.down=down;
+  const wv=waveVec(asp),wr=wv[2]*1.35,ring=wv[3]>0&&VA===0&&!rm.matches?Math.exp(-wv[2]*1.3)*wv[3]:0;
+  if(!S.awake&&on<.01&&!ring)return;
+  const {x,y,h,vx,vy,vh,grip,out}=S,dx=SLAB.w/nx/px,dy=SLAB.h/ny/px,X0=(SLAB.x-innerWidth/2-SLAB.w/2)/px,Y0=(px-SLAB.y-SLAB.h/2)/px;
+  const bx=sx-ax,by=sy-ay,bb=bx*bx+by*by+1e-9,sp=Math.hypot(PV.x,PV.y),speed=Math.min(3,sp),cap=sp>0?speed/sp:0,PX=PV.x*cap*.55,PY=PV.y*cap*.55;
+  const gx=PR.gx*asp,gy=PR.gy,near=1/(SLAB.tall?.024:.03),dent=5+7*Math.min(1.5,speed)+(down?8:0),K=down?60:30;
+  /* short steps, however long the frame took, or the net would shake itself apart */
+  const steps=Math.max(2,Math.ceil(dt/.012)),D=dt/steps,T=.11/Math.min(dx,dy)**2;
+  for(let s=0;s<steps;s++){
+    for(let j=0,i=0;j<ny;j++)for(let q=0;q<nx;q++,i++){
+      const X=X0+(q+.5)*dx+x[i],Y=Y0+(j+.5)*dy+y[i],l=q?i-1:i,r=q<nx-1?i+1:i,b=j?i-nx:i,u=j<ny-1?i+nx:i;
+      const t=clamp(((X-ax)*bx+(Y-ay)*by)/bb,0,1),rx=X-ax-bx*t,ry=Y-ay-by*t,g=on*Math.exp(-(rx*rx+ry*ry)*near);
+      if(grab&&!s)grip[i]=Math.exp(-((X-gx)**2+(Y-gy)**2)/.05);
+      const tx=down?(sx-gx)*grip[i]*.8:0,ty=down?(sy-gy)*grip[i]*.8:0,m=1-Math.exp(-g*7*D);
+      vx[i]+=(K*(tx-x[i])-6.5*vx[i]+T*(x[l]+x[r]+x[b]+x[u]-4*x[i]))*D;vy[i]+=(K*(ty-y[i])-6.5*vy[i]+T*(y[l]+y[r]+y[b]+y[u]-4*y[i]))*D;
+      vx[i]+=(PX-vx[i])*m;vy[i]+=(PY-vy[i])*m;
+      let f=-34*h[i]-4.2*vh[i]+2.2*T*(h[l]+h[r]+h[b]+h[u]-4*h[i])-g*dent;
+      if(ring){const R=Math.hypot(X-wv[0],Y-wv[1])-wr;f+=Math.exp(-R*R*60)*ring*16;}
+      vh[i]+=f*D;
     }
-    if(wave){const a=X-wv[0],b=Y-wv[1],d=Math.sqrt(a*a+b*b)+1e-4,rw=d-wr,f=Math.exp(-rw*rw*70)*ex;fx+=a/d*f*16;fy+=b/d*f*16;dis=Math.max(dis,Math.min(1,f*.9));}
-    if(grab)gw=Math.min(1,Math.exp(-((X-gx)**2+(Y-gy)**2)/.017));
-    let tx=0,ty=0;if(down){tx=(sx-gx)*gw;ty=(sy-gy)*gw;}else gw*=ease;
-    let ux=H.vx[i],uy=H.vy[i];
-    if(!sG&&dis<.004&&gw<.004&&!fx&&!fy&&Math.abs(x)+Math.abs(y)<.0008&&Math.abs(ux)+Math.abs(uy)<.002){
-      if(x||y||dis){H.x[i]=H.y[i]=H.vx[i]=H.vy[i]=H.dis[i]=H.gw[i]=H.out[i*2]=H.out[i*2+1]=0;awake=true;}
-      continue;
-    }
-    awake=true;
-    const sd=Math.sqrt(dis);let k=70-65*sd,ze=.8+.55*sd;k+=(34-k)*gw;ze+=(.6-ze)*gw;
-    fx+=dis*(ty-y);fy+=dis*(x-tx);
-    const c=2*ze*Math.sqrt(k),g=1-Math.exp(-sG*dt);
-    ux+=(k*(tx-x)-c*ux+fx)*dt;uy+=(k*(ty-y)-c*uy+fy)*dt;ux+=(sVx-ux)*g;uy+=(sVy-uy)*g;
-    x+=ux*dt;y+=uy*dt;
-    H.x[i]=x;H.y[i]=y;H.vx[i]=ux;H.vy[i]=uy;H.dis[i]=dis;H.gw[i]=gw;H.out[i*2]=x*px;H.out[i*2+1]=y*px;
+    for(let i=0;i<n;i++){x[i]+=vx[i]*D;y[i]+=vy[i]*D;h[i]+=vh[i]*D;}
   }
-  H.awake=awake;
-  gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,G.stir);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,cols,rows,gl.RG,gl.FLOAT,H.out);gl.activeTexture(gl.TEXTURE0);
+  /* the further it is pulled the harder it holds, so it never folds over itself */
+  let most=0;
+  for(let i=0;i<n;i++){
+    const L=1/(1+Math.sqrt(x[i]*x[i]+y[i]*y[i])/.3);out[i*4]=x[i]*L;out[i*4+1]=y[i]*L;out[i*4+2]=h[i];
+    most=Math.max(most,Math.abs(x[i])+Math.abs(y[i])+Math.abs(h[i])+.1*(Math.abs(vx[i])+Math.abs(vy[i])+Math.abs(vh[i])));
+  }
+  S.awake=on>=.01||ring>0||most>.0005;
+  if(!S.awake)for(const a of[x,y,h,vx,vy,vh,out])a.fill(0);
+  gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,G.silk);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,nx,ny,gl.RGBA,gl.FLOAT,out);gl.activeTexture(gl.TEXTURE0);
 }
 function slabUniforms(p){
   u4(p,'uLBox',SLAB.x-innerWidth/2,innerHeight/2-SLAB.y,SLAB.w,SLAB.h);u2(p,'uLRes',innerWidth,innerHeight);u2(p,'uLGrid',SLAB.cols,SLAB.rows);
   u1(p,'uLT',rm.matches?4:T);u1(p,'uLGo',rm.matches?0:sm(.02,.7,1-vis(0)));u1(p,'uLUp',SLAB.tall?1:0);
-  ui(p,'uLStir',7);
+  ui(p,'uLSilk',7);
 }
 function drawSlab(dpr){
   const v=vis(0);if(v<.001||!SLAB.ink)return;
