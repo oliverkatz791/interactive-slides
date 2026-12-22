@@ -2,7 +2,7 @@
 
 An interactive slide deck that makes the case for HTML presentations by being one. It's a single self-contained `index.html` with no build step and no dependencies apart from Google Fonts.
 
-**Live:** https://oliverkatz791.github.io/interactive-slides/
+**Live:** https://oliverkatz.me/demos/interactive-slides
 
 - A front page that starts as a plain white slide and comes apart into the rest of the deck
 - 30,000 particles with momentum, simulated on the GPU (WebGL2 transform feedback), that become each slide's content
