@@ -183,7 +183,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 <style>
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
 .code{position:relative;height:clamp(240px,31vh,272px);border-radius:calc(var(--radius) * .6);background:rgba(0,0,0,.35);border:1px solid var(--line);overflow:hidden}
-.code pre,.code textarea{position:absolute;inset:0;margin:0;padding:14px 16px;font:400 14.5px/1.65 var(--mono);white-space:pre;overflow:auto;tab-size:2;letter-spacing:0}
+.code pre,.code textarea{position:absolute;inset:0;margin:0;padding:12px 16px 8px;font:400 14.5px/1.65 var(--mono);white-space:pre;overflow:auto;tab-size:2;letter-spacing:0}
 .code pre{color:var(--mute);pointer-events:none;scrollbar-width:none}
 .code pre::-webkit-scrollbar{display:none}
 .code textarea{resize:none;border:0;outline:0;background:transparent;color:transparent;-webkit-text-fill-color:transparent;caret-color:var(--c1)}
@@ -441,9 +441,10 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 <style>
 /* the front page: a plain white slide that is coming apart. The h1 is that slide, so the page still opens on
    its title without WebGL; with it, the slab (see "the front page" in the script) is drawn in its place */
-#start{grid-template-columns:minmax(0,1fr)}
+#start{grid-template-columns:minmax(0,1fr);scrollbar-width:none}
+#start::-webkit-scrollbar{display:none}
 #start .copy{max-width:none;display:grid;justify-items:center;gap:32px}
-#start h1{--w:min(70vw,calc((100vh - max(230px,30vh))*16/9));width:var(--w);height:calc(var(--w)*9/16);margin:0;padding:calc(var(--w)*.06) calc(var(--w)*.07);display:grid;align-content:end;justify-content:start;background:#fff;color:#0a0a0d;font:600 calc(var(--w)*.118)/1 var(--text);letter-spacing:-.045em;transform:translateX(-5vw)}
+#start h1{--w:min(70vw,calc((100vh - max(230px,30vh,24vh + 84px))*16/9));width:var(--w);height:calc(var(--w)*9/16);margin:0;padding:calc(var(--w)*.06) calc(var(--w)*.07);display:grid;align-content:end;justify-content:start;background:#fff;color:#0a0a0d;font:600 calc(var(--w)*.118)/1 var(--text);letter-spacing:-.045em;transform:translateX(-5vw)}
 .field-on #start h1{background:none;color:transparent}
 .at-start .brand{opacity:0}
 .brand{transition:opacity .4s}
@@ -1257,17 +1258,18 @@ void main(){vec2 uv=gl_FragCoord.xy*uInvF;
 </script>
 <script type="x-shader/x-glsl" id="gloose">
 /* the front page's slab, shared by the slab itself, its loose squares and the orbs they turn into */
-uniform vec2 uLGrid,uLPtr,uLRes;
+uniform vec2 uLGrid,uLRes;
+uniform sampler2D uLHeat;
 uniform vec4 uLBox;
-uniform float uLT,uLOn,uLGo,uLKeep;
+uniform float uLT,uLGo,uLKeep;
 float h2(vec2 p){return hf(uint(p.x+64.)*1973u+uint(p.y+64.)*9277u);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+1.),f.x),f.y);}
-/* how loose a cell is: 0 or less is still part of the slide. uLKeep holds the lower right, where the title
+/* how loose a cell is: 0 or less is still part of the slide. uLHeat is where the pointer has been, uLKeep holds the lower right, where the title
    reaches the edge on a phone, a little longer */
 float loose(vec2 c){
   vec2 u=(c+.5)/uLGrid;float n=vn(vec2(u.x*5.,u.y*6.)+vec2(40.-mod(uLT*.12,40.),mod(uLT*.05,40.)))-.5,g=h2(c)-.5;
   float a=(u.x-(1.-u.y)*uLKeep+n*.34+g*.07-.86)/.3;
-  a=max(a,uLOn*(1.-length((u-.5)*uLBox.zw+uLBox.xy-uLPtr)/(min(uLBox.z,uLBox.w)*.17))*.55+g*.25*uLOn-.04);
+  float w=textureLod(uLHeat,u,0.).r;a=max(a,w*.55+g*.25*smoothstep(0.,.25,w)-.04);
   return max(a,uLGo*2.2-u.x*.5-h2(c+7.)*.5-.02);
 }
 /* a loose cell in flight: where it is (pixels from the middle of the screen), how far it has turned from a
@@ -1474,7 +1476,7 @@ const onPlay=()=>ids[cur]==='play',moveMode=()=>onPlay()?PM.move:0,pressMode=()=
 function waveVec(asp){const a=(performance.now()-WAVE.t0)/1000;return new Float32Array([WAVE.x*asp,WAVE.y,a,a>=0&&a<2.4?WAVE.s:0]);}
 addEventListener('pointerdown',e=>{
   if(e.button!==0||e.target.closest(NOPRESS))return;
-  const[x,y]=ndc(e.clientX,e.clientY),pm=pressMode();P.tx=P.sx=x;P.ty=P.sy=y;P.active=performance.now();
+  const[x,y]=ndc(e.clientX,e.clientY),pm=pressMode();P.tx=P.sx=x;P.ty=P.sy=y;HEAT.on=0;P.active=performance.now();
   if(e.pointerType==='touch'||pm===2){WAVE.x=x;WAVE.y=y;WAVE.t0=performance.now();WAVE.s=1;return;}
   e.preventDefault();
   PR.down=true;PR.mode=pm;PR.gx=x;PR.gy=y;PR.start=pm===0;PR.charge=0;
@@ -1594,6 +1596,9 @@ function initField(){
   G.vLine=gl.createVertexArray();G.vNone=gl.createVertexArray();G.tf=gl.createTransformFeedback();
   G.ink=gl.createTexture();gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,G.ink);SLAB.fresh=!!SLAB.ink;
   for(const[p,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,p,v);
+  G.heat=gl.createTexture();gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,G.heat);gl.texImage2D(gl.TEXTURE_2D,0,gl.R16F,HEAT.n,HEAT.n,0,gl.RED,gl.FLOAT,HEAT.v);
+  for(const p of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.LINEAR);
+  for(const p of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);
   G.hd=gl.createTexture();gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,G.hd);
   for(const[p,v]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,p,v);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,256,160,0,gl.RGBA,gl.FLOAT,HD);
@@ -1659,7 +1664,7 @@ function drawField(dt){
   const S=G.sim;gl.useProgram(S.p);
   u1(S,'uN',NP);u1(S,'uT',T);u1(S,'uSa',VA);u1(S,'uSb',VB);u1(S,'uSf',VF);u1(S,'uAsp',asp);u1(S,'uWide',clamp((asp-.9)/.5,0,1));
   u4v(S,'uPL',PL);u1(S,'uSnap',performance.now()<SNAPT?1:0);u1(S,'uDt',st);u1(S,'uInit',needInit?1:0);u1(S,'uAge',(now-initAt)/1000);u1(S,'uFrame',frames%65536);
-  modeUniforms(S,asp,on,now);formUniforms(S,st);slabUniforms(S,on);
+  modeUniforms(S,asp,on,now);formUniforms(S,st);heatStep(on,dt||0);slabUniforms(S);
   gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,G.hd);ui(S,'uHd',2);u1(S,'uMagic',rm.matches||!HDOK?0:1);
   gl.activeTexture(gl.TEXTURE0);
   gl.bindBuffer(gl.ARRAY_BUFFER,null);gl.bindVertexArray(G.vSim[ping]);
@@ -1701,7 +1706,7 @@ function drawField(dt){
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);gl.useProgram(G.blit.p);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,FBT);ui(G.blit,'uTex',1);
     gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,G.bt[0]);ui(G.blit,'uBloom',4);gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,G.bt[2]);ui(G.blit,'uHalo',5);u1(G.blit,'uHk',bloomOn?.62+.15*vis(SRCI):0);u2(G.blit,'uInvF',1/w,1/h);u1(G.blit,'uBk',bloomOn?.68+.1*vis(SRCI)+1.4*FLASH:0);gl.drawArrays(gl.TRIANGLES,0,3);gl.activeTexture(gl.TEXTURE0);
   }
-  drawSlab(on,dpr);
+  drawSlab(dpr);
   gl.bindVertexArray(null);
 }
 
@@ -1732,18 +1737,37 @@ function slabGeom(){
   const m=x.measureText('Hg'),rg=document.createRange();
   for(const n of h1.childNodes)if(n.nodeType===3){rg.selectNodeContents(n);const b=rg.getBoundingClientRect();x.fillText(n.textContent.trim(),b.left-r.left,b.top-r.top+(b.height-m.fontBoundingBoxAscent-m.fontBoundingBoxDescent)/2+m.fontBoundingBoxAscent);}
 }
-function slabUniforms(p,on){
+/* where the pointer has been on the slab. What it touches comes loose at once, stays loose for about a second
+   after the pointer has moved on, and drifts home over the next few */
+const HEAT={n:64,v:new Float32Array(4096),peak:new Float32Array(4096),life:new Float32Array(4096),x:0,y:0,on:0,any:true};
+function heatStep(on,dt){
+  const H=HEAT,n=H.n,k=rm.matches||cur?0:on,x=(P.sx+1)*innerWidth/2-SLAB.x+SLAB.w/2,y=SLAB.y+SLAB.h/2-(1-P.sy)*innerHeight/2;
+  if(H.on<.05){H.x=x;H.y=y;}
+  const R=Math.min(SLAB.w,SLAB.h)*.17,ax=H.x,ay=H.y,bx=x-ax,by=y-ay,bb=bx*bx+by*by||1,up=1-Math.exp(-dt*30);
+  H.x=x;H.y=y;H.on=k;
+  if(!k&&!H.any)return;
+  let any=false;
+  for(let j=0,i=0;j<n;j++)for(let q=0;q<n;q++,i++){
+    const px=(q+.5)/n*SLAB.w-ax,py=(j+.5)/n*SLAB.h-ay,f=clamp((px*bx+py*by)/bb,0,1),b=k*(1-Math.hypot(px-bx*f,py-by*f)/R);
+    if(b>0&&b>=H.v[i]){H.v[i]+=(b-H.v[i])*up;H.peak[i]=H.v[i];H.life[i]=1;}
+    else if(H.life[i]>0){H.life[i]=Math.max(0,H.life[i]-dt/5.5);H.v[i]=Math.max(b,H.peak[i]*sm(0,.8,H.life[i]));}
+    if(H.v[i]>0)any=true;
+  }
+  H.any=any;
+  gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,G.heat);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,n,n,gl.RED,gl.FLOAT,H.v);gl.activeTexture(gl.TEXTURE0);
+}
+function slabUniforms(p){
   u4(p,'uLBox',SLAB.x-innerWidth/2,innerHeight/2-SLAB.y,SLAB.w,SLAB.h);u2(p,'uLRes',innerWidth,innerHeight);u2(p,'uLGrid',SLAB.cols,SLAB.rows);
   u1(p,'uLT',rm.matches?4:T);u1(p,'uLGo',rm.matches?0:sm(.02,.7,1-vis(0)));u1(p,'uLKeep',SLAB.tall?.12:0);
-  u1(p,'uLOn',rm.matches||cur?0:on);u2(p,'uLPtr',P.sx*innerWidth/2,P.sy*innerHeight/2);
+  ui(p,'uLHeat',7);
 }
-function drawSlab(on,dpr){
+function drawSlab(dpr){
   const v=vis(0);if(v<.001||!SLAB.ink)return;
   gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,G.ink);
   if(SLAB.fresh){SLAB.fresh=false;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,SLAB.ink);}
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.bindVertexArray(G.vNone);
   for(const p of[G.slab,G.bits]){
-    gl.useProgram(p.p);slabUniforms(p,on);ui(p,'uInk',6);u1(p,'uFade',rm.matches?v:1-sm(.55,.95,1-v));u1(p,'uDpr',dpr);
+    gl.useProgram(p.p);slabUniforms(p);ui(p,'uInk',6);u1(p,'uFade',rm.matches?v:1-sm(.55,.95,1-v));u1(p,'uDpr',dpr);
     u3v(p,'uC1',COLS[0]);u3v(p,'uC2',COLS[1]);u3v(p,'uC3',COLS[2]);u3v(p,'uC4',COLS[3]);
     if(p===G.slab)gl.drawArrays(gl.TRIANGLE_STRIP,0,4);else gl.drawArrays(gl.POINTS,0,SLAB.cols*SLAB.rows);
   }
@@ -2131,8 +2155,9 @@ function frame(now){
   else{/* the front page takes a little longer to come apart, and to come together again */
     sS+=(sT-sS)*(1-Math.exp(-dt*(red?40:sS<1&&sT<1.01?3.4:6)));const a=clamp(Math.floor(sS),0,N-1);VA=a;VB=Math.min(a+1,N-1);VF=clamp(sS-a,0,1);}
   const want=now-P.active<(P.touch?700:4000)?1:0;
-  ptrOn+=(want-ptrOn)*(1-Math.exp(-dt*(want>ptrOn?4.5:1.3)));
+  /* a pointer that comes back starts where it is, not where it was last seen */
   if(ptrOn<.01){P.sx=P.tx;P.sy=P.ty;P.ltx=P.tx;P.lty=P.ty;for(let k=0;k<32;k+=2){TRL[k]=P.tx;TRL[k+1]=P.ty;}}
+  ptrOn+=(want-ptrOn)*(1-Math.exp(-dt*(want>ptrOn?4.5:1.3)));
   P.sx+=(P.tx-P.sx)*(1-Math.exp(-dt*16));P.sy+=(P.ty-P.sy)*(1-Math.exp(-dt*16));
   P.qx+=(P.tx-P.qx)*(1-Math.exp(-dt*5));P.qy+=(P.ty-P.qy)*(1-Math.exp(-dt*5));
   {const a=innerWidth/innerHeight,q=Math.max(dt,.004),ix=(P.tx-P.ltx)*a/q,iy=(P.ty-P.lty)/q,m=Math.hypot(ix,iy),c=m>8?8/m:1,kk=1-Math.exp(-dt*12);P.ltx=P.tx;P.lty=P.ty;PV.x+=(ix*c-PV.x)*kk;PV.y+=(iy*c-PV.y)*kk;}
