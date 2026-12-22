@@ -1262,16 +1262,16 @@ void main(){vec2 uv=gl_FragCoord.xy*uInvF;
 uniform vec2 uLGrid,uLRes;
 uniform sampler2D uLHeat;
 uniform vec4 uLBox;
-uniform float uLT,uLGo,uLKeep;
+uniform float uLT,uLGo,uLUp;
 float h2(vec2 p){return hf(uint(p.x+64.)*1973u+uint(p.y+64.)*9277u);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+1.),f.x),f.y);}
-/* how loose a cell is: 0 or less is still part of the slide. uLHeat is where the pointer has been, uLKeep holds the lower right, where the title
-   reaches the edge on a phone, a little longer */
+/* how loose a cell is: 0 or less is still part of the slide. uLHeat is where the pointer has been. uLUp is 1 on
+   an upright screen, where there is no room beside the slide: it comes apart from the top, clear of the title */
 float loose(vec2 c){
   vec2 u=(c+.5)/uLGrid;float n=vn(vec2(u.x*5.,u.y*6.)+vec2(40.-mod(uLT*.12,40.),mod(uLT*.05,40.)))-.5,g=h2(c)-.5;
-  float a=(u.x-(1.-u.y)*uLKeep+n*.34+g*.07-.86)/.3;
+  float a=(mix(u.x,.24*u.x+.88*u.y,uLUp)+n*.34+g*.07-.86)/.3;
   float w=textureLod(uLHeat,u,0.).r;a=max(a,w*.55+g*.25*smoothstep(0.,.25,w)-.04);
-  return max(a,uLGo*2.2-u.x*.5-h2(c+7.)*.5-.02);
+  return max(a,uLGo*2.2-mix(u.x,1.-u.y,uLUp)*.5-h2(c+7.)*.5-.02);
 }
 /* a loose cell in flight: where it is (pixels from the middle of the screen), how far it has turned from a
    square into an orb, and how visible it is */
@@ -1279,8 +1279,9 @@ struct Bit{vec2 p;float orb,al;};
 Bit bitOf(vec2 c,float a){
   float q=h2(c+3.),age=fract(uLT*(.05+.04*q)+h2(c+11.)),s=min(a,1.6)*mix(age,.25+.75*age,uLGo);
   vec2 u=(c+.5)/uLGrid;float an=(vn(u*4.+vec2(mod(uLT*.1,40.),s*1.6))-.35)*3.4;
+  vec2 d=vec2(cos(an)+1.,sin(an)*.8+.16);d=mix(d,vec2(.3-d.y,d.x)*.8,uLUp);
   Bit b;
-  b.p=(u-.5)*uLBox.zw+(vec2(cos(an),sin(an)*.8)+vec2(1.,.16))*pow(s,1.15)*uLBox.z*mix(.68,.62,uLGo)+uLBox.xy;
+  b.p=(u-.5)*uLBox.zw+d*pow(s,1.15)*uLBox.z*mix(.68,.62,uLGo)+uLBox.xy;
   b.orb=max(smoothstep(.015,.13,s),smoothstep(.15,.55,uLGo+.3*(q-.5)));
   b.al=smoothstep(0.,.04,age)*smoothstep(1.,mix(.68,.93,uLGo),age);
   return b;
@@ -1723,7 +1724,8 @@ function conv(sl){
 /* ---------- the front page: a flat white slide that comes apart ----------
    A slab stands where the h1 is. It is cut into square cells, and both programs below ask the same function
    which cells are loose: the slab leaves those out, and each flies off as a square of its own that rounds
-   off and lights up as one of the deck's orbs (the first slide in "form", in the particle shader). The right edge is always crumbling, the pointer loosens what it
+   off and lights up as one of the deck's orbs (the first slide in "form", in the particle shader). The right edge is always crumbling (the top
+   one on an upright screen, where the free room is above), the pointer loosens what it
    touches, and leaving the slide (SLAB.go) blows all of it apart */
 const SLAB={w:0,h:0,x:0,y:0,cols:1,rows:1,tall:false,ink:null,fresh:false};
 function slabGeom(){
@@ -1759,7 +1761,7 @@ function heatStep(on,dt){
 }
 function slabUniforms(p){
   u4(p,'uLBox',SLAB.x-innerWidth/2,innerHeight/2-SLAB.y,SLAB.w,SLAB.h);u2(p,'uLRes',innerWidth,innerHeight);u2(p,'uLGrid',SLAB.cols,SLAB.rows);
-  u1(p,'uLT',rm.matches?4:T);u1(p,'uLGo',rm.matches?0:sm(.02,.7,1-vis(0)));u1(p,'uLKeep',SLAB.tall?.12:0);
+  u1(p,'uLT',rm.matches?4:T);u1(p,'uLGo',rm.matches?0:sm(.02,.7,1-vis(0)));u1(p,'uLUp',SLAB.tall?1:0);
   ui(p,'uLHeat',7);
 }
 function drawSlab(dpr){
