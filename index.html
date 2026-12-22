@@ -1296,16 +1296,11 @@ Bit bitOf(vec2 c,float a){
 float hue(vec2 c){float k=h2(c+19.);return k<.4?0.:k<.72?1.:k<.84?2.:3.;}
 </script>
 <script type="x-shader/x-vertex" id="vslab">
+/* the slab is a net of small triangles, bent here, corner by corner, so that a pixel has next to nothing to work
+   out. uNet is how many it has each way: one flat piece (1, 1) while the sheet is at rest */
+uniform vec2 uNet;
 out vec2 vU;
-/* a margin round the slide leaves its edges room to bend */
-void main(){vU=vec2(gl_VertexID&1,gl_VertexID>>1)*1.4-.2;gl_Position=vec4(((vU-.5)*uLBox.zw+uLBox.xy)/uLRes*2.,0.,1.);}
-</script>
-<script type="x-shader/x-fragment" id="fslab">
-in vec2 vU;
-uniform sampler2D uInk;
-uniform float uFade;
-out vec4 o;
-uniform vec3 uC1;
+out float vK;
 /* smooth (bicubic) read of the sheet, so the light on it shows no facets */
 vec3 silk(vec2 u){
   vec2 z=vec2(textureSize(uLSilk,0)),p=u*z-.5,i=floor(p),f=p-i;
@@ -1315,18 +1310,33 @@ vec3 silk(vec2 u){
     +(textureLod(uLSilk,vec2(a.x,b.y),0.)*g0.x+textureLod(uLSilk,b,0.)*g1.x)*g1.y).xyz;
 }
 void main(){
-  /* which point of the flat slide has been bent to this pixel */
-  vec2 hs=uLBox.zw/(uLRes.y*.5),u=vU;
-  for(int k=0;k<3;k++)u=vU-silk(u).xy/hs;
-  vec2 ed=min(u,1.-u)/fwidth(u)+.5;float al=clamp(min(ed.x,ed.y),0.,1.);
-  if(al<=0.||loose(clamp(floor(u*uLGrid),vec2(0.),uLGrid-1.))>0.)discard;
-  /* light from the upper left: folds turned away from it take a cool shade, those facing it a hint of the theme */
-  vec2 e=vec2(.012)/hs;
-  vec2 gr=vec2(silk(u+vec2(e.x,0.)).z-silk(u-vec2(e.x,0.)).z,silk(u+vec2(0.,e.y)).z-silk(u-vec2(0.,e.y)).z)/.024;
-  float k=dot(gr,vec2(-.6,.8));
-  vec3 lit=mix(vec3(1.),vec3(.6,.66,.8),.75*(1.-exp(-1.1*max(k,0.))));
-  lit=mix(lit,mix(vec3(1.),uC1,.35),.35*(1.-exp(-1.1*max(-k,0.))));
-  o=vec4(texture(uInk,vec2(u.x,1.-u.y)).rgb*lit,1.)*al*uFade;
+  /* two pixels of margin leave its edges room to be smooth */
+  vec2 m=2./uLBox.zw,hs=uLBox.zw/(uLRes.y*.5),at;
+  vU=mix(-m,1.+m,vec2(gl_VertexID>>1,gl_InstanceID+(gl_VertexID&1))/uNet);at=vU;vK=0.;
+  if(uNet.x>1.){
+    at+=silk(vU).xy/hs;
+    /* light from the upper left: how far the sheet is turned away from it */
+    vec2 e=vec2(.012)/hs;
+    vec2 gr=vec2(silk(vU+vec2(e.x,0.)).z-silk(vU-vec2(e.x,0.)).z,silk(vU+vec2(0.,e.y)).z-silk(vU-vec2(0.,e.y)).z)/.024;
+    vK=dot(gr,vec2(-.6,.8));
+  }
+  gl_Position=vec4(((at-.5)*uLBox.zw+uLBox.xy)/uLRes*2.,0.,1.);
+}
+</script>
+<script type="x-shader/x-fragment" id="fslab">
+in vec2 vU;
+in float vK;
+uniform sampler2D uInk;
+uniform float uFade;
+uniform vec3 uC1;
+out vec4 o;
+void main(){
+  vec2 ed=min(vU,1.-vU)/fwidth(vU)+.5;float al=clamp(min(ed.x,ed.y),0.,1.);
+  if(al<=0.||loose(clamp(floor(vU*uLGrid),vec2(0.),uLGrid-1.))>0.)discard;
+  /* folds turned away from the light take a cool shade, those facing it a hint of the theme */
+  vec3 lit=mix(vec3(1.),vec3(.6,.66,.8),.75*(1.-exp(-1.1*max(vK,0.))));
+  lit=mix(lit,mix(vec3(1.),uC1,.35),.35*(1.-exp(-1.1*max(-vK,0.))));
+  o=vec4(texture(uInk,vec2(vU.x,1.-vU.y)).rgb*lit,1.)*al*uFade;
 }
 </script>
 <script type="x-shader/x-vertex" id="vbits">
@@ -1830,7 +1840,7 @@ function drawSlab(dpr){
   for(const p of[G.slab,G.bits]){
     gl.useProgram(p.p);slabUniforms(p);ui(p,'uInk',6);u1(p,'uFade',rm.matches?v:1-sm(.55,.95,1-v));u1(p,'uDpr',dpr);
     u3v(p,'uC1',COLS[0]);u3v(p,'uC2',COLS[1]);u3v(p,'uC3',COLS[2]);u3v(p,'uC4',COLS[3]);
-    if(p===G.slab)gl.drawArrays(gl.TRIANGLE_STRIP,0,4);else gl.drawArrays(gl.POINTS,0,SLAB.cols*SLAB.rows);
+    if(p===G.slab){const nx=SILK.awake?SILK.nx:1,ny=SILK.awake?SILK.ny:1;u2(p,'uNet',nx,ny);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,2*nx+2,ny);}else gl.drawArrays(gl.POINTS,0,SLAB.cols*SLAB.rows);
   }
   gl.activeTexture(gl.TEXTURE0);
 }
