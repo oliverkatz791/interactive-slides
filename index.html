@@ -85,6 +85,8 @@ button,input,textarea,output{font:inherit;color:inherit}
 .fine{margin:12px 0 0;font:400 13px/1.45 var(--text);color:var(--dim)}
 .js .rise{opacity:0;transform:translate3d(0,22px,0);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--d,0) * 90ms)}
 .js .in .rise{opacity:1;transform:none}
+/* coming from the front page, the words wait until its slab has blown apart */
+.js .in.late .rise{transition-delay:calc(.4s + var(--d,0) * 90ms)}
 .panel{position:relative;background:linear-gradient(180deg,color-mix(in srgb,var(--pnl) 93%,transparent),color-mix(in srgb,var(--pnd) 87%,transparent));border:1px solid var(--line);border-radius:var(--radius);padding:clamp(16px,1.8vw,26px);box-shadow:0 30px 80px -40px rgba(0,0,0,.9);transition:border-radius .4s}
 .ph{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 14px;font:400 13px/1.3 var(--mono);color:var(--dim)}
 .ph b{color:var(--ink);font-weight:600}
@@ -697,9 +699,18 @@ vec4 form(int k,float i,float u,vec4 r,float t){
   /* gKey: where this orb comes in its slide's drawing order (left to right, along a stroke), or -1 for none */
   gKey=-1.;gGone=0.;
   if(k==0){
-    /* unseen, spread over the front page's slab: when it breaks up, the next slide's orbs come out of it */
-    gScr=1.;
-    return vec4(mix(uSlab.xy,uSlab.zw,r.yz),0.,0.);
+    /* the front page: every orb belongs to one cell of the slab. It rides along unseen while that cell is
+       still part of the slide or a square, and lights up as the square turns into it. So what drifts off the
+       slide, and what the next slide is made of, are the same orbs */
+    float n=uLGrid.x*uLGrid.y;gScr=1.;gKin=2.;
+    if(i>=n||n<2.)return vec4(mix(uSlab.xy,uSlab.zw,r.yz),0.,0.);
+    uint m=(uint(i)*7919u)%uint(n);
+    vec2 c=vec2(m%uint(uLGrid.x),m/uint(uLGrid.x));float a=loose(c);
+    gCP=hue(c);
+    if(a<=0.)return vec4(mix(uSlab.xy,uSlab.zw,(c+.5)/uLGrid*vec2(1.,-1.)+vec2(0.,1.)),0.,0.);
+    Bit b=bitOf(c,a);
+    gSZ=mix(1.7,1.,uLGo);
+    return vec4(b.p/(uLRes.y*.5)*(3.7/1.7),0.,1.7*b.al*smoothstep(.25,.8,b.orb)/mix(.62,1.,uWide));
   }
   if(k==1){
     float ns=floor(uN*.68);
@@ -1245,51 +1256,78 @@ void main(){vec2 uv=gl_FragCoord.xy*uInvF;
   c=min(c+(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.,vec3(1.));c=max(c,vec3(0.));o=vec4(c,max(c.r,max(c.g,c.b)));}
 </script>
 <script type="x-shader/x-glsl" id="gloose">
-uniform vec2 uGrid,uPtr,uRes;
-uniform vec4 uBox;
-uniform float uT,uOn,uGo,uFade,uKeep,uDpr;
-uniform vec3 uC1,uC2,uC3;
-uniform sampler2D uInk;
+/* the front page's slab, shared by the slab itself, its loose squares and the orbs they turn into */
+uniform vec2 uLGrid,uLPtr,uLRes;
+uniform vec4 uLBox;
+uniform float uLT,uLOn,uLGo,uLKeep;
 float h2(vec2 p){return hf(uint(p.x+64.)*1973u+uint(p.y+64.)*9277u);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+1.),f.x),f.y);}
-/* how loose a cell is: 0 or less is still part of the slide. uKeep holds the lower right, where the title
+/* how loose a cell is: 0 or less is still part of the slide. uLKeep holds the lower right, where the title
    reaches the edge on a phone, a little longer */
 float loose(vec2 c){
-  vec2 u=(c+.5)/uGrid;float n=vn(vec2(u.x*5.,u.y*6.)+vec2(40.-mod(uT*.12,40.),mod(uT*.05,40.)))-.5,g=h2(c)-.5;
-  float a=(u.x-(1.-u.y)*uKeep+n*.34+g*.07-.86)/.3;
-  a=max(a,uOn*(1.-length((u-.5)*uBox.zw+uBox.xy-uPtr)/(min(uBox.z,uBox.w)*.17))*.55+g*.25*uOn-.04);
-  return max(a,uGo*2.2-u.x*.5-h2(c+7.)*.5-.02);
+  vec2 u=(c+.5)/uLGrid;float n=vn(vec2(u.x*5.,u.y*6.)+vec2(40.-mod(uLT*.12,40.),mod(uLT*.05,40.)))-.5,g=h2(c)-.5;
+  float a=(u.x-(1.-u.y)*uLKeep+n*.34+g*.07-.86)/.3;
+  a=max(a,uLOn*(1.-length((u-.5)*uLBox.zw+uLBox.xy-uLPtr)/(min(uLBox.z,uLBox.w)*.17))*.55+g*.25*uLOn-.04);
+  return max(a,uLGo*2.2-u.x*.5-h2(c+7.)*.5-.02);
 }
+/* a loose cell in flight: where it is (pixels from the middle of the screen), how far it has turned from a
+   square into an orb, and how visible it is */
+struct Bit{vec2 p;float orb,al;};
+Bit bitOf(vec2 c,float a){
+  float q=h2(c+3.),age=fract(uLT*(.05+.04*q)+h2(c+11.)),s=min(a,1.6)*mix(age,.25+.75*age,uLGo);
+  vec2 u=(c+.5)/uLGrid;float an=(vn(u*4.+vec2(mod(uLT*.1,40.),s*1.6))-.35)*3.4;
+  Bit b;
+  b.p=(u-.5)*uLBox.zw+(vec2(cos(an),sin(an)*.8)+vec2(1.,.16))*pow(s,1.15)*uLBox.z*mix(.68,.62,uLGo)+uLBox.xy;
+  b.orb=max(smoothstep(.015,.13,s),smoothstep(.15,.55,uLGo+.3*(q-.5)));
+  b.al=smoothstep(0.,.04,age)*smoothstep(1.,mix(.68,.93,uLGo),age);
+  return b;
+}
+/* which theme colour a cell takes, as a place along the palette */
+float hue(vec2 c){float k=h2(c+19.);return k<.4?0.:k<.72?1.:k<.84?2.:3.;}
 </script>
 <script type="x-shader/x-vertex" id="vslab">
 out vec2 vU;
-void main(){vU=vec2(gl_VertexID&1,gl_VertexID>>1);gl_Position=vec4(((vU-.5)*uBox.zw+uBox.xy)/uRes*2.,0.,1.);}
+void main(){vU=vec2(gl_VertexID&1,gl_VertexID>>1);gl_Position=vec4(((vU-.5)*uLBox.zw+uLBox.xy)/uLRes*2.,0.,1.);}
 </script>
 <script type="x-shader/x-fragment" id="fslab">
 in vec2 vU;
+uniform sampler2D uInk;
+uniform float uFade;
 out vec4 o;
-void main(){if(loose(floor(vU*uGrid))>0.)discard;o=vec4(texture(uInk,vec2(vU.x,1.-vU.y)).rgb,1.)*uFade;}
+void main(){if(loose(floor(vU*uLGrid))>0.)discard;o=vec4(texture(uInk,vec2(vU.x,1.-vU.y)).rgb,1.)*uFade;}
 </script>
 <script type="x-shader/x-vertex" id="vbits">
+uniform sampler2D uInk;
+uniform float uFade,uDpr;
+uniform vec3 uC1,uC2,uC3,uC4;
 out vec4 vCol;
+out float vR;
 void main(){
-  vec2 c=vec2(gl_VertexID%int(uGrid.x),gl_VertexID/int(uGrid.x));float a=loose(c);
-  if(a<=0.){gl_Position=vec4(9.,9.,9.,1.);gl_PointSize=1.;vCol=vec4(0.);return;}
-  float r=h2(c+3.),age=fract(uT*(.05+.04*r)+h2(c+11.)),s=min(a,1.6)*age;
-  vec2 u=(c+.5)/uGrid;float an=(vn(u*4.+vec2(mod(uT*.1,40.),s*1.6))-.35)*3.4;
-  vec2 go=vec2(cos(an),sin(an)*.8)+vec2(1.,.16);
-  vec2 p=(u-.5)*uBox.zw+go*pow(s,1.2)*uBox.z*.5*(1.+uGo*1.2)+uBox.xy;
-  gl_Position=vec4(p/uRes*2.,0.,1.);
-  gl_PointSize=uBox.z/uGrid.x*mix(1.02,.3+.5*r,smoothstep(0.,.5,s))*uDpr;
-  float pk=h2(c+19.);vec3 col=pk<.4?uC1:pk<.72?uC2:pk<.84?uC3:vec3(1.);
-  float al=smoothstep(0.,.04,age)*smoothstep(1.,.55,age)*uFade;
-  vCol=vec4(mix(texture(uInk,vec2(u.x,1.-u.y)).rgb,col,smoothstep(.02,.3,s)),1.)*al;
+  vec2 c=vec2(gl_VertexID%int(uLGrid.x),gl_VertexID/int(uLGrid.x));float a=loose(c);
+  gl_Position=vec4(9.,9.,9.,1.);gl_PointSize=1.;vCol=vec4(0.);vR=0.;
+  if(a<=0.)return;
+  Bit b=bitOf(c,a);
+  /* a square rounds off and goes out as its orb lights up. Light does not show on white, so one that is
+     over the slide stays a solid dot until it is clear of it */
+  vec2 at=(b.p-uLBox.xy)/uLBox.zw+.5;
+  bool over=at.x>0.&&at.x<1.&&at.y>0.&&at.y<1.&&loose(floor(at*uLGrid))<=0.;
+  float al=b.al*uFade*(over?1.:1.-smoothstep(.35,1.,b.orb));
+  if(al<.004)return;
+  vec2 u=(c+.5)/uLGrid;float k=hue(c);vR=smoothstep(0.,.6,b.orb);
+  gl_Position=vec4(b.p/uLRes*2.,0.,1.);
+  gl_PointSize=uLBox.z/uLGrid.x*mix(1.02,.55+.4*h2(c+3.),b.orb)*uDpr;
+  vCol=vec4(mix(texture(uInk,vec2(u.x,1.-u.y)).rgb,k<.5?uC1:k<1.5?uC2:k<2.5?uC3:uC4,smoothstep(.1,.7,b.orb)),1.)*al;
 }
 </script>
 <script type="x-shader/x-fragment" id="fbits">
 in vec4 vCol;
+in float vR;
 out vec4 o;
-void main(){o=vCol;}
+void main(){
+  vec2 q=abs(gl_PointCoord*2.-1.);
+  float d=length(max(q-(1.-vR),0.));
+  o=vCol*(vR<.02?1.:1.-smoothstep(vR*.7,vR,d));
+}
 </script>
 <script type="x-shader/x-fragment" id="fdown">
 /* 4x downsample that averages every source texel under the target texel, so small moving orbs
@@ -1339,16 +1377,18 @@ const W=()=>deck.clientWidth||1;
 function jump(x){deck.style.scrollBehavior='auto';deck.scrollLeft=x;deck.style.scrollBehavior='';}
 /* what is on screen: a blend from slide VA to VB by VF. Normally it follows the scroll position;
    a jump of more than one slide blends straight across instead of passing every slide on the way */
-let VA=0,VB=0,VF=0,JMP=null,jumpT=0,touchHold=false;
+let VA=0,VB=0,VF=0,JMP=null,jumpT=0,goT=0,touchHold=false;
 addEventListener('touchstart',()=>{touchHold=true;},{passive:true});addEventListener('touchend',e=>{touchHold=e.touches.length>0;},{passive:true});addEventListener('touchcancel',()=>{touchHold=false;},{passive:true});
 const vis=i=>(i===VA?1-VF:0)+(i===VB?VF:0);
 function go(i,instant){tgt=clamp(i,0,N-1);if(instant||rm.matches){JMP=null;jump(tgt*W());prog=false;return;}
   const here=JMP?(VF>.5?JMP.b:JMP.a):Math.round(sS);
   if(JMP||hashNav||Math.abs(tgt-here)>1){if(tgt===here&&!JMP)return;JMP={a:here,b:tgt,t0:performance.now(),D:950};prog=true;deck.classList.add('jumping');clearTimeout(jumpT);
     jumpT=setTimeout(()=>{jump(tgt*W());sT=tgt;deck.classList.remove('jumping');},170);}
-  else{prog=true;deck.scrollTo({left:tgt*W(),behavior:'smooth'});}}
+  else{prog=true;goT=performance.now();deck.scrollTo({left:tgt*W(),behavior:'smooth'});}}
 function step(d){go((prog?tgt:Math.round(deck.scrollLeft/W()))+d);}
-deck.addEventListener('scroll',()=>{sT=deck.scrollLeft/W();if(Math.abs(sT-cur)>.3)root.classList.add('moved');clearTimeout(settleT);settleT=setTimeout(()=>{if(JMP)return;prog=false;const f=deck.scrollLeft/W(),r=Math.round(f);tgt=r;if(!touchHold&&Math.abs(f-r)>.003)deck.scrollTo({left:r*W(),behavior:rm.matches?'auto':'smooth'});},160);},{passive:true});
+deck.addEventListener('scroll',()=>{sT=deck.scrollLeft/W();if(Math.abs(sT-cur)>.3)root.classList.add('moved');clearTimeout(settleT);settleT=setTimeout(()=>{if(JMP)return;
+  /* a slow machine can pause in the middle of a move that a button or key asked for: go on to where it was going */
+  const f=deck.scrollLeft/W(),r=prog&&performance.now()-goT<1500?tgt:Math.round(f);prog=false;tgt=r;if(!touchHold&&Math.abs(f-r)>.003)deck.scrollTo({left:r*W(),behavior:rm.matches?'auto':'smooth'});},160);},{passive:true});
 segs.forEach((b,i)=>b.addEventListener('click',()=>go(i)));
 $('#prev').addEventListener('click',()=>step(-1));
 $('#next').addEventListener('click',()=>step(1));
@@ -1403,6 +1443,7 @@ slides.forEach(s=>io.observe(s));
 function activate(i){
   const was=cur;cur=i;entered[i]=performance.now();
   if(!prog)tgt=i;
+  slides[1].classList.toggle('late',was===0&&i===1);
   slides.forEach((s,k)=>{s.inert=k!==i;s.setAttribute('aria-hidden',k!==i?'true':'false');});
   segs.forEach((b,k)=>b.setAttribute('aria-current',k===i?'step':'false'));
   $('#prev').disabled=i===0;$('#next').disabled=i===N-1;
@@ -1542,7 +1583,7 @@ function initField(){
   try{gl=cv.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,stencil:false,powerPreference:'default'});}catch(e){gl=null;}
   if(!gl)return false;
   try{
-    G.sim=mkProg('#vsim','#fnop',['oS','oH','oL','oA']);G.draw=mkProg('#vdraw','#fsh');
+    G.sim=mkProg('#vsim','#fnop',['oS','oH','oL','oA'],'#gloose');G.draw=mkProg('#vdraw','#fsh');
     G.arc=mkProg('#varc','#farc');G.fade=mkProg('#vfs','#ffade');G.blit=mkProg('#vfs','#fblit');G.blur=mkProg('#vfs','#fblur');G.down=mkProg('#vfs','#fdown');
     G.slab=mkProg('#vslab','#fslab',null,'#gloose');G.bits=mkProg('#vbits','#fbits',null,'#gloose');
   }catch(e){return false;}
@@ -1618,7 +1659,7 @@ function drawField(dt){
   const S=G.sim;gl.useProgram(S.p);
   u1(S,'uN',NP);u1(S,'uT',T);u1(S,'uSa',VA);u1(S,'uSb',VB);u1(S,'uSf',VF);u1(S,'uAsp',asp);u1(S,'uWide',clamp((asp-.9)/.5,0,1));
   u4v(S,'uPL',PL);u1(S,'uSnap',performance.now()<SNAPT?1:0);u1(S,'uDt',st);u1(S,'uInit',needInit?1:0);u1(S,'uAge',(now-initAt)/1000);u1(S,'uFrame',frames%65536);
-  modeUniforms(S,asp,on,now);formUniforms(S,st);
+  modeUniforms(S,asp,on,now);formUniforms(S,st);slabUniforms(S,on);
   gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,G.hd);ui(S,'uHd',2);u1(S,'uMagic',rm.matches||!HDOK?0:1);
   gl.activeTexture(gl.TEXTURE0);
   gl.bindBuffer(gl.ARRAY_BUFFER,null);gl.bindVertexArray(G.vSim[ping]);
@@ -1675,8 +1716,8 @@ function conv(sl){
 }
 /* ---------- the front page: a flat white slide that comes apart ----------
    A slab stands where the h1 is. It is cut into square cells, and both programs below ask the same function
-   which cells are loose: the slab leaves those out, and each flies off as a square of its own, turning from
-   the slide's colours into the theme's. The right edge is always crumbling, the pointer loosens what it
+   which cells are loose: the slab leaves those out, and each flies off as a square of its own that rounds
+   off and lights up as one of the deck's orbs (the first slide in "form", in the particle shader). The right edge is always crumbling, the pointer loosens what it
    touches, and leaving the slide (SLAB.go) blows all of it apart */
 const SLAB={w:0,h:0,x:0,y:0,cols:1,rows:1,tall:false,ink:null,fresh:false};
 function slabGeom(){
@@ -1691,17 +1732,19 @@ function slabGeom(){
   const m=x.measureText('Hg'),rg=document.createRange();
   for(const n of h1.childNodes)if(n.nodeType===3){rg.selectNodeContents(n);const b=rg.getBoundingClientRect();x.fillText(n.textContent.trim(),b.left-r.left,b.top-r.top+(b.height-m.fontBoundingBoxAscent-m.fontBoundingBoxDescent)/2+m.fontBoundingBoxAscent);}
 }
+function slabUniforms(p,on){
+  u4(p,'uLBox',SLAB.x-innerWidth/2,innerHeight/2-SLAB.y,SLAB.w,SLAB.h);u2(p,'uLRes',innerWidth,innerHeight);u2(p,'uLGrid',SLAB.cols,SLAB.rows);
+  u1(p,'uLT',rm.matches?4:T);u1(p,'uLGo',rm.matches?0:sm(.02,.7,1-vis(0)));u1(p,'uLKeep',SLAB.tall?.12:0);
+  u1(p,'uLOn',rm.matches||cur?0:on);u2(p,'uLPtr',P.sx*innerWidth/2,P.sy*innerHeight/2);
+}
 function drawSlab(on,dpr){
   const v=vis(0);if(v<.001||!SLAB.ink)return;
-  const still=rm.matches,go=still?0:sm(.02,.8,1-v);
   gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,G.ink);
   if(SLAB.fresh){SLAB.fresh=false;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,SLAB.ink);}
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.bindVertexArray(G.vNone);
   for(const p of[G.slab,G.bits]){
-    gl.useProgram(p.p);ui(p,'uInk',6);u2(p,'uRes',innerWidth,innerHeight);u4(p,'uBox',SLAB.x-innerWidth/2,innerHeight/2-SLAB.y,SLAB.w,SLAB.h);
-    u2(p,'uGrid',SLAB.cols,SLAB.rows);u1(p,'uT',still?4:T);u1(p,'uGo',go);u1(p,'uFade',still?v:1-sm(.55,.95,1-v));u1(p,'uKeep',SLAB.tall?.12:0);
-    u1(p,'uOn',still||cur?0:on);u2(p,'uPtr',P.sx*innerWidth/2,P.sy*innerHeight/2);u1(p,'uDpr',dpr);
-    u3v(p,'uC1',COLS[0]);u3v(p,'uC2',COLS[1]);u3v(p,'uC3',COLS[2]);
+    gl.useProgram(p.p);slabUniforms(p,on);ui(p,'uInk',6);u1(p,'uFade',rm.matches?v:1-sm(.55,.95,1-v));u1(p,'uDpr',dpr);
+    u3v(p,'uC1',COLS[0]);u3v(p,'uC2',COLS[1]);u3v(p,'uC3',COLS[2]);u3v(p,'uC4',COLS[3]);
     if(p===G.slab)gl.drawArrays(gl.TRIANGLE_STRIP,0,4);else gl.drawArrays(gl.POINTS,0,SLAB.cols*SLAB.rows);
   }
   gl.activeTexture(gl.TEXTURE0);
@@ -2085,7 +2128,8 @@ function frame(now){
   FT[fi]=ms;PS[fi]=P.speed;fi=(fi+1)%FT.length;
   const red=rm.matches;
   if(JMP){const p=clamp((now-JMP.t0)/JMP.D,0,1);VA=JMP.a;VB=JMP.b;VF=p<.5?4*p*p*p:1-Math.pow(2-2*p,3)/2;sS=sT;if(p>=1){JMP=null;prog=false;if(Math.abs(deck.scrollLeft-tgt*W())>1)jump(tgt*W());}}
-  else{sS+=(sT-sS)*(1-Math.exp(-dt*(red?40:6)));const a=clamp(Math.floor(sS),0,N-1);VA=a;VB=Math.min(a+1,N-1);VF=clamp(sS-a,0,1);}
+  else{/* the front page takes a little longer to come apart, and to come together again */
+    sS+=(sT-sS)*(1-Math.exp(-dt*(red?40:sS<1&&sT<1.01?3.4:6)));const a=clamp(Math.floor(sS),0,N-1);VA=a;VB=Math.min(a+1,N-1);VF=clamp(sS-a,0,1);}
   const want=now-P.active<(P.touch?700:4000)?1:0;
   ptrOn+=(want-ptrOn)*(1-Math.exp(-dt*(want>ptrOn?4.5:1.3)));
   if(ptrOn<.01){P.sx=P.tx;P.sy=P.ty;P.ltx=P.tx;P.lty=P.ty;for(let k=0;k<32;k+=2){TRL[k]=P.tx;TRL[k+1]=P.ty;}}
