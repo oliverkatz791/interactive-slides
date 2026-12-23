@@ -1,12 +1,18 @@
 # Interactive Slides
 
-An interactive slide deck that makes the case for HTML presentations by being one. It's a single self-contained `index.html` with no build step and no dependencies apart from Google Fonts.
+Slides that go beyond PowerPoint, with live data and simulations. Ten slides in a single web page.
 
-**Live:** https://oliverkatz.me/demos/interactive-slides
+**Try it:** https://oliverkatz.me/demos/interactive-slides
 
-- A front page that starts as a plain white slide and comes apart into the rest of the deck
-- 30,000 particles with momentum, simulated on the GPU (WebGL2 transform feedback), that become each slide's content
-- Live strange attractors (Lorenz, Aizawa, Thomas, Halvorsen, Burke–Shaw) you steer with sliders
-- A playground slide with seven pointer behaviours, live device telemetry, a reflowing layout, crisp zoomable text and a live theme editor with eight presets that recolour every slide
+![The opening slide](preview.png)
 
-Navigate with the arrow keys, scroll, swipe or the dock at the bottom. Press F for full screen.
+- Stir up to 30,000 particles.
+- Turn the knobs on live simulations.
+- Change the theme, and every slide follows.
+- Open it on a phone, a laptop, or a TV. The slides fit the screen.
+
+Move with the arrow keys, a scroll, a swipe, or the dock at the bottom. Press F for full screen.
+
+To run it yourself, download `index.html` and open it in a browser. There is nothing to install.
+
+[How it works](docs/how-it-works.md)
