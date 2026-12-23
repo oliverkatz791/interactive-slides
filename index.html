@@ -17,7 +17,7 @@
 <meta property="og:image:alt" content="Oliver Katz, in large letters, with a project running between the two words">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="An interactive ten-slide presentation, built as one web page, arguing that HTML beats PowerPoint, Keynote, Google Slides and PDF. Each slide demonstrates its point live: a 30,000-particle sculpture you steer with sliders, real readings from your own device, a layout that reflows as you change the screen width, crisp vector text, a theme you edit as code, and a comparison matrix. It opens on a plain white slide that crumbles into moving squares; the rest is dark with glowing cyan and violet geometry. Also: web slideshow, HTML presentation demo, reveal-style deck.">
-<script>document.documentElement.classList.add('js')</script>
+<script>document.documentElement.classList.add('js');if(self!==top)document.documentElement.classList.add('framed')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Oxanium:wght@600;700&display=swap">
@@ -48,9 +48,9 @@ button,input,textarea,output{font:inherit;color:inherit}
 .atmo{position:fixed;inset:0;pointer-events:none;transition:--g1 1.4s steps(8),--g2 1.4s steps(8),--g3 1.4s steps(8);background:radial-gradient(55% 55% at 70% 44%,color-mix(in srgb,var(--g1) 6%,transparent),transparent 70%),radial-gradient(46% 46% at 8% 92%,color-mix(in srgb,var(--g2) 7%,transparent),transparent 70%),radial-gradient(36% 36% at 96% 4%,color-mix(in srgb,var(--g3) 3%,transparent),transparent 70%)}
 .atmo::after{content:"";position:absolute;inset:0;opacity:0;transition:opacity .9s ease;background:radial-gradient(62% 62% at 74% 50%,color-mix(in srgb,var(--g1) 6%,transparent),transparent 72%),radial-gradient(52% 52% at 16% 74%,color-mix(in srgb,var(--g2) 7%,transparent),transparent 72%),radial-gradient(44% 40% at 46% 0%,color-mix(in srgb,var(--g3) 4%,transparent),transparent 70%)}
 .atmo.hot::after{opacity:1}
-.pbtn{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px 0 12px;border-radius:calc(var(--radius) * .55);border:1px solid var(--line);background:color-mix(in srgb,var(--pnl) 60%,transparent);font:500 13px/1 var(--mono);color:var(--ink);cursor:pointer;white-space:nowrap}
-.pbtn:hover{border-color:color-mix(in srgb,var(--c1) 55%,transparent)}
+.pbtn{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px 0 12px;border-radius:calc(var(--radius) * .55);border:1px solid var(--line);background:color-mix(in srgb,var(--pnl) 60%,transparent);font:500 13px/1 var(--mono);color:var(--ink);cursor:pointer;white-space:nowrap;transition:border-color .2s,background .2s,border-radius .4s,transform .18s}
 .pbtn svg{width:14px;height:14px;fill:var(--c1);display:none;flex:none}
+.pbtn .i-ln{display:block;fill:none;stroke:var(--c1);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .pbtn[data-state="play"] .i-play,.pbtn[data-state="pause"] .i-pause,.pbtn[data-state="back"] .i-back{display:block}
 .pbtn[data-state="pause"]{border-color:color-mix(in srgb,var(--c1) 55%,transparent);background:color-mix(in srgb,var(--c1) 12%,transparent)}
 .zm-row{display:flex;align-items:center;gap:12px}
@@ -64,12 +64,14 @@ button,input,textarea,output{font:inherit;color:inherit}
 .brand{display:flex;gap:10px;align-items:center;font:600 16px/1 var(--disp);letter-spacing:.02em}
 .brand svg{width:22px;height:22px;fill:none;stroke:var(--c1);stroke-width:1.6;filter:drop-shadow(0 0 6px var(--c1))}
 .meta{display:flex;gap:18px;font:400 13px/1 var(--mono);color:var(--dim);white-space:nowrap}
+/* shown inside another page (a portfolio, a viewer), the frame around the deck already carries its name: the mark stays, the words go */
+.framed .brand span{display:none}
 </style>
 <div class="atmo" aria-hidden="true"></div>
 <canvas id="field" aria-hidden="true"></canvas>
 <div class="vig" aria-hidden="true"></div>
 <header class="hud">
-  <p class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l8.5 4.9v9.2L12 21.5l-8.5-4.9V7.4z"/><path d="M12 7.5l4.2 7.2H7.8z"/></svg>Interactive slides</p>
+  <p class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l8.5 4.9v9.2L12 21.5l-8.5-4.9V7.4z"/><path d="M12 7.5l4.2 7.2H7.8z"/></svg><span>Interactive slides</span></p>
   <p class="meta" aria-hidden="true"><span id="hc">1 / 10</span></p>
 </header>
 
@@ -78,9 +80,15 @@ button,input,textarea,output{font:inherit;color:inherit}
 .deck.jumping{opacity:0;transition-duration:.16s}
 .deck{position:fixed;inset:0;z-index:2;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;overscroll-behavior:contain}
 .deck::-webkit-scrollbar{display:none}
-.slide{flex:0 0 100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;content-visibility:auto;contain-intrinsic-size:auto 100vw auto 100vh;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:center;gap:clamp(28px,5vw,84px);padding:clamp(74px,11vh,108px) max(5vw,20px) clamp(96px,13vh,124px)}
-.copy{max-width:600px}
-.slide h1,.slide h2{margin:0 0 20px;font:700 clamp(36px,4.4vw,74px)/1.03 var(--disp);letter-spacing:-.012em;text-wrap:balance}
+/* a slide with nothing to scroll (the script marks it) keeps a finger's up-and-down for the orbs: swiping sideways
+   still changes slides, and any other drag stirs them the way a mouse does */
+.slide.np{touch-action:pan-x pinch-zoom}
+.slide{flex:0 0 100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;content-visibility:auto;contain-intrinsic-size:auto 100vw auto 100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(28px,5vw,84px);padding:clamp(74px,11vh,108px) max(5vw,20px) clamp(96px,13vh,124px)}
+/* a headline is one sentence to a line: the type is sized so that the longest sentence fits its column, and a
+   headline of two sentences breaks between them, never inside one */
+.slide h1,.slide h2{margin:0 0 20px;font:700 clamp(32px,4.1vw,74px)/1.03 var(--disp);letter-spacing:-.012em;text-wrap:balance}
+.slide h2{max-width:10.3em}
+.slide h2 .s{display:inline-block}
 .lede{margin:0;font-size:clamp(17px,1.2vw,20px);color:var(--mute);max-width:33em}
 .lede b{color:var(--ink);font-weight:600}
 .fine{margin:12px 0 0;font:400 13px/1.45 var(--text);color:var(--dim)}
@@ -91,10 +99,20 @@ button,input,textarea,output{font:inherit;color:inherit}
 .panel{position:relative;background:linear-gradient(180deg,color-mix(in srgb,var(--pnl) 93%,transparent),color-mix(in srgb,var(--pnd) 87%,transparent));border:1px solid var(--line);border-radius:var(--radius);padding:clamp(16px,1.8vw,26px);box-shadow:0 30px 80px -40px rgba(0,0,0,.9);transition:border-radius .4s}
 .ph{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 14px;font:400 13px/1.3 var(--mono);color:var(--dim)}
 .ph b{color:var(--ink);font-weight:600}
-.btn{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 18px;border-radius:calc(var(--radius) * .7);border:1px solid color-mix(in srgb,var(--c1) 55%,transparent);background:color-mix(in srgb,var(--c1) 11%,transparent);font:500 15px/1 var(--text);cursor:pointer;transition:background .2s,box-shadow .2s,border-radius .4s}
-.btn:hover{background:color-mix(in srgb,var(--c1) 20%,transparent);box-shadow:0 0 26px -6px var(--c1)}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 18px;border-radius:calc(var(--radius) * .7);border:1px solid color-mix(in srgb,var(--c1) 55%,transparent);background:color-mix(in srgb,var(--c1) 11%,transparent);font:500 15px/1 var(--text);cursor:pointer;transition:background .2s,border-color .2s,box-shadow .2s,border-radius .4s,transform .18s}
 .btn.ghost{border-color:var(--line);background:color-mix(in srgb,var(--pnl) 50%,transparent)}
-.btn.ghost:hover{border-color:color-mix(in srgb,var(--c1) 55%,transparent)}
+/* every control answers the same way: its edge lights up under a pointer that can hover, and it gives a little
+   under a press. A finger has no hover, so nothing stays lit after a tap */
+@media (hover:hover){
+  .btn:hover{background:color-mix(in srgb,var(--c1) 20%,transparent);box-shadow:0 0 26px -6px var(--c1)}
+  .btn.ghost:hover,.pbtn:hover,.nb:not(:disabled):hover{border-color:color-mix(in srgb,var(--c1) 55%,transparent)}
+  .seg button:hover,.chips button:hover{border-color:color-mix(in srgb,var(--c1) 55%,transparent);color:var(--ink)}
+  .track button:hover i{background:color-mix(in srgb,var(--tint2) 45%,transparent)}
+  .mk:hover{background:color-mix(in srgb,var(--tint) 12%,transparent)}
+  input[type=range]:hover::-webkit-slider-thumb{box-shadow:0 0 0 5px color-mix(in srgb,var(--c1) 14%,transparent),0 0 14px color-mix(in srgb,var(--c1) 70%,transparent)}
+  input[type=range]:hover::-moz-range-thumb{box-shadow:0 0 0 5px color-mix(in srgb,var(--c1) 14%,transparent),0 0 14px color-mix(in srgb,var(--c1) 70%,transparent)}
+}
+.btn:active,.pbtn:active,.seg button:active,.chips button:active,.nb:not(:disabled):active{transform:scale(.965)}
 .btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
 .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
 .rng{display:grid;gap:4px}
@@ -104,8 +122,10 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px
 input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:linear-gradient(90deg,var(--c1) var(--p),color-mix(in srgb,var(--tint2) 20%,transparent) var(--p))}
 input[type=range]::-moz-range-track{height:3px;border-radius:2px;background:color-mix(in srgb,var(--tint2) 20%,transparent)}
 input[type=range]::-moz-range-progress{height:3px;border-radius:2px;background:var(--c1)}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-7.5px;border-radius:50%;background:var(--bg);border:2px solid var(--c1);box-shadow:0 0 14px color-mix(in srgb,var(--c1) 70%,transparent)}
-input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--bg);border:2px solid var(--c1);box-shadow:0 0 14px var(--c1)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;box-sizing:border-box;width:18px;height:18px;margin-top:-7.5px;border-radius:50%;background:var(--bg);border:2px solid var(--c1);box-shadow:0 0 14px color-mix(in srgb,var(--c1) 70%,transparent);transition:box-shadow .2s}
+input[type=range]::-moz-range-thumb{box-sizing:border-box;width:18px;height:18px;border-radius:50%;background:var(--bg);border:2px solid var(--c1);box-shadow:0 0 14px color-mix(in srgb,var(--c1) 70%,transparent);transition:box-shadow .2s}
+input[type=range]:active::-webkit-slider-thumb{box-shadow:0 0 0 7px color-mix(in srgb,var(--c1) 20%,transparent),0 0 16px color-mix(in srgb,var(--c1) 80%,transparent)}
+input[type=range]:active::-moz-range-thumb{box-shadow:0 0 0 7px color-mix(in srgb,var(--c1) 20%,transparent),0 0 16px color-mix(in srgb,var(--c1) 80%,transparent)}
 @media (max-width:860px){.slide{grid-template-columns:minmax(0,1fr);align-items:start;align-content:start;gap:26px}}
 </style>
 <main class="deck" id="deck" aria-roledescription="carousel" aria-label="Why HTML presentations win">
@@ -149,6 +169,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 
 <style>
 .knobs{display:grid;gap:10px;margin-top:26px}
+@media (min-width:861px){.knobs{max-width:560px}}
 .krow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-top:6px}
 .krow code{font:400 13.5px/1.4 var(--mono);color:var(--c1)}
 </style>
@@ -161,14 +182,14 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
       <div class="seg sys" role="group" aria-label="System"><button data-s="0" aria-pressed="false">Lorenz</button><button data-s="1" aria-pressed="false">Aizawa</button><button data-s="2" aria-pressed="true">Thomas</button><button data-s="3" aria-pressed="false">Halvorsen</button><button data-s="4" aria-pressed="false">Burke–Shaw</button></div>
       <div class="rng"><label for="ap"><span id="apl">Friction</span> <output id="apo">0.208</output></label><input type="range" id="ap" min="0" max="1" step="0.001" value="0.509"></div>
       <div class="rng"><label for="as">Speed <output id="aso">1.0×</output></label><input type="range" id="as" min="0.2" max="2.5" step="0.05" value="1"></div>
-      <div class="krow"><code id="kname" aria-live="polite">Thomas: a strange loop</code><button class="btn ghost" id="kshuf">Shuffle</button></div>
+      <div class="krow"><code id="kname" aria-live="polite">Thomas: a strange loop</code><button class="pbtn" id="kshuf" type="button"><svg class="i-ln" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg><span>Shuffle</span></button></div>
     </div>
   </div>
 </div></section>
 
 <section class="slide" id="play" aria-roledescription="slide" aria-label="4 of 10: Not an animation"><div class="fitw">
   <div class="copy">
-    <h2 class="rise">Not an animation. A simulation.</h2>
+    <h2 class="rise"><span class="s">Not an animation.</span> <span class="s">A simulation.</span></h2>
     <p class="lede rise" style="--d:1"><b data-k="n">30,000</b> stars, worked out live, answer whatever you do.</p>
     <div class="pstage" id="stg-g" aria-hidden="true"></div>
     <div class="pg rise" style="--d:2">
@@ -199,7 +220,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 </style>
 <section class="slide" id="source" aria-roledescription="slide" aria-label="5 of 10: Change one line, every slide follows"><div class="fitw">
   <div class="copy">
-    <h2 class="rise">Change one line. Every slide follows.</h2>
+    <h2 class="rise"><span class="s">Change one line.</span> <span class="s">Every slide follows.</span></h2>
     <p class="lede rise" style="--d:1">Pick a theme or edit a value, and all ten slides change with it.</p>
     <div class="chips rise" style="--d:2" role="group" aria-label="Theme presets"><button data-th="plasma" aria-pressed="true" style="--d:#04060b"><i class="sw3" style="--a:#3ef0ff;--b:#8c6bff;--c:#c6ff3e;--e:#ffffff" aria-hidden="true"></i>Plasma</button><button data-th="ember" aria-pressed="false" style="--d:#0b0604"><i class="sw3" style="--a:#ff8a3d;--b:#ff3d6e;--c:#ffd23d;--e:#fff5e6" aria-hidden="true"></i>Ember</button><button data-th="acid" aria-pressed="false" style="--d:#030a09"><i class="sw3" style="--a:#b6ff2e;--b:#22e6a8;--c:#ff4fd8;--e:#ffffff" aria-hidden="true"></i>Acid</button><button data-th="sakura" aria-pressed="false" style="--d:#0b0710"><i class="sw3" style="--a:#ffa8d2;--b:#8fd8ff;--c:#fff0f7;--e:#c9b6ff" aria-hidden="true"></i>Sakura</button><button data-th="nebula" aria-pressed="false" style="--d:#08040f"><i class="sw3" style="--a:#ff5ce1;--b:#7b4dff;--c:#ffb347;--e:#7ff0ff" aria-hidden="true"></i>Nebula</button><button data-th="royal" aria-pressed="false" style="--d:#07050f"><i class="sw3" style="--a:#ffcf5c;--b:#9a5cff;--c:#fff4d6;--e:#46e6a6" aria-hidden="true"></i>Royal</button><button data-th="crimson" aria-pressed="false" style="--d:#0c0407"><i class="sw3" style="--a:#ff3b4e;--b:#2de2e6;--c:#ffe3e8;--e:#ffd166" aria-hidden="true"></i>Crimson</button><button data-th="christmas" aria-pressed="false" style="--d:#050f0a"><i class="sw3" style="--a:#ff3b47;--b:#3fd17a;--c:#ffcf5a;--e:#ffffff" aria-hidden="true"></i>Christmas</button></div>
   </div>
@@ -214,8 +235,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 <style>
 .rf-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
-.seg button,.chips button{min-height:36px;padding:0 13px;border-radius:calc(var(--radius) * .55);border:1px solid var(--line);background:color-mix(in srgb,var(--pnl) 60%,transparent);font:500 13px/1 var(--mono);color:var(--mute);cursor:pointer;transition:border-color .2s,color .2s,background .2s}
-.seg button:hover,.chips button:hover{border-color:color-mix(in srgb,var(--c1) 60%,transparent);color:var(--ink)}
+.seg button,.chips button{min-height:36px;padding:0 13px;border-radius:calc(var(--radius) * .55);border:1px solid var(--line);background:color-mix(in srgb,var(--pnl) 60%,transparent);font:500 13px/1 var(--mono);color:var(--mute);cursor:pointer;transition:border-color .2s,color .2s,background .2s,border-radius .4s,transform .18s}
 .seg button[aria-pressed=true],.chips button[aria-pressed=true]{border-color:var(--c1);color:var(--ink);background:color-mix(in srgb,var(--c1) 14%,transparent)}
 .rf-read{margin:0;font:400 13px/1 var(--mono);color:var(--mute);white-space:nowrap}
 .rf-read b{color:var(--c1);font-size:15px}
@@ -275,12 +295,14 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 .zm-pair figure{margin:0;display:grid;gap:8px}
 .zm-win{aspect-ratio:4/3;overflow:hidden;border-radius:calc(var(--radius) * .6);border:1px solid var(--line);background:var(--pnl)}
 .zm-in{width:100%;height:100%;display:block;transform-origin:20% 30%}
-.zm-pair figcaption{font:400 13px/1.3 var(--mono);color:var(--mute)}
+.zm-pair figcaption{font:400 12.5px/1.3 var(--mono);color:var(--mute)}
 .zm-pair figcaption b{color:var(--ink);font-weight:600}
 .z-k{font:500 11px var(--text);fill:var(--mute)}
 .z-v{font:700 24px var(--disp);fill:var(--ink)}
 .z-sec{font:600 .024px var(--text);fill:#04060b}
 .zm-win{cursor:zoom-in;touch-action:manipulation;position:relative}
+.by-t{display:none}
+@media (pointer:coarse){.by-m{display:none}.by-t{display:inline}}
 .zm-px{position:absolute;left:8px;bottom:8px;padding:3px 9px;border-radius:999px;font:600 11px/1.3 var(--mono);color:var(--ink);background:color-mix(in srgb,var(--pnd) 78%,transparent);border:1px solid var(--line);opacity:0;transition:opacity .25s;pointer-events:none}
 .zm-px.on{opacity:1}
 .z-v,.z-k{text-rendering:geometricPrecision}
@@ -293,9 +315,9 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
     <p class="lede rise" style="--d:1">Select it, search it, translate it or zoom in, and it stays sharp.</p>
   </div>
   <div class="panel rise" style="--d:2">
-    <p class="ph"><b>Zoom in</b><span>click or scroll to zoom <output id="zmo">1×</output></span></p>
+    <p class="ph"><b>Zoom in</b><span><span class="by-m">click or scroll</span><span class="by-t">tap</span> to zoom <output id="zmo">1×</output></span></p>
     <div class="zm-row"><button class="pbtn" id="zplay" type="button" data-state="play" aria-label="Play the zoom"><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.8v10.4L13 8z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3h2.8v10H4zM9.2 3H12v10H9.2z"/></svg><svg class="i-back" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.6v8.8L2.2 8zM14 3.6v8.8L8.2 8z"/></svg><span>Play</span></button><input type="range" id="zmr" min="0" max="1" step="0.001" value="0" aria-label="Zoom level"></div>
-    <div class="zm-pair">
+    <div class="zm-box"><div class="zm-pair">
       <figure>
         <div class="zm-win"><svg class="zm-in" id="zv" viewBox="0 0 200 150" role="img" aria-label="Line chart of requests per second, rising to 1.24 thousand">
           <defs><linearGradient id="za" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:var(--c1);stop-opacity:.35"/><stop offset="1" style="stop-color:var(--c1);stop-opacity:0"/></linearGradient></defs>
@@ -310,7 +332,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
         <div class="zm-win"><canvas class="zm-in" id="zc" aria-label="The same chart as a pasted screenshot" role="img"></canvas><span class="zm-px" id="zpx"></span></div>
         <figcaption><b>Pasted screenshot:</b> frozen at export</figcaption>
       </figure>
-    </div>
+    </div></div>
     <p class="fine">Something is hidden inside the 2.</p>
   </div>
 </div></section>
@@ -332,7 +354,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 </style>
 <section class="slide" id="weight" aria-roledescription="slide" aria-label="8 of 10: Light enough to send, built to last"><div class="fitw">
   <div class="copy">
-    <h2 class="rise">Light enough to send. Built to last.</h2>
+    <h2 class="rise"><span class="s">Light enough to send.</span> <span class="s">Built to last.</span></h2>
     <p class="lede rise" style="--d:1">The whole presentation is one file of text.</p>
   </div>
   <div class="panel rise" style="--d:2">
@@ -362,28 +384,29 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 .mx-scroll{overflow-x:auto}
 .mx-t{width:100%;border-collapse:collapse;font:400 15px/1.35 var(--text)}
 .mx-t th{font:600 13px/1.2 var(--mono);color:var(--mute);padding:8px 4px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
-.mx-t thead th:first-child{text-align:left}
+.mx-t thead th:first-child{text-align:left;padding-left:0}
 .mx-t td{padding:2px 4px;border-bottom:1px solid color-mix(in srgb,var(--tint) 8%,transparent);text-align:center}
 .mx-t th[scope=row]{text-align:left;font:400 15px/1.3 var(--text);color:var(--ink);padding:8px 12px 8px 0;white-space:normal;border-bottom:1px solid color-mix(in srgb,var(--tint) 8%,transparent)}
 .mx-t .hc{background:color-mix(in srgb,var(--c1) 7%,transparent)}
 .mx-t thead .hc{color:var(--c1)}
-.mx-t tfoot td,.mx-t tfoot th{border:0;padding-top:12px;font:600 14px/1 var(--mono);color:var(--mute)}
+.mx-t tfoot td,.mx-t tfoot th[scope=row]{border:0;padding-block:13px 3px;font:600 14px/1 var(--mono);color:var(--mute);vertical-align:baseline}
 .mx-t tfoot .hc{color:var(--c1)}
 .mx-t .on{background:color-mix(in srgb,var(--tint) 7%,transparent)}
-.mk{width:40px;height:40px;border:0;background:none;padding:0;cursor:pointer;display:inline-grid;place-items:center;border-radius:10px}
-.mk:hover,.mk:focus-visible,.mk.sel{background:color-mix(in srgb,var(--tint) 12%,transparent)}
+.mk{width:40px;height:40px;border:0;background:none;padding:0;cursor:pointer;display:inline-grid;place-items:center;border-radius:calc(var(--radius) * .7);transition:background .2s,border-radius .4s}
+.mk:focus-visible,.mk.sel{background:color-mix(in srgb,var(--tint) 12%,transparent)}
 .m{display:block;width:14px;height:14px;border-radius:50%;border:2px solid}
 .m.f{background:var(--c1);border-color:var(--c1);box-shadow:0 0 12px var(--c1)}
 .m.p{background:linear-gradient(90deg,var(--c2) 50%,transparent 50%);border-color:var(--c2)}
 .m.n{border-color:color-mix(in srgb,var(--tint2) 32%,transparent)}
-.mx-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;margin-top:12px}
-.mx-note{margin:0;min-height:1.6em;color:var(--ink);flex:1 1 360px}
+.mx-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;margin-top:14px}
+.mx-note{margin:0;min-height:1.6em;color:var(--mute);flex:1 1 360px;transition:color .3s}
+.mx-note.set{color:var(--ink)}
 .mx-note b{color:var(--c1)}
 .legend{display:flex;gap:14px;font:400 13px/1 var(--mono);color:var(--dim);align-items:center}
 .legend span{display:inline-flex;gap:6px;align-items:center}
 .legend .m{width:11px;height:11px}
 .sh{display:none}
-@media (max-height:1040px) and (min-width:701px){.wide h2{font-size:clamp(30px,3.4vw,52px);margin-bottom:6px}.wide .lede{font-size:15.5px}.mk{height:30px}.mx-t th[scope=row]{padding:4px 12px 4px 0}.mx-t th{padding-bottom:6px}.mx-foot{margin-top:6px}.wide .fine{display:none}.slide.wide{gap:14px}}
+@media (max-height:1040px) and (min-width:701px){.wide h2{font-size:clamp(30px,3.4vw,52px);margin-bottom:6px}.wide .lede{font-size:15.5px}.mk{height:30px}.mx-t th[scope=row]{padding:4px 12px 4px 0}.mx-t th{padding-bottom:6px}.mx-foot{margin-top:10px}.wide .fine{display:none}.slide.wide{gap:14px}}
 @media (max-height:800px) and (min-width:701px){.mk{height:28px}}
 @media (max-height:730px) and (min-width:701px){.wide .lede{display:none}}
 @media (max-width:700px){.lg{display:none}.sh{display:inline}.mx-t{font-size:13px}.mx-t th[scope=row]{font-size:13px;padding-right:6px}.mk{width:30px;height:36px}.mx-t th{padding-inline:2px}.wide .panel{padding:12px}}
@@ -411,8 +434,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 .sd-g{margin:0;padding:14px 12px;text-align:right;color:#34425c;user-select:none;border-right:1px solid var(--line)}
 .sd-c{margin:0;padding:14px 18px;white-space:pre;color:#a9b8d0;tab-size:2}
 .sd-c i{font-style:normal}.k-t{color:var(--c1)}.k-s{color:color-mix(in srgb,var(--c2) 55%,#fff)}.k-c{color:#56657f}
-.nb{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--pnl) 65%,transparent);cursor:pointer;transition:border-color .2s,opacity .2s}
-.nb:hover{border-color:var(--c1)}
+.nb{width:44px;height:44px;display:grid;place-items:center;border-radius:calc(var(--radius) * .85);border:1px solid var(--line);background:color-mix(in srgb,var(--pnl) 65%,transparent);cursor:pointer;transition:border-color .2s,opacity .2s,border-radius .4s,transform .18s}
 .nb:disabled{opacity:.3;cursor:default}
 .nb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 </style>
@@ -433,7 +455,6 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 .track button{width:40px;height:44px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center}
 .track i{display:block;width:26px;height:3px;border-radius:2px;background:color-mix(in srgb,var(--tint2) 22%,transparent);position:relative;overflow:hidden}
 .track i::after{content:"";position:absolute;inset:0;background:var(--c1);transform:scaleX(var(--f,0));transform-origin:left}
-.track button:hover i{background:color-mix(in srgb,var(--tint2) 45%,transparent)}
 .hint{position:fixed;z-index:5;left:max(5vw,20px);bottom:max(26px,calc(env(safe-area-inset-bottom) + 14px));margin:0;font:400 13px/1 var(--mono);color:var(--dim);pointer-events:none;transition:opacity .6s}
 .moved .hint{opacity:0}
 @media (max-width:900px){.hint{display:none}}
@@ -470,7 +491,7 @@ html:not(.field-on) .tray,html:not(.field-on) .onekb,html:not(.field-on) .pg{dis
 .diff{height:128px;max-height:none}
 .mx-note{min-height:3.2em}
 .knobs .seg{margin-bottom:4px}
-#kname{display:block;min-height:2.9em;flex:1 1 220px}
+#kname{display:flex;align-items:center;min-height:2.9em;flex:1 1 190px}
 .rf-read{min-width:19ch;text-align:right;font-variant-numeric:tabular-nums}
 .kv dd,.sl b,.rng output,#clock{font-variant-numeric:tabular-nums}
 @media (max-width:460px){.track button{width:24px}.track i{width:14px}}
@@ -501,13 +522,18 @@ html{-webkit-tap-highlight-color:transparent}
    One column, and each slide's content is a column that fills the height between the header and the
    dock. One part of every slide (its stage, graph, preview or tray) takes whatever height is left over.
    When a slide is still too tall the script adds f1, f2, f3 and f4 in turn until it fits:
-   f1 tightens type and spacing, f2 drops the small notes and packs the controls, f3 tightens again and
+   f1 tightens the spacing, f2 drops the small notes and packs the controls, f3 tightens again and
    drops secondary detail, f4 keeps the essentials only. If even that is too tall, the slide
    shrinks as one piece (.fs). On wide screens the wrapper is not there at all */
 .fitw{display:contents}
 .deck.fitting .slide{content-visibility:visible}
 @media (max-width:860px){
-  .slide{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:clamp(60px,9.5vh,100px) max(4.4vw,16px) calc(max(12px,env(safe-area-inset-bottom)) + clamp(60px,9.5vh,100px))}
+  .slide{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:clamp(54px,7.4vh,96px) max(4.4vw,16px) calc(max(12px,env(safe-area-inset-bottom)) + clamp(60px,9.5vh,100px))}
+  #start{padding-top:clamp(60px,9.5vh,100px)}
+  /* the words at the top are the same on every slide of a screen: where they start and how large the headline
+     and the line under it are follow the screen, never how full a slide is, so nothing jumps from slide to slide */
+  .slide h2{font-size:clamp(23px,min(7.7vw,4.2vh),46px);margin-bottom:.4em}
+  .slide .lede{font-size:clamp(14.5px,min(4.1vw,2.05vh),18px);line-height:1.45}
   .fitw{display:flex;flex:1 0 auto;flex-direction:column;gap:clamp(14px,2.6vh,26px)}
   .slide.end .fitw{justify-content:flex-end;align-items:center}
   /* the closing mark gets the space above the words instead of sitting on top of them */
@@ -524,50 +550,76 @@ html{-webkit-tap-highlight-color:transparent}
   #weight .bars{flex:1 0 auto;display:flex;flex-direction:column}
   #weight .bar.ref{flex:1 0 auto;grid-template-rows:auto auto minmax(66px,1fr)}
   #weight .bar.ref .tray{height:auto;align-self:stretch}
+  /* the two zoom windows share the height left over, each as large as its box allows: one above the other with
+     its caption beside it, the caption underneath on a tall screen, and side by side where the box is wide and short */
+  @supports (container-type:size){
+    #text .panel{flex:1 0 auto;display:flex;flex-direction:column}
+    .zm-box{flex:1 1 0;min-height:clamp(216px,34vh,320px);margin-top:6px;container:zb/size}
+    .zm-pair{height:100%;margin:0;gap:10px;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr));--wh:min((100cqh - 10px)/2,(100cqw - 112px)*.75)}
+    .zm-pair figure{display:flex;align-items:flex-start;gap:12px}
+    .zm-win{flex:none;width:calc(var(--wh)*4/3);height:var(--wh);aspect-ratio:auto}
+    .zm-pair figcaption{flex:1 1 0}
+    .zm-pair figcaption b{display:block;margin-bottom:3px}
+    @container zb (max-aspect-ratio:5/6){
+      .zm-pair{--wh:min((100cqh - 10px)/2 - 24px,75cqw)}
+      .zm-pair figure{flex-direction:column;gap:6px}
+      .zm-pair figcaption{flex:none}
+      .zm-pair figcaption b{display:inline;margin:0}
+    }
+    @container zb (min-aspect-ratio:3/2){
+      .zm-pair{align-content:center;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto;--wh:min(100cqh - 40px,(100cqw - 10px)*.375)}
+      .zm-pair figure{flex-direction:column;gap:6px}
+      .zm-pair figcaption{flex:none}
+      .zm-pair figcaption b{display:inline;margin:0}
+    }
+    @container zb (min-aspect-ratio:3/1){
+      .zm-pair{grid-template-rows:minmax(0,1fr);--wh:min(100cqh,((100cqw - 10px)/2 - 112px)*.75)}
+      .zm-pair figure{flex-direction:row;gap:12px}
+      .zm-pair figcaption{flex:1 1 0}
+      .zm-pair figcaption b{display:block;margin-bottom:3px}
+    }
+  }
 
-  .slide.f1{padding-top:58px;padding-bottom:calc(max(12px,env(safe-area-inset-bottom)) + 58px)}
+  .slide.f1{padding-bottom:calc(max(12px,env(safe-area-inset-bottom)) + 58px)}
   .f1 .fitw{gap:14px}
-  .f1 h1,.f1 h2{font-size:clamp(27px,7.7vw,36px);margin-bottom:12px}
-  .f1 .lede{font-size:15.5px;line-height:1.45}
   .f1 .panel{padding:12px}
   .f1 .ph{margin-bottom:8px}
   .f1 .acts{margin-top:18px}
   .f1 .tip{margin-top:14px;font-size:14px}
   .f1 .knobs,.f1 .pg{margin-top:12px}
-  .f1 #source .chips{margin-top:14px}
+  #source.f1 .chips{margin-top:14px}
   .f1 .gzl{margin:8px 0 14px}
   .f1 .bars{margin-bottom:14px}
-  .f1 .mx-foot{margin-top:8px;gap:6px 16px}
+  .f1 .mx-foot{margin-top:10px;gap:6px 16px}
   .f1 .mx-note{font-size:14.5px;line-height:1.4;min-height:4.2em;flex:1 1 100%}
 
   .f2 .fine:not(.onekb){display:none}
   .f2 .pstage{min-height:190px}
   .f2 .knobs{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 14px}
   .f2 .knobs .seg,.f2 .krow{grid-column:1/-1}
-  .f2 .knobs .seg{flex-wrap:nowrap;gap:4px;margin-bottom:0}
-  .f2 .knobs .seg button{flex:1 1 auto;min-height:32px;padding:0 4px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .f2 .knobs .seg{flex-wrap:nowrap;gap:3px;margin-bottom:0}
+  .f2 .knobs .seg button{flex:1 1 auto;min-height:32px;padding:0 2px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .f2 .krow{flex-wrap:nowrap;gap:10px;margin-top:0}
   .f2 #kname{font-size:12px;line-height:1.35;min-height:2.7em;flex:1 1 0}
-  .f2 #kshuf{min-height:34px;padding:0 12px;font-size:13.5px}
+  .f2 #kshuf{min-height:32px;padding:0 12px 0 10px}
   .f2 .pg{gap:6px}
   .f2 .pmg{flex-wrap:nowrap;gap:5px}
   .f2 .pmg button{flex:0 1 auto;min-height:32px;padding:0 7px;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .f2 .pg-l{margin-top:2px;font-size:12px}
   .f2 #ptip{margin-top:2px;font-size:13.5px;line-height:1.45;min-height:4.35em}
-  .f2 #live .spark{margin-bottom:8px}
+  #live.f2 .spark{margin-bottom:8px}
   .f2 .kv{gap:8px 12px;margin-top:6px}
   .f2 .kv dt{font-size:11.5px}
   .f2 .kv dd{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .f2 #source .chips{gap:6px;margin-top:12px}
-  .f2 #source .chips button{min-height:44px;padding:6px 2px 5px;gap:5px}
+  #source.f2 .chips{gap:6px;margin-top:12px}
+  #source.f2 .chips button{min-height:44px;padding:6px 2px 5px;gap:5px}
   .f2 .code{height:240px}
   .f2 .code pre,.f2 .code textarea{line-height:1.5;padding:10px 12px}
   .f2 .ed .ph{margin-top:10px}
   .f2 .diff{height:58px;padding:8px 12px}
-  .f2 #reflow .stage{min-height:180px}
+  #reflow.f2 .stage{min-height:180px}
   .f2 .rf-top{gap:6px 8px}
-  .f2 .zm-pair{gap:10px}
-  .f2 .zm-pair figure{gap:5px}
+  .f2 .zm-box{min-height:160px}
   .f2 .zm-pair figcaption{font-size:12px}
   .f2 .opens,.f2 .devs{display:none}
   .f2 .onekb{margin:-6px 0 0}
@@ -577,16 +629,14 @@ html{-webkit-tap-highlight-color:transparent}
   .f2 .mx-t th[scope=row]{padding:3px 6px 3px 0}
   .f2 .mx-note{font-size:13.5px}
 
-  .slide.f3{padding-top:54px;padding-bottom:calc(max(12px,env(safe-area-inset-bottom)) + 54px)}
+  .slide.f3{padding-bottom:calc(max(12px,env(safe-area-inset-bottom)) + 54px)}
   .f3 .fitw{gap:11px}
-  .f3 h1,.f3 h2{font-size:clamp(23px,6.6vw,30px);margin-bottom:8px}
-  .f3 .lede{font-size:14.5px;line-height:1.4}
   .f3 .panel{padding:10px}
   .f3 .pstage{min-height:165px}
   .f3 .pg-l{display:none}
   .f3 #ptip{font-size:13px}
-  .f3 #live .spark canvas{min-height:52px}
-  .f3 #source .chips button{min-height:40px}
+  #live.f3 .spark canvas{min-height:52px}
+  #source.f3 .chips button{min-height:min(54px,40px + var(--sl,0px)/2)}
   /* the diff keeps whatever height is left under the editor, and bows out when that is too little to read */
   .f3 .ed{flex:1 0 auto;display:flex;flex-direction:column}
   .f3 .ed .ph:nth-of-type(2){display:none}
@@ -594,27 +644,35 @@ html{-webkit-tap-highlight-color:transparent}
   .fs .diff{display:none}
   /* the editor at four fifths: the type stays 16px underneath, so phones do not zoom in when it is tapped */
   .f3 .code{width:125%;transform:scale(.8);transform-origin:0 0;margin-bottom:-48px}
-  .f3 #reflow .stage{min-height:160px}
+  #reflow.f3 .stage{min-height:160px}
   .f3 .rf-top .seg button,.f3 #rfplay{min-height:32px;padding-inline:9px;font-size:12px}
   .f3 .big{font-size:44px}
   .f3 .bars{gap:8px;margin-bottom:8px}
-  .f3 #weight .bar.ref{grid-template-rows:auto auto minmax(46px,1fr)}
-  .f3 .mk{height:26px}
+  #weight.f3 .bar.ref{grid-template-rows:auto auto minmax(46px,1fr)}
+  .f3 .mk{height:25px}
   .f3 .mx-t,.f3 .mx-t th[scope=row]{font-size:12.5px}
-  .f3 .mx-t tfoot td,.f3 .mx-t tfoot th{padding-top:7px;font-size:13px}
+  .f3 .mx-t tfoot td,.f3 .mx-t tfoot th[scope=row]{padding-top:8px;font-size:13px}
   .f3 .mx-note{font-size:13px}
 
   .f4 .gzl,.f4 .onekb,.f4 .legend{display:none}
   .f4 .pstage{min-height:140px}
-  .f4 #live .spark canvas{min-height:44px}
-  .f4 #reflow .stage{min-height:136px}
+  #live.f4 .spark canvas{min-height:44px}
+  #reflow.f4 .stage{min-height:136px}
+  .f4 .zm-box{min-height:136px}
+  /* the theme slide's last step: tighter tiles, and the editor a little smaller again */
+  #source.f4 .chips{margin-top:10px}
+  #source.f4 .chips button{min-height:min(54px,36px + var(--sl,0px)/2)}
+  .f4 .ed .ph{margin-bottom:6px}
+  .f4 .code{height:228px;width:calc(100%/.72);transform:scale(.72);margin-bottom:-63.8px}
+  .f4 .code pre,.f4 .code textarea{line-height:1.42}
   .f4 .mk{height:23px}
 }
 @media (max-width:379px){.f2 #ptip{min-height:5.8em}}
+@media (max-width:340px){.f2 .knobs .seg button{font-size:10px}}
 /* short laptop windows: a little less air so nothing needs scrolling */
 @media (max-height:740px) and (min-width:861px){.slide{padding-top:62px;padding-bottom:84px}.slide h1,.slide h2{margin-bottom:14px}.knobs,.pg{margin-top:16px}}
 @media (max-height:690px) and (min-width:861px){.slide{padding-top:56px;padding-bottom:74px}.slide h1,.slide h2{font-size:clamp(32px,3.9vw,60px);margin-bottom:10px}.lede{font-size:15.5px}.knobs{gap:6px;margin-top:12px}.gzl{margin:6px 0 12px}.bars{gap:8px;margin-bottom:12px}.onekb{margin:-8px 0 10px}.devs svg{width:30px;height:30px}.slide .fine:not(.onekb){display:none}}
-@media (max-height:640px) and (min-width:861px){.slide{padding-top:54px;padding-bottom:68px}.slide h1,.slide h2{font-size:clamp(28px,3.4vw,52px)}.opens,.devs{display:none}.onekb{margin:-8px 0 0}.mk{height:25px}.knobs .seg{margin-bottom:0}.rng input[type=range]{height:24px}.wide h2{margin-bottom:4px}}
+@media (max-height:640px) and (min-width:861px){.slide{padding-top:54px;padding-bottom:68px}.slide h1,.slide h2{font-size:clamp(28px,3.4vw,52px)}.opens,.devs{display:none}.onekb{margin:-8px 0 0}.mk{height:25px}.knobs .seg{margin-bottom:0}.rng input[type=range]{height:24px}.wide h2{margin-bottom:4px}.diff{height:104px}.mx-foot{margin-top:6px}.mx-t tfoot td,.mx-t tfoot th[scope=row]{padding-top:9px}}
 </style>
 <nav class="dock" aria-label="Slide controls">
   <button class="nb" id="prev" aria-label="Previous slide"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -1405,7 +1463,7 @@ const fill=el=>el.style.setProperty('--p',((el.value-el.min)/(el.max-el.min)*100
 
 /* ---------- state shared with the sculpture ---------- */
 let cur=0,tgt=0,prog=false,settleT=0,sT=0,sS=0,T=0,NP=30000,speed=1,energy=0,ptrOn=0;
-const P={tx:0,ty:0,sx:0,sy:0,qx:0,qy:0,ltx:0,lty:0,px:-99,py:-99,last:0,active:-1e9,inst:0,speed:0,touch:false};
+const P={tx:0,ty:0,sx:0,sy:0,qx:0,qy:0,ltx:0,lty:0,px:-99,py:-99,last:0,active:-1e9,inst:0,speed:0,touch:false,held:false};
 const PV={x:0,y:0},WAVE={x:0,y:0,t0:-1e9,s:0};
 const K={a:3,b:2,p:.25,d:.3},KS={a:3,b:2,p:.25,d:.3};
 const COLS=[[.24,.94,1],[.55,.42,1],[.78,1,.24],[1,1,1]],COLT=COLS.map(c=>c.slice());
@@ -1517,12 +1575,14 @@ const onPlay=()=>ids[cur]==='play',moveMode=()=>onPlay()?PM.move:0,pressMode=()=
 function waveVec(asp){const a=(performance.now()-WAVE.t0)/1000;return new Float32Array([WAVE.x*asp,WAVE.y,a,a>=0&&a<2.4?WAVE.s:0]);}
 addEventListener('pointerdown',e=>{
   if(e.button!==0||e.target.closest(NOPRESS))return;
-  const[x,y]=ndc(e.clientX,e.clientY),pm=pressMode();P.tx=P.sx=x;P.ty=P.sy=y;P.active=performance.now();
-  if(e.pointerType==='touch'||pm===2){WAVE.x=x;WAVE.y=y;WAVE.t0=performance.now();WAVE.s=1;return;}
+  const[x,y]=ndc(e.clientX,e.clientY),pm=pressMode(),touch=e.pointerType==='touch';P.tx=P.sx=x;P.ty=P.sy=y;P.active=performance.now();P.touch=P.held=touch;
+  /* a finger sends a ring out from wherever it lands; on the playground it does what the chosen press does, like a mouse */
+  if(pm===2||(touch&&!onPlay())){WAVE.x=x;WAVE.y=y;WAVE.t0=performance.now();WAVE.s=1;return;}
   e.preventDefault();
   PR.down=true;PR.mode=pm;PR.gx=x;PR.gy=y;PR.start=pm===0;PR.charge=0;
 });
 function release(){
+  P.held=false;
   if(!PR.down)return;
   PR.down=false;
   if(PR.mode===1&&PR.charge>.04){PR.burst=true;PR.bx=P.sx;PR.by=P.sy;PR.bs=PR.charge;WAVE.x=P.sx;WAVE.y=P.sy;WAVE.t0=performance.now();WAVE.s=.4+.6*PR.charge;}
@@ -1540,10 +1600,13 @@ function kickOnArrive(i,was){
 /* ---------- the playground slide: pick how the orbs answer ---------- */
 const TIPM=['Move to stir the stars like water','Move to gather them into liquid metal','Move to lead the flock','Move to pull them into orbit'];
 const TIPP=['drag to pull out a tail','hold and let go for a burst','click to send a shockwave'];
+/* under a finger, moving and pressing are one gesture, and the line says so */
+const TIPT=['and pull out a tail','hold and let go for a burst','tap to send a shockwave'],coarseMQ=matchMedia('(pointer: coarse)');
+function setTip(){const t=coarseMQ.matches;$('#ptip').textContent=`${t?TIPM[PM.move].replace('Move','Drag'):TIPM[PM.move]}, ${(t?TIPT:TIPP)[PM.press]}.`;}
 function setMode(g,v){
   PM[g]=v;
   $$(`.pmg[data-g="${g}"] button`).forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===v?'true':'false'));
-  $('#ptip').textContent=`${TIPM[PM.move]}, ${TIPP[PM.press]}.`;if(typeof cur==='number'&&slides[cur])refit();
+  setTip();if(typeof cur==='number'&&slides[cur])refit();
 }
 $$('.pmg').forEach(gr=>gr.addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b)setMode(gr.dataset.g,+b.dataset.v);}));
 
@@ -2016,9 +2079,10 @@ const zmr=$('#zmr'),zv=$('#zv'),zc=$('#zc'),ZMAX=400,ZSRC=document.createElement
 let rasterDone=false,ZZ=1,ZCX=.5,ZCY=.5,ZA=null,zSecret=[.195,.363],zLast=1,zWarp=0,zAnimId=0,zWheelT=0;
 GEO.zc=[.5,.5];GEO.zz=1;
 function drawRaster(){
-  if(rasterDone||!zc.clientWidth)return;
-  rasterDone=true;
-  const w=Math.round(zc.clientWidth),h=Math.round(zc.clientHeight);ZSRC.width=w;ZSRC.height=h;
+  /* the "screenshot" is taken at the size its window has, and taken again when that changes */
+  const w=Math.round(zc.clientWidth),h=Math.round(zc.clientHeight);
+  if(!w||!h||(rasterDone&&ZSRC.width===w&&ZSRC.height===h))return;
+  rasterDone=true;ZSRC.width=w;ZSRC.height=h;
   const x=ZSRC.getContext('2d'),cs=getComputedStyle(root),c1=cs.getPropertyValue('--c1').trim();
   x.scale(w/200,h/150);x.fillStyle='rgba(6,10,21,.45)';x.fillRect(0,0,200,150);
   x.fillStyle='#a3b4cf';x.font='500 11px "IBM Plex Sans",sans-serif';x.fillText('Requests',14,27);
@@ -2191,7 +2255,7 @@ const mxn=$('#mxn');
 function pick(b){
   const r=ROWS[+b.dataset.r],c=+b.dataset.c,v=r[1][c];
   $$('.mk.sel',mxt).forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
-  mxn.innerHTML=`<b>${COLN[c]}: ${WORD[v]}.</b> ${r[2][c]}`;refit();
+  mxn.classList.add('set');mxn.innerHTML=`<b>${COLN[c]}: ${WORD[v]}.</b> ${r[2][c]}`;refit();
 }
 mxt.addEventListener('click',e=>{const b=e.target.closest('.mk');if(b)pick(b);});
 mxt.addEventListener('focusin',e=>{const b=e.target.closest('.mk');if(b)pick(b);});
@@ -2225,6 +2289,8 @@ function frame(now){
   if(JMP){const p=clamp((now-JMP.t0)/JMP.D,0,1);VA=JMP.a;VB=JMP.b;VF=p<.5?4*p*p*p:1-Math.pow(2-2*p,3)/2;sS=sT;if(p>=1){JMP=null;prog=false;if(Math.abs(deck.scrollLeft-tgt*W())>1)jump(tgt*W());}}
   else{/* the front page takes a little longer to come apart, and to come together again */
     sS+=(sT-sS)*(1-Math.exp(-dt*(red?40:sS<1&&sT<1.01?3.4:6)));const a=clamp(Math.floor(sS),0,N-1);VA=a;VB=Math.min(a+1,N-1);VF=clamp(sS-a,0,1);}
+  /* a button or a finger held down keeps the pointer alive, even when it rests */
+  if(PR.down||P.held)P.active=now;
   const want=now-P.active<(P.touch?700:4000)?1:0;
   /* a pointer that comes back starts where it is, not where it was last seen */
   if(ptrOn<.01){P.sx=P.tx;P.sy=P.ty;P.ltx=P.tx;P.lty=P.ty;for(let k=0;k<32;k+=2){TRL[k]=P.tx;TRL[k+1]=P.ty;}}
@@ -2263,13 +2329,21 @@ function frame(now){
    This only steps a slide that is still too tall through the tighter levels f1 to f4 (see the styles),
    and if the last one is not enough, shrinks the slide as one piece */
 const FITL=['f1','f2','f3','f4'],narrowMQ=matchMedia('(max-width:860px)');let fitLW=0;
+/* back to a slide as the styles alone lay it out */
+function unfit(sl){
+  const df=$('.diff',sl);
+  sl.classList.remove('fs',...FITL);sl.style.removeProperty('--fs');sl.style.removeProperty('--sl');sl.firstElementChild.style.marginBottom='';if(df)df.style.display='';
+  return df;
+}
 function fitOne(sl){
-  const w=sl.firstElementChild,cs=getComputedStyle(sl);
-  sl.classList.remove('fs',...FITL);sl.style.removeProperty('--fs');w.style.marginBottom='';
+  const w=sl.firstElementChild,cs=getComputedStyle(sl),df=unfit(sl);
   const room=()=>sl.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
-  const df=$('.diff',sl),done=()=>{if(df)df.style.visibility=sl.classList.contains('f3')&&df.offsetHeight<40?'hidden':'';};
-  for(const c of FITL){if(w.offsetHeight-room()<=.5)return done();sl.classList.add(c);}
-  if(w.offsetHeight-room()<=.5)return done();
+  /* measured to the fraction of a pixel: a whole-pixel height against a room of 649.5 would call a slide that fits too tall */
+  const fits=()=>w.getBoundingClientRect().height-room()<=.5;
+  /* a diff squeezed below one line of text bows out, and the theme tiles above take the height it leaves (see --sl) */
+  const done=()=>{if(df&&sl.classList.contains('f3')){const h=df.offsetHeight;if(h<36){df.style.display='none';sl.style.setProperty('--sl',h+8+'px');}}};
+  for(const c of FITL){if(fits())return done();sl.classList.add(c);}
+  if(fits())return done();
   /* shrinking also widens the column, so the height changes with the scale: home in on it, then make sure */
   sl.classList.add('fs');let s=1;const av=room();
   for(let k=0;k<5;k++){sl.style.setProperty('--fs',s.toFixed(4));s=clamp(av/Math.max(w.offsetHeight,1),.62,1);}
@@ -2281,14 +2355,16 @@ function fitSlides(){
   const ae=document.activeElement;if(ae&&ae.id==='edta'&&innerWidth===fitLW)return;
   fitLW=innerWidth;
   deck.classList.add('fitting');
-  slides.forEach(sl=>{const w=sl.firstElementChild;if(!w)return;if(narrowMQ.matches)fitOne(sl);else{sl.classList.remove('fs',...FITL);sl.style.removeProperty('--fs');w.style.marginBottom='';}});
+  slides.forEach(sl=>{const w=sl.firstElementChild;if(!w)return;if(narrowMQ.matches)fitOne(sl);else unfit(sl);noPan(sl);});
   deck.classList.remove('fitting');
 }
+/* a slide that fits its screen has nothing to scroll, so a finger moving up and down on it can stir the orbs instead (see .np) */
+function noPan(sl){sl.classList.toggle('np',sl.scrollHeight<=sl.clientHeight+1);}
 /* a slide's own content just changed size (a longer note, a new reading): fit that slide again if it no longer does */
 function refit(){
-  if(!narrowMQ.matches)return;
-  const sl=slides[cur],w=sl.firstElementChild,cs=getComputedStyle(sl),s=parseFloat(sl.style.getPropertyValue('--fs'))||1;
-  if(w.offsetHeight*s-(sl.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom))>.5){fitOne(sl);if(ids[cur]==='live')sizeSparks();geomFor(ids[cur]);}
+  const sl=slides[cur],w=sl.firstElementChild,cs=getComputedStyle(sl);
+  if(narrowMQ.matches&&w.getBoundingClientRect().height-(sl.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom))>.5){fitOne(sl);if(ids[cur]==='live')sizeSparks();geomFor(ids[cur]);}
+  noPan(sl);
 }
 
 /* ---------- boot ---------- */

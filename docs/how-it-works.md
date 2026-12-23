@@ -31,6 +31,21 @@ Without WebGL2, the slides show without the particles. For anyone who has asked 
 
 On a slide taller than the window, the up and down arrows scroll it instead.
 
+## Touch
+
+| Gesture | What it does |
+| --- | --- |
+| Swipe sideways | Previous or next slide |
+| Drag any other way | Stirs the particles, as a mouse does |
+| Tap | Sends a ring through the particles |
+| Drag, hold, or tap on the playground | Does what the chosen press does: pulls out a tail, charges a burst, or sends a shockwave |
+
+On a slide taller than the screen, a drag up or down scrolls it instead.
+
+## Inside another page
+
+Shown in a frame, such as a portfolio's viewer, the deck keeps its mark in the corner and leaves out its name, which the page around it already shows.
+
 ## Where it is published
 
 [oliverkatz.me](https://oliverkatz.me) shows a copy of `index.html` from `main`, with its typefaces served from there instead of from Google.
