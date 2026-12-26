@@ -6,7 +6,7 @@
 <title>Interactive Slides</title>
 <meta name="description" content="A ten-slide deck that makes the case for HTML presentations by doing what slide files can’t: live data, a running simulation, text that stays sharp at 400×. One file, nothing to install.">
 <meta name="theme-color" content="#04060b">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%2304060b'/%3E%3Cg transform='translate(2.4 2.4) scale(.8)' fill='none' stroke='%233ef0ff' stroke-width='1.9' stroke-linejoin='round'%3E%3Cpath d='M12 2.5l8.5 4.9v9.2L12 21.5l-8.5-4.9V7.4z'/%3E%3Cpath d='M12 7.5l4.2 7.2H7.8z'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2304060b'/%3E%3Cpath fill='%23fff' d='M6 7H26A2 2 0 0 1 28 9V17L20 25H6A2 2 0 0 1 4 23V9A2 2 0 0 1 6 7Z'/%3E%3Cpath fill='%233ef0ff' stroke='%2304060b' stroke-width='4' stroke-linejoin='round' paint-order='stroke' d='M15 12L28.5 17.5L22.5 20L20 26Z'/%3E%3C/svg%3E">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Interactive Slides">
 <meta property="og:description" content="A ten-slide deck that makes the case for HTML presentations by doing what slide files can’t: live data, a running simulation, text that stays sharp at 400×. One file, nothing to install.">
@@ -62,7 +62,9 @@ button,input,textarea,output{font:inherit;color:inherit}
 .hud{position:fixed;z-index:5;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px max(5vw,20px);pointer-events:none}
 .hud p{margin:0}
 .brand{display:flex;gap:10px;align-items:center;font:600 16px/1 var(--disp);letter-spacing:.02em}
-.brand svg{width:22px;height:22px;fill:none;stroke:var(--c1);stroke-width:1.6;filter:drop-shadow(0 0 6px var(--c1))}
+.brand svg{width:26px;height:21px}
+.brand .sl{fill:var(--ink)}
+.brand .pt{fill:var(--c1)}
 .meta{display:flex;gap:18px;font:400 13px/1 var(--mono);color:var(--dim);white-space:nowrap}
 /* shown inside another page (a portfolio, a viewer), the frame around the deck already carries its name: the mark stays, the words go */
 .framed .brand span{display:none}
@@ -71,7 +73,7 @@ button,input,textarea,output{font:inherit;color:inherit}
 <canvas id="field" aria-hidden="true"></canvas>
 <div class="vig" aria-hidden="true"></div>
 <header class="hud">
-  <p class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l8.5 4.9v9.2L12 21.5l-8.5-4.9V7.4z"/><path d="M12 7.5l4.2 7.2H7.8z"/></svg><span>Interactive slides</span></p>
+  <p class="brand"><svg viewBox="4 6.5 25 20" aria-hidden="true"><mask id="bmk"><path fill="#fff" d="M0 0h32v32H0z"/><path stroke="#000" stroke-width="4" stroke-linejoin="round" d="M15 12L28.5 17.5L22.5 20L20 26Z"/></mask><path class="sl" mask="url(#bmk)" d="M6 7H26A2 2 0 0 1 28 9V17L20 25H6A2 2 0 0 1 4 23V9A2 2 0 0 1 6 7Z"/><path class="pt" d="M15 12L28.5 17.5L22.5 20L20 26Z"/></svg><span>Interactive slides</span></p>
   <p class="meta" aria-hidden="true"><span id="hc">1 / 10</span></p>
 </header>
 
